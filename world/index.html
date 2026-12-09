@@ -30,6 +30,8 @@ a{color:inherit}
 .loc{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:max(16px,env(safe-area-inset-top,0px));display:grid;gap:4px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .loc b{font-family:var(--display);font-weight:800;font-stretch:87.5%;font-size:20px;text-transform:uppercase;letter-spacing:-.02em}
 .loc span{color:#d8d8d2;font-size:12px}
+.loc #obj{display:flex;gap:8px;align-items:flex-start;margin-top:6px;max-width:min(360px,calc(100vw - 32px));background:rgba(10,10,10,.6);border-left:2px solid var(--acc);padding:6px 10px;font-size:12px;color:var(--fg);line-height:1.4}
+.loc #obj em{font-style:normal;color:var(--acc);font-weight:700;display:inline-block;transition:transform .1s linear}
 .loc i{display:inline-block;width:8px;height:8px;background:var(--acc);margin-right:8px}
 .menu{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:max(16px,env(safe-area-inset-top,0px));display:flex;gap:6px}
 .menu button{display:flex;align-items:center;gap:8px;background:rgba(10,10,10,.72);border:1.5px solid var(--fg);padding:6px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
@@ -90,6 +92,7 @@ a{color:inherit}
 #lb .sub span{font-size:clamp(17px,2vw,22px);line-height:1.45;text-shadow:0 2px 14px rgba(0,0,0,.9);min-height:2.9em}
 #lb .sub small{color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
 #hud{transition:opacity .6s}
+html.incockpit #cap{top:max(80px,calc(env(safe-area-inset-top,0px) + 80px));bottom:auto}
 #cap{position:fixed;left:50%;bottom:calc(22% + 56px);transform:translateX(-50%);width:min(440px,calc(100vw - 32px));background:rgba(10,10,10,.86);border-left:2px solid var(--acc);padding:12px 14px;display:grid;gap:4px;pointer-events:none;opacity:0;transition:opacity .25s}
 #cap b{font-family:var(--display);font-weight:800;font-stretch:87.5%;font-size:18px;text-transform:uppercase;letter-spacing:-.02em}
 #cap span{color:#d6d6d0;line-height:1.45}
@@ -197,7 +200,7 @@ a{color:inherit}
 <canvas id="c" tabindex="0" aria-label="3D-мир"></canvas>
 
 <div id="hud" hidden>
-  <div class="loc"><b id="locName"></b><span id="locMeta"></span></div>
+  <div class="loc"><b id="locName"></b><span id="locMeta"></span><span id="obj" hidden><em id="objA">↑</em><span id="objT"></span></span></div>
   <div class="menu">
     <button type="button" data-open="inv"><kbd>I</kbd><span data-t="inv"></span></button>
     <button type="button" data-open="diary"><kbd>J</kbd><span data-t="diary"></span></button>
@@ -272,6 +275,10 @@ ru:{
   loc_osm:'Осмоловка, Минск', loc_korpus:'«Корпус»', geo:'по геолокации', tz:'по часовому поясу', def:'Минск по умолчанию',
   clear:'ясно', cloudy:'облачно', rain:'дождь', storm:'гроза', snow:'снег', fog:'туман', auto:'как у тебя',
   ach:'Ачивка', a_knock:'Первая дверь открыта', a_korpus:'Какао на овсяном. Ты в «Корпусе»', a_lighter:'Руки помнят глину. Зажигалка в инвентаре', a_call:'Связь установлена',
+  o_pier:'Найди пирс за домами справа и переправься на остров', o_island:'Переправься обратно на остров: там ангар', o_hangar:'На острове ангар с самолётом. Сядь в кабину', o_back:'Точка в лесу на материке. Вернись к причалу и переправься обратно', o_forest:'Иди по тропе на северо-запад, к салатовому лучу', m:'м',
+  ck_hint:'Клик — нажать · колесо или перетаскивание — крутить · E / Esc — выйти', ck_h0:'Провода: нажми цветной штекер слева, потом гнездо того же цвета', ck_h1:'Радиус: покрути ручку, чтобы стрелка встала в зелёную зону, и нажми LOCK', ck_h2:'Чек-лист: включи три тумблера и нажми красную кнопку START', ck_h3:'Радар нашёл точку, которой нет на карте: лес на материке, северо-запад. Выйди и вернись через пролив',
+  ck_wrong:'Не тот разъём', ck_order:'Сначала предыдущий шаг',
+  p_chop:'нарубить дров', p_water:'полить грядки', p_eat:'съесть клубнику', p_wait:'растёт…', wood_t:'Дрова', water_t:'Грядки', water_s:'Полила. Подожди немного — вырастет.', grow_s:'Ещё растёт. Можно пока нарубить дров.', eat_t:'Своя клубника', eat_s:'Тёплая от солнца. Вкуснее, чем кажется.', a_wood:'Поленница растёт', a_harvest:'Первый урожай',
   p_talk:'поговорить', loc_forest:'Лес', npc:'Лия', sub_h:'E / пробел — дальше', a_road:'Та самая дорога', road_t:'Та самая дорога', road_s:'В инвентаре лётный жетон LH. Сюда можно вернуться в любой момент.',
   q_road:'Та самая дорога', q_road_s:'Встреча на поляне в лесу', badge:'Лётный жетон LH', badge_s:'Подарок от той, что выбрала небо',
   p_cockpit:'сесть в кабину', p_secret:'подойти ближе', ck_title:'Кабина · LH-01', ck_s1:'Провода', ck_s2:'Радиус', ck_s3:'Чек-лист', ck_s4:'Радар',
@@ -317,6 +324,10 @@ en:{
   loc_osm:'Osmolovka, Minsk', loc_korpus:'Korpus', geo:'from your location', tz:'from your time zone', def:'Minsk by default',
   clear:'clear', cloudy:'cloudy', rain:'rain', storm:'storm', snow:'snow', fog:'fog', auto:'like yours',
   ach:'Achievement', a_knock:'First door opened', a_korpus:'Oat-milk cocoa. You are in Korpus', a_lighter:'Hands remember clay. Lighter added', a_call:'Connection made',
+  o_pier:'Find the pier past the houses on the right and cross to the island', o_island:'Cross back to the island: the hangar is there', o_hangar:'There is a hangar with a plane on the island. Get in the cockpit', o_back:'The point is in the forest on the mainland. Go to the dock and cross back', o_forest:'Follow the path north-west to the green beam', m:'m',
+  ck_hint:'Click — press · wheel or drag — turn · E / Esc — leave', ck_h0:'Wires: click a coloured plug on the left, then the socket of the same colour', ck_h1:'Range: turn the knob until the needle sits in the green zone, then press LOCK', ck_h2:'Checklist: flip the three switches and press the red START button', ck_h3:'The radar found a point that is not on the map: the forest on the mainland, north-west. Get out and cross back',
+  ck_wrong:'Wrong socket', ck_order:'Finish the previous step first',
+  p_chop:'chop wood', p_water:'water the beds', p_eat:'eat a strawberry', p_wait:'growing…', wood_t:'Firewood', water_t:'Garden', water_s:'Watered. Give it a moment to grow.', grow_s:'Still growing. Chop some wood meanwhile.', eat_t:'Home-grown strawberry', eat_s:'Warm from the sun. Better than you expect.', a_wood:'The woodpile grows', a_harvest:'First harvest',
   p_talk:'talk', loc_forest:'Forest', npc:'Liya', sub_h:'E / space — next', a_road:'The right road', road_t:'The right road', road_s:'An LH flight badge is in your inventory. You can come back here any time.',
   q_road:'The right road', q_road_s:'A meeting in the forest clearing', badge:'LH flight badge', badge_s:'A gift from the one who chose the sky',
   p_cockpit:'get in the cockpit', p_secret:'come closer', ck_title:'Cockpit · LH-01', ck_s1:'Wires', ck_s2:'Radius', ck_s3:'Checklist', ck_s4:'Radar',
@@ -676,7 +687,7 @@ const look = (dx, dy) => { yaw -= dx * .0035; pitch = Math.max(fp ? -1.2 : -.75,
 addEventListener('keydown', e => {
   if (!started) return;
   if (cine){ if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter'){ e.preventDefault(); advanceLine(); } return; }
-  if (cockpitOpen){ if (e.code === 'Escape') closeCockpit(); return; }
+  if (cockpitOpen){ if (e.code === 'Escape' || e.code === 'KeyE') exitCockpit(); return; }
   if (choiceOpen){ if (e.code === 'Digit1') startRide('boat'); if (e.code === 'Digit2') startRide('fish'); if (e.code === 'Digit3') startRide('whistle'); if (e.code === 'Escape') closeChoice(); return; }
   const k = e.key.toLowerCase(); keys[e.code] = true;
   if (e.code === 'Escape') { closePanel(); return; }
@@ -693,7 +704,7 @@ addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 let drag = false;
 canvas.addEventListener('pointerdown', e => {
-  if (!started || e.pointerType === 'touch') return; drag = true; canvas.focus();
+  if (!started || e.pointerType === 'touch' || cockpitOpen) return; drag = true; canvas.focus();
   if (!coarse && canvas.requestPointerLock && e.button === 0) { try { const p = canvas.requestPointerLock(); p && p.catch && p.catch(() => {}); } catch (err) {} }
 });
 addEventListener('pointerup', () => drag = false);
@@ -776,7 +787,7 @@ const plane = new THREE.Group(); plane.position.set(160 + IX, 0, -2); scene.add(
 const pWhite = M(0xf1f1ee, { r: .35, m: .1 }), pDark = M(0x15191b, { r: .1, m: .6 }), pAcc = M(0xa4e22a, { r: .4 });
 { const fus = new THREE.Mesh(new THREE.CapsuleGeometry(.55, 3.8, 8, 16), pWhite); fus.rotation.z = Math.PI / 2; fus.scale.set(1, 1, .9); fus.position.y = 1.1; plane.add(fus);
   const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.2, .1, 1.02), pAcc); stripe.position.set(.2, .95, 0); plane.add(stripe);
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(1.1, .45, 1.0), pDark); glass.position.set(-.9, 1.5, 0); plane.add(glass);
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(1.1, .45, 1.0), pDark); glass.position.set(-.9, 1.5, 0); plane.add(glass); plane.glass = glass;
   const wing = new THREE.Mesh(new THREE.BoxGeometry(1.5, .1, 8.6), pWhite); wing.position.set(-.5, 1.72, 0); plane.add(wing);
   for (const sz of [-1, 1]){ const tip = new THREE.Mesh(new THREE.BoxGeometry(1.5, .11, .3), pAcc); tip.position.set(-.5, 1.72, sz * 4.2); plane.add(tip); const strut = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.6), pDark); strut.position.set(-.5, 1.2, sz * 1.4); strut.rotation.x = sz * .9; plane.add(strut); }
   const fin = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, .08), pWhite); fin.position.set(2.5, 1.75, 0); plane.add(fin);
@@ -790,63 +801,127 @@ const prop = new THREE.Group(); prop.position.set(-2.72, 1.1, 0); plane.add(prop
 { const hub = new THREE.Mesh(new THREE.ConeGeometry(.2, .4, 16), pAcc); hub.rotation.z = Math.PI / 2; prop.add(hub);
   for (const sy of [-1, 1]){ const bl = new THREE.Mesh(new THREE.BoxGeometry(.05, .9, .12), pDark); bl.position.y = sy * .5; prop.add(bl); } }
 let planeRunning = false, cockpitOpen = false;
-addI(new THREE.Vector3(159 + IX, 0, -.4), 2, 'p_cockpit', openCockpit);
+addI(new THREE.Vector3(159 + IX, 0, -.4), 2, 'p_cockpit', enterCockpit);
 
-/* ---------- cockpit puzzle: wires -> radar range -> checklist -> radar ---------- */
+/* ---------- cockpit in first person: a real panel inside the plane ---------- */
 const ck = { step: 0, links: {}, sel: null, r: 20, sw: [false, false, false] };
-const ckEl = document.getElementById('cockpit');
-const WIRES = [['#e2422b', 'red'], ['#f2c230', 'yellow'], ['#3f7be0', 'blue']];
-const RIGHT = [2, 0, 1];
-function openCockpit(){ if (document.pointerLockElement) document.exitPointerLock(); cockpitOpen = true; ckEl.hidden = false; if (state.found.radar) ck.step = 3; hideCap(); renderCk(); track('cockpit_open'); }
-function closeCockpit(){ cockpitOpen = false; ckEl.hidden = true; canvas.focus(); }
-document.getElementById('ckX').onclick = closeCockpit;
-function renderCk(){
-  document.getElementById('ckT').textContent = t('ck_title'); document.getElementById('ckX').textContent = t('ck_close');
-  document.getElementById('ckSteps').innerHTML = ['ck_s1', 'ck_s2', 'ck_s3', 'ck_s4'].map((k, i) => `<span class="${i === ck.step ? 'on' : i < ck.step ? 'done' : ''}">0${i + 1} ${t(k)}</span>`).join('');
-  const lead = document.getElementById('ckLead'), body = document.getElementById('ckBody');
-  if (ck.step === 0){
-    lead.textContent = t('ck_wires');
-    const ly = i => 50 + i * 80, path = (a, b) => `M70 ${ly(a)} C 250 ${ly(a)}, 350 ${ly(b)}, 530 ${ly(b)}`;
-    let svg = `<svg viewBox="0 0 600 260" aria-label="wires">`;
-    for (const [li, ri] of Object.entries(ck.links)) svg += `<path d="${path(+li, ri)}" stroke="${WIRES[li][0]}" stroke-width="6" fill="none"/>`;
-    WIRES.forEach(([c], i) => svg += `<g class="sock" data-side="L" data-i="${i}"><circle cx="70" cy="${ly(i)}" r="18" fill="${c}" stroke="${ck.sel === i ? '#A4E22A' : '#0d1010'}" stroke-width="4"/><text x="20" y="${ly(i) + 4}">${['A', 'B', 'C'][i]}</text></g>`);
-    RIGHT.forEach((ci, j) => svg += `<g class="sock" data-side="R" data-i="${j}"><circle cx="530" cy="${ly(j)}" r="18" fill="none" stroke="${WIRES[ci][0]}" stroke-width="5"/><circle cx="530" cy="${ly(j)}" r="7" fill="${WIRES[ci][0]}"/></g>`);
-    body.innerHTML = svg + '</svg>';
-    body.querySelectorAll('.sock').forEach(g => g.onclick = () => {
-      const i = +g.dataset.i;
-      if (g.dataset.side === 'L'){ ck.sel = i; Sound.fx('click'); renderCk(); return; }
-      if (ck.sel === null) return;
-      if (RIGHT[i] === ck.sel){ ck.links[ck.sel] = i; Sound.fx('wire'); ck.sel = null; renderCk(); if (Object.keys(ck.links).length === 3) setTimeout(() => { ck.step = 1; renderCk(); }, 500); }
-      else { Sound.fx('buzz'); body.firstChild.classList.remove('shake'); void body.firstChild.offsetWidth; body.firstChild.classList.add('shake'); }
-    });
-  } else if (ck.step === 1){
-    lead.textContent = t('ck_radius');
-    const ang = v => -90 + v * 1.8, Z = [64, 72], arc = (a, b) => { const p = d => [150 + 110 * Math.cos((d - 90) * Math.PI / 180), 150 + 110 * Math.sin((d - 90) * Math.PI / 180)]; const [x1, y1] = p(ang(a)), [x2, y2] = p(ang(b)); return `M${x1} ${y1} A110 110 0 0 1 ${x2} ${y2}`; };
-    body.innerHTML = `<svg viewBox="0 0 300 175"><path d="${arc(0, 100)}" stroke="#2a2a28" stroke-width="14" fill="none"/><path d="${arc(Z[0], Z[1])}" stroke="#A4E22A" stroke-width="14" fill="none"/>
-      <line id="ckNeedle" x1="150" y1="150" x2="150" y2="50" stroke="#F1F1EE" stroke-width="4" transform="rotate(${ang(ck.r)} 150 150)"/><circle cx="150" cy="150" r="8" fill="#F1F1EE"/><text x="150" y="172" text-anchor="middle" id="ckRv">R = ${ck.r} km</text></svg>
-      <input id="ckR" type="range" min="0" max="100" value="${ck.r}" aria-label="radius"><div class="ck-row"><button class="ck-btn" id="ckFix" type="button">${t('ck_fix')}</button><span class="ck-msg" id="ckMsg"></span></div>`;
-    const inp = document.getElementById('ckR');
-    inp.oninput = () => { ck.r = +inp.value; document.getElementById('ckNeedle').setAttribute('transform', `rotate(${ang(ck.r)} 150 150)`); document.getElementById('ckRv').textContent = `R = ${ck.r} km`; if (ck.r % 5 === 0) Sound.fx('click'); };
-    document.getElementById('ckFix').onclick = () => { if (ck.r >= Z[0] && ck.r <= Z[1]){ Sound.fx('wire'); ck.step = 2; renderCk(); } else { Sound.fx('buzz'); document.getElementById('ckMsg').textContent = t('ck_zone'); } };
-  } else if (ck.step === 2){
-    lead.textContent = t('ck_check');
-    body.innerHTML = `<div class="ck-sw">${['sw1', 'sw2', 'sw3'].map((k, i) => `<button type="button" data-sw="${i}" aria-pressed="${ck.sw[i]}"><i></i>${t(k)}</button>`).join('')}</div>
-      <div class="ck-row"><button class="ck-btn" id="ckGo" type="button" ${ck.sw.every(Boolean) ? '' : 'disabled'}>${t('ck_start')}</button></div>`;
-    body.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { ck.sw[+b.dataset.sw] = !ck.sw[+b.dataset.sw]; Sound.fx('click'); renderCk(); });
-    document.getElementById('ckGo').onclick = () => { Sound.fx('engine'); planeRunning = true; track('plane_started'); setTimeout(() => { ck.step = 3; renderCk(); Sound.fx('ping'); }, 1600); };
-  } else {
-    lead.textContent = t('ck_radar');
-    const S = 125 / Math.hypot(SECRET.x - IS.x, SECRET.z - IS.z), px = x => 150 + (x - IS.x) * S, pz = z => 150 + (z - IS.z) * S, sx = px(SECRET.x), sz = pz(SECRET.z);
-    body.innerHTML = `<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="#08110a" stroke="#2f5a2a"/>${[35, 70, 105].map(r => `<circle cx="150" cy="150" r="${r}" fill="none" stroke="#1f3a1c"/>`).join('')}
-      <line x1="10" y1="150" x2="290" y2="150" stroke="#1f3a1c"/><line x1="150" y1="10" x2="150" y2="290" stroke="#1f3a1c"/>
-      <g class="sweep"><path d="M150 150 L150 10 A140 140 0 0 1 220 28 Z" fill="rgba(164,226,42,.18)"/></g>
-      <circle cx="150" cy="150" r="5" fill="#F1F1EE"/><text x="160" y="146">${t('r_island')}</text>
-      <rect x="${px(-30)}" y="${pz(-40)}" width="${90 * S}" height="${120 * S}" fill="none" stroke="#86867F"/><text x="${px(-30)}" y="${pz(-40) - 6}">${t('r_main')}</text>
-      <g class="blink"><circle cx="${sx}" cy="${sz}" r="7" fill="#A4E22A"/><circle cx="${sx}" cy="${sz}" r="14" fill="none" stroke="#A4E22A"/></g><text x="${sx + 12}" y="${sz - 10}" style="fill:#A4E22A">???</text>
-      <text x="150" y="24" text-anchor="middle">N</text></svg><div class="ck-row"><button class="ck-btn" id="ckOk" type="button">${t('ck_ok')}</button></div>`;
-    document.getElementById('ckOk').onclick = () => { if (!state.found.radar){ state.found.radar = 1; save(); achieve('a_radar'); track('radar_found'); } beam.visible = true; closeCockpit(); caption(t('secret_t'), t('ck_radar')); };
-  }
+const RIGHT = [2, 0, 1], WCOL = [0xe2422b, 0xf2c230, 0x3f7be0];
+const cockpitSet = new THREE.Group(); cockpitSet.visible = false; plane.add(cockpitSet);
+const dash = new THREE.Group(); dash.position.set(-1.12, 1.22, 0); dash.rotation.z = -.38; cockpitSet.add(dash);
+const ckTargets = []; const KM = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: o.r ?? .5, metalness: o.m ?? .1, emissive: new THREE.Color(o.e ?? 0x000000), emissiveIntensity: o.ei ?? 1 });
+function dpart(geo, mat, x, y, z, ud){ const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); dash.add(m); if (ud){ m.userData.ck = ud; ckTargets.push(m); } return m; }
+function label(txt, y, z, w = .2){ const tx = textTex([txt], { w: 512, h: 96, bg: null, fg: '#cfcfc8', size: 54, font: '500 54px "IBM Plex Mono", monospace' }); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 96 / 512), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); m.position.set(.071, y, z); m.rotation.y = Math.PI / 2; dash.add(m); return m; }
+// shell: dashboard, glare shield, frame, yoke, side sills, warm light
+dpart(new THREE.BoxGeometry(.12, .62, 1.36), KM(0x1c1f22, { r: .7 }), 0, 0, 0);
+{ const gs = new THREE.Mesh(new THREE.BoxGeometry(.3, .05, 1.4), KM(0x111214, { r: .9 })); gs.position.set(-1.05, 1.5, 0); cockpitSet.add(gs);
+  for (const sz of [-.62, .62]){ const post = new THREE.Mesh(new THREE.BoxGeometry(.05, .55, .05), KM(0x2a2d30)); post.position.set(-1.2, 1.78, sz); post.rotation.z = -.35; cockpitSet.add(post);
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(1.5, .5, .05), KM(0x2a2d30, { r: .8 })); sill.position.set(-.45, 1.05, sz * 1.08); cockpitSet.add(sill); }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(.06, .05, 1.3), KM(0x2a2d30)); top.position.set(-1.3, 2.03, 0); cockpitSet.add(top);
+  for (const sz of [-.28, .28]){ const col = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .35), KM(0x111111)); col.rotation.z = Math.PI / 2; col.position.set(-.95, 1.0, sz); cockpitSet.add(col);
+    const yoke = new THREE.Mesh(new THREE.TorusGeometry(.06, .01, 8, 20, Math.PI), KM(0x111111)); yoke.rotation.y = Math.PI / 2; yoke.position.set(-.8, 1.0, sz); cockpitSet.add(yoke); }
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(1.8, .04, 1.2), KM(0x15171a, { r: .9 })); floor.position.set(-.45, 1.02, 0); cockpitSet.add(floor);
+  const cl = new THREE.PointLight(0xffe0b8, 1.6, 2.5, 1.5); cl.position.set(-.5, 1.85, 0); cockpitSet.add(cl); }
+// section labels + step lamps
+const lamps = [];
+[[t('ck_s1'), .44], [t('ck_s2'), .14], [t('ck_s4'), -.12], [t('ck_s3'), -.44]].forEach(([s_, z], i) => { label(s_.toUpperCase(), .26, z, .2);
+  lamps.push(dpart(new THREE.SphereGeometry(.009, 10, 8), KM(0x333333, { e: 0x000000 }), .07, .26, z - .13)); });
+const lampOrder = [0, 1, 3, 2];
+// 1) wires
+const plugs = [], sockets = [], wireMeshes = [];
+[.11, 0, -.11].forEach((y, i) => {
+  plugs.push(dpart(new THREE.SphereGeometry(.024, 16, 12), KM(WCOL[i], { r: .4 }), .075, y, .55, { kind: 'plugL', i }));
+  const ci = RIGHT[i]; const so = dpart(new THREE.TorusGeometry(.022, .007, 8, 20), KM(WCOL[ci], { r: .4 }), .072, y, .33); so.rotation.y = Math.PI / 2; sockets.push(so);
+  dpart(new THREE.CircleGeometry(.03, 20), KM(0x050505), .0715, y, .33, { kind: 'plugR', i }).rotation.y = Math.PI / 2; });
+function addWire(li, ri){ const a = plugs[li].position, b = sockets[ri].position;
+  const c = new THREE.CatmullRomCurve3([a.clone(), new THREE.Vector3(.13, (a.y + b.y) / 2 - .03, (a.z + b.z) / 2), b.clone()]);
+  wireMeshes.push(dpart(new THREE.TubeGeometry(c, 20, .006, 6), KM(WCOL[li], { r: .5 }), 0, 0, 0)); }
+// 2) range dial + knob + lock
+const dialC = document.createElement('canvas'); dialC.width = dialC.height = 256;
+{ const g = dialC.getContext('2d'); g.fillStyle = '#0b0d0d'; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill(); g.lineWidth = 18; const A = v => Math.PI * .75 + v / 100 * Math.PI * 1.5;
+  g.strokeStyle = '#2a2a28'; g.beginPath(); g.arc(128, 128, 96, A(0), A(100)); g.stroke(); g.strokeStyle = '#A4E22A'; g.beginPath(); g.arc(128, 128, 96, A(64), A(72)); g.stroke();
+  g.strokeStyle = '#cfcfc8'; g.lineWidth = 3; for (let v = 0; v <= 100; v += 10){ const a = A(v); g.beginPath(); g.moveTo(128 + Math.cos(a) * 74, 128 + Math.sin(a) * 74); g.lineTo(128 + Math.cos(a) * 84, 128 + Math.sin(a) * 84); g.stroke(); }
+  g.fillStyle = '#cfcfc8'; g.font = '500 22px monospace'; g.textAlign = 'center'; g.fillText('RANGE km', 128, 200); }
+const dialTex = new THREE.CanvasTexture(dialC); dialTex.colorSpace = THREE.SRGBColorSpace;
+dpart(new THREE.CircleGeometry(.09, 40), new THREE.MeshBasicMaterial({ map: dialTex }), .071, .06, .14).rotation.y = Math.PI / 2;
+const needle = new THREE.Group(); needle.position.set(.074, .06, .14); dash.add(needle);
+{ const nm = new THREE.Mesh(new THREE.BoxGeometry(.004, .07, .006), KM(0xf1f1ee, { e: 0xf1f1ee, ei: .4 })); nm.position.y = .035; needle.add(nm); }
+const setNeedle = () => { needle.rotation.x = -(-135 + ck.r * 2.7) * Math.PI / 180; };
+setNeedle();
+const ckKnob = dpart(new THREE.CylinderGeometry(.03, .034, .03, 24), KM(0x9a9ea2, { m: .7, r: .3 }), .085, -.15, .14, { kind: 'knob' }); ckKnob.rotation.z = Math.PI / 2;
+const lockB = dpart(new THREE.BoxGeometry(.02, .04, .07), KM(0x3a3d40, { r: .4 }), .08, -.15, .03, { kind: 'lock' }); label('LOCK', -.2, .03, .08);
+// 3) radar screen
+const radC = document.createElement('canvas'); radC.width = radC.height = 256; const radTex = new THREE.CanvasTexture(radC); radTex.colorSpace = THREE.SRGBColorSpace;
+dpart(new THREE.PlaneGeometry(.24, .24), new THREE.MeshBasicMaterial({ map: radTex }), .071, .02, -.12).rotation.y = Math.PI / 2;
+function drawRadar(time){
+  const g = radC.getContext('2d'); g.fillStyle = '#050906'; g.fillRect(0, 0, 256, 256);
+  if (ck.step < 3){ g.fillStyle = '#2f5a2a'; g.font = '500 24px monospace'; g.textAlign = 'center'; g.fillText('NO POWER', 128, 134); radTex.needsUpdate = true; return; }
+  g.strokeStyle = '#1f3a1c'; g.lineWidth = 2; [40, 80, 118].forEach(r => { g.beginPath(); g.arc(128, 128, r, 0, 7); g.stroke(); }); g.beginPath(); g.moveTo(10, 128); g.lineTo(246, 128); g.moveTo(128, 10); g.lineTo(128, 246); g.stroke();
+  const a = time * 2.4; g.fillStyle = 'rgba(164,226,42,.22)'; g.beginPath(); g.moveTo(128, 128); g.arc(128, 128, 118, a, a + .5); g.fill();
+  const S = 110 / Math.hypot(SECRET.x - IS.x, SECRET.z - IS.z), px = x => 128 + (x - IS.x) * S, pz = z => 128 + (z - IS.z) * S;
+  g.fillStyle = '#F1F1EE'; g.beginPath(); g.arc(128, 128, 4, 0, 7); g.fill(); g.strokeStyle = '#86867F'; g.strokeRect(px(-30), pz(-40), 90 * S, 120 * S);
+  if (Math.sin(time * 6) > -.2){ g.fillStyle = '#A4E22A'; g.beginPath(); g.arc(px(SECRET.x), pz(SECRET.z), 6, 0, 7); g.fill(); g.font = '700 18px monospace'; g.fillText('???', px(SECRET.x) + 10, pz(SECRET.z) - 8); }
+  g.fillStyle = '#cfcfc8'; g.font = '500 14px monospace'; g.fillText('N', 123, 24); radTex.needsUpdate = true;
 }
+drawRadar(0);
+// 4) switches + start
+const levers = [];
+['BAT', 'FUEL', 'MAG'].forEach((n, i) => { const z = -.33 - i * .1;
+  dpart(new THREE.BoxGeometry(.01, .05, .03), KM(0x111111), .07, .05, z);
+  const lv = dpart(new THREE.CylinderGeometry(.006, .009, .06, 10), KM(0xd8d8d2, { m: .6, r: .3 }), .09, .05, z, { kind: 'sw', i }); lv.rotation.z = -.6; levers.push(lv); label(n, -.01, z, .07); });
+const startB = dpart(new THREE.CylinderGeometry(.03, .03, .02, 24), KM(0x8a1a12, { r: .4 }), .08, -.15, -.43, { kind: 'start' }); startB.rotation.z = Math.PI / 2; label('START', -.2, -.43, .08);
+function setLamp(i, on){ lamps[lampOrder.indexOf(i)] && (lamps[lampOrder.indexOf(i)].material.emissive.set(on ? 0xa4e22a : 0x000000), lamps[lampOrder.indexOf(i)].material.color.set(on ? 0xa4e22a : 0x333333)); }
+function ckHint(){ caption(t('ck_title'), t('ck_h' + Math.min(3, ck.step))); clearTimeout(capTimer); }
+function ckDoneVisuals(){ [0, 1, 2].forEach(i => { if (ck.links[i] === undefined){ ck.links[i] = RIGHT.indexOf(i); addWire(i, ck.links[i]); } }); ck.r = 68; setNeedle(); ck.sw = [true, true, true]; levers.forEach(l => l.rotation.z = .6); [0, 1, 2, 3].forEach(i => setLamp(i, true)); startB.material.color.set(0xa4e22a); }
+// enter / leave
+const ckMouse = new THREE.Vector2(), ckRay = new THREE.Raycaster(); let ckHover = null, knobDrag = null; const hintEl = () => document.querySelector('.hint');
+function enterCockpit(){
+  if (document.pointerLockElement) document.exitPointerLock(); cockpitOpen = true; document.documentElement.classList.add('incockpit'); cockpitSet.visible = true; plane.glass.visible = false; playerMeshes.forEach(m => m.visible = false);
+  if (state.found.radar){ ck.step = 3; planeRunning = true; ckDoneVisuals(); }
+  hintEl().textContent = t('ck_hint'); ckHint(); Sound.fx('door'); track('cockpit_open');
+}
+function exitCockpit(){
+  cockpitOpen = false; document.documentElement.classList.remove('incockpit'); cockpitSet.visible = false; plane.glass.visible = true; playerMeshes.forEach(m => m.visible = !fp); hintEl().textContent = t('hint'); canvas.style.cursor = '';
+  if (ckHover){ ckHover.material.emissive.set(0x000000); ckHover = null; }
+  hideCap(); if (state.found.radar && !state.found.road) setTimeout(() => caption(t('ck_s4'), t('o_back')), 300);
+}
+function cockpitCam(dt){
+  const eye = plane.localToWorld(new THREE.Vector3(-.22, 1.6, 0)),  sw_ = Math.sin(performance.now() / 1400) * .006, look = plane.localToWorld(new THREE.Vector3(-1.2, 1.28 + sw_, 0));
+  camera.position.copy(eye); camera.lookAt(look); if (ck.step >= 3) drawRadar(performance.now() / 1000);
+}
+function ckPick(e){ const r = canvas.getBoundingClientRect(); ckMouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ckRay.setFromCamera(ckMouse, camera); const h = ckRay.intersectObjects(ckTargets, false)[0]; return h ? h.object : null; }
+canvas.addEventListener('pointermove', e => { if (!cockpitOpen) return; const o = ckPick(e);
+  if (knobDrag){ ck.r = Math.max(0, Math.min(100, Math.round(knobDrag.v + (e.clientX - knobDrag.x) * .35 - (e.clientY - knobDrag.y) * .35))); if (ck.r !== knobDrag.last){ knobDrag.last = ck.r; setNeedle(); if (ck.r % 4 === 0) Sound.fx('click'); } return; }
+  if (o !== ckHover){ if (ckHover) ckHover.material.emissive.set(ckHover === plugs[ck.sel] ? 0xa4e22a : 0x000000); ckHover = o; if (o){ o.material.emissive.set(0x555555); } canvas.style.cursor = o ? 'pointer' : 'default'; } });
+canvas.addEventListener('pointerup', () => { knobDrag = null; });
+canvas.addEventListener('wheel', e => { if (!cockpitOpen || ck.step !== 1) return; ck.r = Math.max(0, Math.min(100, ck.r - Math.sign(e.deltaY) * 2)); setNeedle(); Sound.fx('click'); }, { passive: true });
+canvas.addEventListener('pointerdown', e => { if (!cockpitOpen) return; const o = ckPick(e); if (!o) return; const { kind, i } = o.userData.ck;
+  const need = { plugL: 0, plugR: 0, knob: 1, lock: 1, sw: 2, start: 2 }[kind];
+  if (ck.step < need){ Sound.fx('buzz'); caption(t('ck_title'), t('ck_order') + '. ' + t('ck_h' + ck.step)); clearTimeout(capTimer); return; }
+  if (ck.step > need && ck.step !== 3) return;
+  if (kind === 'plugL'){ if (ck.links[i] !== undefined) return; plugs.forEach((p, k) => p.material.emissive.set(k === i ? 0xa4e22a : 0x000000)); ck.sel = i; Sound.fx('click'); }
+  else if (kind === 'plugR'){ if (ck.sel === null) return; if (RIGHT[i] === ck.sel){ ck.links[ck.sel] = i; addWire(ck.sel, i); plugs[ck.sel].material.emissive.set(0x000000); ck.sel = null; Sound.fx('wire');
+      if (Object.keys(ck.links).length === 3){ ck.step = 1; setLamp(0, true); ckHint(); } } else { Sound.fx('buzz'); caption(t('ck_title'), t('ck_wrong')); clearTimeout(capTimer); } }
+  else if (kind === 'knob'){ knobDrag = { x: e.clientX, y: e.clientY, v: ck.r, last: ck.r }; }
+  else if (kind === 'lock'){ if (ck.r >= 64 && ck.r <= 72){ ck.step = 2; setLamp(1, true); lockB.material.color.set(0xa4e22a); Sound.fx('wire'); ckHint(); } else { Sound.fx('buzz'); caption(t('ck_title'), t('ck_zone')); clearTimeout(capTimer); } }
+  else if (kind === 'sw'){ ck.sw[i] = !ck.sw[i]; levers[i].rotation.z = ck.sw[i] ? .6 : -.6; Sound.fx('click'); if (ck.sw.every(Boolean)){ setLamp(2, true); startB.material.color.set(0xd8231b); } }
+  else if (kind === 'start'){ if (ck.step !== 2 || !ck.sw.every(Boolean)){ Sound.fx('buzz'); return; }
+    Sound.fx('engine'); planeRunning = true; ck.step = 3; setLamp(3, true); startB.material.color.set(0xa4e22a); track('plane_started');
+    setTimeout(() => { Sound.fx('ping'); if (!state.found.radar){ state.found.radar = 1; save(); achieve('a_radar'); track('radar_found'); } beam.visible = !state.found.road; ckHint(); }, 1400); }
+});
+
+/* ---------- objective: one line + arrow + distance ---------- */
+let objTarget = null;
+function updateObjective(){
+  const el = document.getElementById('obj'), x = player.position.x, onIsland = x > MID; let key = null, tgt = null;
+  if (!state.found.island){ key = 'o_pier'; tgt = PIER_END; }
+  else if (!state.found.radar){ if (onIsland){ key = 'o_hangar'; tgt = plane.position; } else { key = 'o_island'; tgt = PIER_END; } }
+  else if (!state.found.road){ if (onIsland){ key = 'o_back'; tgt = ISL_DOCK; } else { key = 'o_forest'; tgt = new THREE.Vector3(SECRET.x, 0, SECRET.z); } }
+  objTarget = tgt; el.hidden = !key || !!inRoom(player.position) || cockpitOpen || !!cine || !!ride;
+  if (key && tgt) document.getElementById('objT').textContent = `${t(key)} · ${Math.round(Math.hypot(tgt.x - x, tgt.z - player.position.z))} ${t('m')}`;
+}
+function objArrow(){ if (!objTarget) return; const phi = Math.atan2(objTarget.x - player.position.x, objTarget.z - player.position.z); let rel = phi - yaw; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+  document.getElementById('objA').style.transform = `rotate(${-rel * 180 / Math.PI}deg)`; }
 
 /* ---------- the hidden point: a forest clearing north-west of Osmolovka ---------- */
 const SECRET = { x: -150, z: -140 };
@@ -978,6 +1053,55 @@ function cineCam(dt){
 addI(new THREE.Vector3(SECRET.x, 0, SECRET.z), 3.6, () => state.found.road ? 'p_talk' : 'p_secret', () => {
   if (!state.found.road) startScene(); else { npcWave = 2; caption(t('npc'), LINES[lang][LINES[lang].length - 1]); }
 });
+
+/* ---------- after the meeting: chop wood, water the garden, eat what grew ---------- */
+const STUMP = C(2, -2.5), BEDS = C(-.5, -8.2);
+const axeHand = new THREE.Group(); axeHand.visible = false; armR.add(axeHand); axeHand.position.set(0, -.62, .05);
+{ const h = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .55), M(0x8a6a48)); h.position.y = -.2; h.rotation.x = Math.PI / 2; axeHand.add(h);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(.04, .12, .16), M(0x9a9ea2, { m: .8, r: .3 })); b.position.set(0, -.2, .27); axeHand.add(b); }
+const canHand = new THREE.Group(); canHand.visible = false; armR.add(canHand); canHand.position.set(0, -.66, .08);
+{ const body = new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, .16, 14), M(0x4f7d5a, { r: .5, m: .3 })); canHand.add(body);
+  const sp = new THREE.Mesh(new THREE.CylinderGeometry(.012, .018, .22, 8), M(0x4f7d5a, { r: .5, m: .3 })); sp.rotation.x = 1.1; sp.position.set(0, .05, .14); canHand.add(sp); }
+const drops = []; for (let i = 0; i < 14; i++){ const d = new THREE.Mesh(new THREE.SphereGeometry(.02, 6, 4), new THREE.MeshBasicMaterial({ color: 0x9fd3ff })); d.visible = false; scene.add(d); drops.push(d); }
+const plants = [], berries = [];
+for (const [dx, dz] of [[-2, -9], [1, -10]]) for (let i = 0; i < 6; i++){ const bc = C(dx, dz);
+  const pl = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6), leafMats[2]); pl.position.set(bc.x - .9 + i * .36, .42, bc.z); scene.add(pl); plants.push(pl);
+  const be = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), M(0xd8231b, { r: .4 })); be.position.set(pl.position.x + .07, .5, pl.position.z + .08); be.visible = false; scene.add(be); berries.push(be); }
+state.garden = state.garden || { stage: 0, at: 0 };
+let act_ = null; // { kind, t }
+function gardenStage(){ const g = state.garden; if (!g.at) return g.stage; const grown = Math.floor((Date.now() - g.at) / 9000); return Math.min(3, g.stage + grown); }
+addI(STUMP, 1.9, () => 'p_chop', () => {
+  if (!state.found.road || act_) return; act_ = { kind: 'chop', t: 0, hit: false }; axeHand.visible = true;
+  player.rotation.y = Math.atan2(STUMP.x - player.position.x, STUMP.z - player.position.z);
+});
+addI(BEDS, 2.4, () => gardenStage() >= 3 ? 'p_eat' : state.garden.at ? 'p_wait' : 'p_water', () => {
+  if (!state.found.road || act_) return; const st = gardenStage();
+  if (st >= 3){ act_ = { kind: 'eat', t: 0 }; Sound.fx('eat'); state.garden = { stage: 0, at: 0 }; save(); achieve('a_harvest'); track('harvest'); caption(t('eat_t'), t('eat_s')); return; }
+  if (state.garden.at){ caption(t('water_t'), t('grow_s')); return; }
+  act_ = { kind: 'water', t: 0 }; canHand.visible = true; Sound.fx('pour'); player.rotation.y = Math.atan2(BEDS.x - player.position.x, BEDS.z - player.position.z);
+  state.garden = { stage: st, at: Date.now() }; save(); track('water'); caption(t('water_t'), t('water_s'));
+});
+const chips = [];
+function updateActivities(dt){
+  const st = gardenStage(); plants.forEach((p, i) => { const s_ = .55 + st * .35 + Math.sin(performance.now() / 700 + i) * .02; p.scale.setScalar(s_); p.position.y = .3 + s_ * .12; }); berries.forEach(b => b.visible = st >= 3);
+  if (state.garden.at && st >= 3 && !state.garden.rang){ state.garden.rang = 1; Sound.fx('grow'); }
+  chips.forEach(c => { c.t += dt; c.m.position.addScaledVector(c.v, dt); c.v.y -= 9.8 * dt; if (c.m.position.y < .05){ c.m.position.y = .05; c.v.set(0, 0, 0); } c.m.rotation.z += dt * 6 * (c.v.length() > 0 ? 1 : 0); });
+  for (let i = chips.length - 1; i >= 0; i--) if (chips[i].t > 4){ scene.remove(chips[i].m); chips.splice(i, 1); }
+  if (!act_) return; act_.t += dt; const T = act_.t;
+  if (act_.kind === 'chop'){
+    armR.rotation.x = T < .35 ? -2.9 * (T / .35) : T < .5 ? -2.9 + (T - .35) / .15 * 2.6 : -.3; armL.rotation.x = armR.rotation.x * .6;
+    if (T >= .48 && !act_.hit){ act_.hit = true; Sound.fx('chop');
+      for (const sx of [-1, 1]){ const h = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .4, 10, 1, false, 0, Math.PI), logM); h.position.set(STUMP.x, .65, STUMP.z); h.rotation.y = sx > 0 ? 0 : Math.PI; scene.add(h);
+        chips.push({ m: h, v: new THREE.Vector3(sx * 1.6, 2.4, .4), t: 0 }); }
+      state.wood = (state.wood || 0) + 1; save(); caption(t('wood_t'), '× ' + state.wood); if (state.wood === 5) achieve('a_wood'); track('chop', { n: state.wood }); }
+    if (T > .8){ act_ = null; axeHand.visible = false; }
+  } else if (act_.kind === 'water'){
+    armR.rotation.x = -1.3; const tip = new THREE.Vector3(); canHand.getWorldPosition(tip);
+    drops.forEach((d, i) => { const k = ((T * 2 + i / drops.length) % 1); d.visible = T < 2; d.position.set(tip.x + Math.sin(player.rotation.y) * .35, tip.y - k * .9, tip.z + Math.cos(player.rotation.y) * .35 + (i % 3 - 1) * .03); });
+    if (T > 2.1){ act_ = null; canHand.visible = false; drops.forEach(d => d.visible = false); }
+  } else if (act_.kind === 'eat'){ armL.rotation.x = -1.9; if (T > 1){ act_ = null; } }
+}
+
 
 
 /* ================= interiors: each case lives in its own room ================= */
@@ -1420,6 +1544,9 @@ const Sound = {
       case 'buzz': return this.tone(110, .22, { type: 'square', vol: .04 });
       case 'engine': this.noise(2.6, { f: 200, to: 900, vol: .18, attack: .4 }); this.tone(45, 2.6, { type: 'sawtooth', to: 110, vol: .05, attack: .3 }); return;
       case 'ping': return this.tone(1400, .7, { vol: .05 });
+      case 'chop': this.tone(70, .2, { vol: .16 }); this.noise(.12, { type: 'bandpass', f: 1600, vol: .14 }); return this.noise(.25, { type: 'highpass', f: 2500, vol: .04, at: .05 });
+      case 'eat': for (let i = 0; i < 4; i++) this.noise(.05, { type: 'bandpass', f: 2200 + i * 300, vol: .05, at: i * .13 }); return;
+      case 'grow': return [784, 988, 1175].forEach((f, i) => this.tone(f, .2, { vol: .03, at: i * .08 }));
       case 'burner': return this.noise(1.2, { type: 'bandpass', f: 500, vol: .1, attack: .05 });
     }
   },
@@ -1448,7 +1575,7 @@ function frame(){
   const fx = Math.sin(yaw), fz = Math.cos(yaw);
   if (len > .05){
     const n = Math.min(1, len); mx /= len; mz /= len;
-    if (sitting) standUp();
+    if (sitting) standUp(); if (act_ && act_.kind !== 'water'){ act_ = null; axeHand.visible = false; }
     const speed = (keys.ShiftLeft || keys.ShiftRight ? 9 : 6.2) * n;
     const vx = (fx * mz + (-fz) * mx), vz = (fz * mz + fx * mx);
     const ox = player.position.x, oz = player.position.z;
@@ -1467,7 +1594,7 @@ function frame(){
   if (sitting) armL.rotation.x = armR.rotation.x = -.3;
   if (ride) updateRide(dt);
   if (balloonAway){ balloon.position.y += dt * 7; balloon.rotation.y += dt * .3; if (balloon.position.y > 80){ balloon.visible = false; balloonAway = false; } }
-  updateWater(performance.now() / 1000); spinShelf(dt); updateClearing(dt); if (planeRunning) prop.rotation.x += dt * 45;
+  updateWater(performance.now() / 1000); spinShelf(dt); updateClearing(dt); updateActivities(dt); if (planeRunning) prop.rotation.x += dt * 45;
   // camera
   const inside = inKorpus(player.position);
   const head = tmpV.set(player.position.x, player.position.y + 1.62, player.position.z);
@@ -1482,6 +1609,8 @@ function frame(){
     camera.lookAt(target.clone().addScaledVector(dir, 2));
   }
   if (cine) cineCam(dt);
+  if (cockpitOpen) cockpitCam(dt);
+  objArrow();
   // sky, weather
   const { h, wk } = updateSky(dt); updateParticles(dt);
   { const x = player.position.x, el = Math.sin((h - 6) / 12 * Math.PI); const seaK = ride || x > MID ? 1 : ss(25, 64, x);
@@ -1498,6 +1627,7 @@ function frame(){
   hudT -= dt; if (hudT <= 0 && started){ hudT = .5;
     document.getElementById('locName').textContent = locLabel(inside, room);
     const hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
+    updateObjective();
     document.getElementById('locMeta').innerHTML = `<i></i>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · ${W.temp !== null && W.override === 'auto' ? (W.temp > 0 ? '+' : '') + W.temp + '° · ' : ''}${t(wk)} · ${W.override === 'auto' ? t(W.src) : 'test'}`;
     document.getElementById('dbgTimeV').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; if (dbgAuto.checked) dbgTime.value = h;
     signMat.map = signMat.emissiveMap = signTex[lang]; scrMat.map = scrMat.emissiveMap = scrTex[lang];
@@ -1518,7 +1648,7 @@ document.getElementById('enter').onclick = () => {
   setTimeout(() => { document.getElementById('toastT').textContent = lang === 'ru' ? 'Зайди в зелёную дверь справа. Пирс — дальше, за домами' : 'Go through the green door on the right. The pier is further, past the houses'; const el = document.getElementById('toast'); el.querySelector('b').textContent = lang === 'ru' ? 'Подсказка' : 'Hint'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; el.querySelector('b').textContent = t('ach'); }, 4200); }, 1200);
 };
 applyLang();
-window.__world = { solids, walkable, collide, player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
+window.__world = { ckClickAt: (kind, i) => { const m = ckTargets.find(o => o.userData.ck.kind === kind && (i === undefined || o.userData.ck.i === i)); const v = new THREE.Vector3(); m.getWorldPosition(v); v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, solids, walkable, collide, player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
 setInterval(() => { if (started) track('heartbeat_30s'); }, 30000);
 </script>
 </body>
