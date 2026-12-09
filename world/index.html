@@ -93,6 +93,10 @@ a{color:inherit}
 #lb .sub small{color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
 #hud{transition:opacity .6s}
 html.incockpit #cap{top:max(80px,calc(env(safe-area-inset-top,0px) + 80px));bottom:auto}
+#breath{position:fixed;inset:0;z-index:21;display:grid;place-items:center;pointer-events:none}
+#breath i{position:absolute;width:160px;height:160px;border:2px solid var(--acc);border-radius:50%;transform:scale(.55);opacity:.85;transition:transform 4s ease-in-out}
+#breath.in i{transform:scale(1.25)}
+#breath span{position:relative;font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--fg);text-shadow:0 1px 10px rgba(0,0,0,.8)}
 #cap{position:fixed;left:50%;bottom:calc(22% + 56px);transform:translateX(-50%);width:min(440px,calc(100vw - 32px));background:rgba(10,10,10,.86);border-left:2px solid var(--acc);padding:12px 14px;display:grid;gap:4px;pointer-events:none;opacity:0;transition:opacity .25s}
 #cap b{font-family:var(--display);font-weight:800;font-stretch:87.5%;font-size:18px;text-transform:uppercase;letter-spacing:-.02em}
 #cap span{color:#d6d6d0;line-height:1.45}
@@ -221,6 +225,7 @@ html.incockpit #cap{top:max(80px,calc(env(safe-area-inset-top,0px) + 80px));bott
   </div><button type="button" class="ghost" id="chX" data-t="c_cancel"></button></div></div>
 <div id="cockpit" hidden role="dialog" aria-modal="true"><div class="ck-in"><div class="ck-top"><b id="ckT"></b><button type="button" class="ghost" id="ckX"></button></div><div class="ck-steps" id="ckSteps"></div><p id="ckLead"></p><div id="ckBody"></div></div></div>
 <div id="lb" hidden><i class="lt"></i><i class="lbm"></i><div class="sub"><b id="subN"></b><span id="subT"></span><small id="subH"></small></div></div>
+<div id="breath" hidden><i></i><span id="breathT"></span></div>
 <div id="cap"><b id="capT"></b><span id="capS"></span><small id="capH"></small></div>
 <div id="toast"><b data-t="ach"></b><span id="toastT"></span></div>
 
@@ -278,6 +283,15 @@ ru:{
   o_pier:'Найди пирс за домами справа и переправься на остров', o_island:'Переправься обратно на остров: там ангар', o_hangar:'На острове ангар с самолётом. Сядь в кабину', o_back:'Точка в лесу на материке. Вернись к причалу и переправься обратно', o_forest:'Иди по тропе на северо-запад, к салатовому лучу', m:'м',
   ck_hint:'Клик — нажать · колесо или перетаскивание — крутить · E / Esc — выйти', ck_h0:'Провода: нажми цветной штекер слева, потом гнездо того же цвета', ck_h1:'Радиус: покрути ручку, чтобы стрелка встала в зелёную зону, и нажми LOCK', ck_h2:'Чек-лист: включи три тумблера и нажми красную кнопку START', ck_h3:'Радар нашёл точку, которой нет на карте: лес на материке, северо-запад. Выйди и вернись через пролив',
   ck_wrong:'Не тот разъём', ck_order:'Сначала предыдущий шаг',
+  d_klets:'Клецк', d_tbilisi:'Тбилиси', d_yerevan:'Ереван', d_china:'Китай',
+  d_klets_s:'Двор детства: качели, сарай, речка, поле и мельница на горизонте', d_tbilisi_s:'Резные балконы, серные бани, чурчхела', d_yerevan_s:'Розовый туф, Каскад, кофе на углу', d_china_s:'Чай, бамбук, вода и туман. Здесь легко дышать',
+  p_swing:'покачаться', swing_t:'Качели', swing_s:'Скрип, ветер с поля, мельница на горизонте.', p_shed:'заглянуть в сарай', shed_t:'Сарай', shed_s:'Инструменты, доски, пахнет деревом.', p_river:'подойти к речке', river_t:'Речка', river_s:'За речкой поле, а за полем — мельница.',
+  p_home:'зайти домой', loc_kroom:'Комната в Клецке', kroom_hint:'Комната ждёт ремонта: выбери цвет у банок с краской, покрась стены валиком и повесь картины.', kroom_done:'Моя комната. Картины на стенах, на полке сертификат.',
+  p_cans:'выбрать цвет', p_paint:'красить стены', p_hang:'повесить картины', p_cert:'посмотреть сертификат', c0:'небесный', c1:'охра', c2:'шалфей', can_t:'Краска', paint_t:'Ремонт', paint_need:'Сначала выбери цвет у банок', hang_need:'Сначала докрась стены', hang_s:'Картины на местах. Комната стала моей.', cert_t:'Сертификат', cert_s:'За актёрское мастерство.', a_repair:'Сама сделала ремонт',
+  p_baths:'серные бани', baths_t:'Серные бани', baths_s:'Кирпичные купола, тёплый пар и запах серы.', p_churchkhela:'попробовать чурчхелу', ch_t:'Чурчхела', ch_s:'Орехи в виноградном соке. Липко и вкусно.',
+  p_coffee:'взять кофе', coffee_t:'Кофе по-армянски', coffee_s:'Густой, с пенкой. На углу, как положено.', p_cascade:'посмотреть на Каскад', cascade_t:'Каскад', cascade_s:'Наверху весь город и Арарат в дымке.',
+  p_tea1:'ополоснуть пиалы', p_tea2:'заварить чай', p_tea3:'разлить чай', p_tea4:'посидеть с чаем', tea_t:'Чайная церемония', tea1_s:'Горячая вода, пар над пиалами.', tea2_s:'Листья раскрываются. Подожди немного.', tea3_s:'Тихо. Только вода и бамбук.', a_tea:'Чайная церемония',
+  p_meditate:'помедитировать', b_in:'вдох', b_out:'выдох', a_breath:'Выдох', sign_d:'КЛЕЦК · ТБИЛИСИ · ЕРЕВАН · КИТАЙ',
   p_chop:'нарубить дров', p_water:'полить грядки', p_eat:'съесть клубнику', p_wait:'растёт…', wood_t:'Дрова', water_t:'Грядки', water_s:'Полила. Подожди немного — вырастет.', grow_s:'Ещё растёт. Можно пока нарубить дров.', eat_t:'Своя клубника', eat_s:'Тёплая от солнца. Вкуснее, чем кажется.', a_wood:'Поленница растёт', a_harvest:'Первый урожай',
   p_talk:'поговорить', loc_forest:'Лес', npc:'Лия', sub_h:'E / пробел — дальше', a_road:'Та самая дорога', road_t:'Та самая дорога', road_s:'В инвентаре лётный жетон LH. Сюда можно вернуться в любой момент.',
   q_road:'Та самая дорога', q_road_s:'Встреча на поляне в лесу', badge:'Лётный жетон LH', badge_s:'Подарок от той, что выбрала небо',
@@ -327,6 +341,15 @@ en:{
   o_pier:'Find the pier past the houses on the right and cross to the island', o_island:'Cross back to the island: the hangar is there', o_hangar:'There is a hangar with a plane on the island. Get in the cockpit', o_back:'The point is in the forest on the mainland. Go to the dock and cross back', o_forest:'Follow the path north-west to the green beam', m:'m',
   ck_hint:'Click — press · wheel or drag — turn · E / Esc — leave', ck_h0:'Wires: click a coloured plug on the left, then the socket of the same colour', ck_h1:'Range: turn the knob until the needle sits in the green zone, then press LOCK', ck_h2:'Checklist: flip the three switches and press the red START button', ck_h3:'The radar found a point that is not on the map: the forest on the mainland, north-west. Get out and cross back',
   ck_wrong:'Wrong socket', ck_order:'Finish the previous step first',
+  d_klets:'Kletsk', d_tbilisi:'Tbilisi', d_yerevan:'Yerevan', d_china:'China',
+  d_klets_s:'Childhood yard: a swing, a shed, the river, a field and a windmill on the horizon', d_tbilisi_s:'Carved balconies, sulphur baths, churchkhela', d_yerevan_s:'Pink tuff, the Cascade, coffee on the corner', d_china_s:'Tea, bamboo, water and mist. Easy to breathe here',
+  p_swing:'swing', swing_t:'Swing', swing_s:'A creak, wind from the field, a windmill on the horizon.', p_shed:'look into the shed', shed_t:'Shed', shed_s:'Tools, boards, the smell of wood.', p_river:'walk to the river', river_t:'River', river_s:'Past the river a field, past the field a windmill.',
+  p_home:'go home', loc_kroom:'Room in Kletsk', kroom_hint:'The room needs a makeover: pick a colour at the paint cans, roll the walls and hang the paintings.', kroom_done:'My room. Paintings on the walls, the certificate on the shelf.',
+  p_cans:'pick a colour', p_paint:'paint the walls', p_hang:'hang the paintings', p_cert:'look at the certificate', c0:'sky', c1:'ochre', c2:'sage', can_t:'Paint', paint_t:'Makeover', paint_need:'Pick a colour at the cans first', hang_need:'Finish the walls first', hang_s:'The paintings are up. The room is mine now.', cert_t:'Certificate', cert_s:'For acting.', a_repair:'Did the makeover myself',
+  p_baths:'sulphur baths', baths_t:'Sulphur baths', baths_s:'Brick domes, warm steam and the smell of sulphur.', p_churchkhela:'try churchkhela', ch_t:'Churchkhela', ch_s:'Nuts in grape juice. Sticky and good.',
+  p_coffee:'get a coffee', coffee_t:'Armenian coffee', coffee_s:'Thick, with foam. On the corner, as it should be.', p_cascade:'look at the Cascade', cascade_t:'Cascade', cascade_s:'At the top: the whole city and Ararat in the haze.',
+  p_tea1:'rinse the cups', p_tea2:'brew the tea', p_tea3:'pour the tea', p_tea4:'sit with the tea', tea_t:'Tea ceremony', tea1_s:'Hot water, steam over the cups.', tea2_s:'The leaves open. Wait a little.', tea3_s:'Quiet. Only water and bamboo.', a_tea:'Tea ceremony',
+  p_meditate:'meditate', b_in:'breathe in', b_out:'breathe out', a_breath:'Exhale', sign_d:'KLETSK · TBILISI · YEREVAN · CHINA',
   p_chop:'chop wood', p_water:'water the beds', p_eat:'eat a strawberry', p_wait:'growing…', wood_t:'Firewood', water_t:'Garden', water_s:'Watered. Give it a moment to grow.', grow_s:'Still growing. Chop some wood meanwhile.', eat_t:'Home-grown strawberry', eat_s:'Warm from the sun. Better than you expect.', a_wood:'The woodpile grows', a_harvest:'First harvest',
   p_talk:'talk', loc_forest:'Forest', npc:'Liya', sub_h:'E / space — next', a_road:'The right road', road_t:'The right road', road_s:'An LH flight badge is in your inventory. You can come back here any time.',
   q_road:'The right road', q_road_s:'A meeting in the forest clearing', badge:'LH flight badge', badge_s:'A gift from the one who chose the sky',
@@ -638,7 +661,8 @@ addI(new THREE.Vector3(-11, 0, -.2), 1.8, () => sitting ? 'p_stand' : 'p_sit', (
   if (sitting) return standUp();
   sitting = true; Sound.fx('thud'); player.position.set(-11, 0, .5); player.rotation.y = Math.PI; caption(t('bench'), t('bench_s')); track('bench');
 });
-function standUp(){ sitting = false; player.position.set(-11, 0, -.3); }
+let sitStand = null;
+function standUp(){ sitting = false; if (sitStand){ player.position.copy(sitStand); sitStand = null; } else player.position.set(-11, 0, -.3); swingOn = false; endBreath(); }
 
 /* ---------- player ---------- */
 const player = new THREE.Group(); scene.add(player); player.position.set(0, 0, 8);
@@ -1195,7 +1219,7 @@ addI(new THREE.Vector3(-210, 0, -1.4), 2, () => state.items.liya ? 'p_shelf' : '
 const fadeEl = document.getElementById('fade'); const sleep = ms => new Promise(r => setTimeout(r, ms)); let busy = false;
 async function transition(fn){ if (busy) return; busy = true; Sound.fx('swoosh'); fadeEl.style.opacity = 1; await sleep(420); fn(); await sleep(90); fadeEl.style.opacity = 0; busy = false; }
 function enterRoom(id){ const R = ROOMS[id]; transition(() => { player.position.copy(R.spawn); yaw = Math.PI; pitch = -.12; if (CASES[id]){ state.found[id] = 1; save(); } hideCap(); track('room_enter', { id });
-  setTimeout(() => CASES[id] ? caption(R.title(), t('room_hint')) : caption(t('shelf_t'), t('shelf_s')), 500); }); }
+  setTimeout(() => R.hint ? caption(R.title(), R.hint()) : CASES[id] ? caption(R.title(), t('room_hint')) : caption(t('shelf_t'), t('shelf_s')), 500); }); }
 function exitRoom(id){ const R = ROOMS[id], h = R.house; transition(() => { const out = h.front.clone(); player.position.copy(out); const d = out.clone().sub(h.g.position).setY(0).normalize(); yaw = Math.atan2(d.x, d.z); pitch = -.12; tween(h.hinge.rotation, 'y', 0, .6); opened[id] = 0; }); }
 function walkable(p){
   if (inRoom(p)) return true;
@@ -1204,7 +1228,192 @@ function walkable(p){
   if (p.x >= 124 + IX && p.x <= 134 + IX && Math.abs(p.z - 9) < 1.35) return true;
   return Math.hypot(p.x - IS.x, p.z - IS.z) < IS.r - 1.5;
 }
-function locLabel(inside, room){ if (room) return ROOMS[room].title(); if (ride) return t('loc_sea'); const x = player.position.x; if (x > MID) return t('loc_island'); if (forestK(player.position) > .55) return t('loc_forest'); if (x > 58) return t('loc_pier'); return inside ? t('loc_korpus') : t('loc_osm'); }
+function locLabel(inside, room){ if (room) return ROOMS[room].title(); if (ride) return t('loc_sea'); const x = player.position.x; if (x > MID) return t('loc_island'); { const d = districtAt(player.position); if (d) return t('d_' + d); } if (forestK(player.position) > .55) return t('loc_forest'); if (x > 58) return t('loc_pier'); return inside ? t('loc_korpus') : t('loc_osm'); }
+
+
+/* ================= one street west: Kletsk -> Tbilisi -> Yerevan -> China ================= */
+const ST = { z: 46, x0: -38, x1: -190 };
+const DIST = [['klets', -38, -76], ['tbilisi', -76, -114], ['yerevan', -114, -152], ['china', -152, -192]];
+function districtAt(p){ if (p.z < 28 || p.z > 98 || p.x > -37) return null; for (const [id, a, b] of DIST) if (p.x <= a && p.x > b) return id; return null; }
+function chinaK(p){ return (p.z > 26 && p.z < 120) ? ss(-148, -160, p.x) : 0; }
+// approach path + street surfaces
+{ const seg = (ax, az, bx, bz, w, col, y = .021) => { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, L), M(col, { r: 1 })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(dx, dz); m.position.set(ax + dx / 2, y, az + dz / 2); m.receiveShadow = true; scene.add(m); };
+  seg(-12, 22, -38, 46, 3.2, 0x4a4b49);
+  seg(-38, 46, -76, 46, 5, 0x6b5a45); seg(-76, 46, -114, 46, 6, 0x5d564e); seg(-114, 46, -152, 46, 6, 0x8f7469); seg(-152, 46, -192, 46, 4.5, 0x9a9890);
+  const sg = { ru: textTex(['КЛЕЦК · ТБИЛИСИ', 'ЕРЕВАН · КИТАЙ ←'], { w: 1024, h: 256, size: 70 }), en: textTex(['KLETSK · TBILISI', 'YEREVAN · CHINA ←'], { w: 1024, h: 256, size: 70 }) };
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.8, 8), ironMat); post.position.set(-20, 1.4, 34); scene.add(post);
+  const sm = new THREE.MeshStandardMaterial({ map: sg.ru, side: THREE.DoubleSide }); const sp = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), sm); sp.position.set(-20, 2.5, 34); sp.rotation.y = -Math.PI / 4; scene.add(sp); setInterval(() => sm.map = sg[lang], 500); }
+
+/* ---------- Kletsk: childhood yard ---------- */
+const plankK = M(0x8a6a48, { r: .9 }), blueFrame = M(0x4f7fb0, { r: .6 });
+{ const field = new THREE.Mesh(new THREE.PlaneGeometry(40, 80), M(0xb5ad5e, { r: 1 })); field.rotation.x = -Math.PI / 2; field.position.set(-57, .012, 104); field.receiveShadow = true; scene.add(field);
+  const river = new THREE.Mesh(new THREE.PlaneGeometry(40, 4), M(0x3d6f8a, { r: .2, m: .2 })); river.rotation.x = -Math.PI / 2; river.position.set(-57, .03, 86); scene.add(river);
+  solids.push({ minX: -77, maxX: -37, minZ: 84.2, maxZ: 87.8, bottom: 0 });
+  for (let x = -75; x <= -40; x += 1.4){ if (Math.abs(x + 56) < 1.5) continue; box(.1, 1, .1, plankK, x, .5, 51.5, { block: false }); }
+  box(36, .08, .06, plankK, -57.5, .8, 51.5, { solid: false, block: false }); }
+// wind turbine across the field
+const rotor = new THREE.Group();
+{ const tw = new THREE.Mesh(new THREE.CylinderGeometry(.5, 1, 40, 16), M(0xeeeeec, { r: .5 })); tw.position.set(-60, 20, 128); tw.castShadow = true; scene.add(tw);
+  const nac = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 3), M(0xeeeeec)); nac.position.set(-60, 40.5, 127); scene.add(nac);
+  rotor.position.set(-60, 40.5, 125.4); scene.add(rotor);
+  for (let i = 0; i < 3; i++){ const bl = new THREE.Mesh(new THREE.BoxGeometry(.7, 18, .25), M(0xf4f4f2)); bl.position.y = 9; const g = new THREE.Group(); g.rotation.z = i * Math.PI * 2 / 3; g.add(bl); rotor.add(g); } }
+// the house (one storey, wooden, blue window frames)
+const kHouse = (() => { const g = new THREE.Group(); g.position.set(-50, 0, 60); g.rotation.y = Math.PI; scene.add(g);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(9, 3.4, 6.5), M(0x9a7550, { r: .95 })); body.position.y = 1.7; body.castShadow = body.receiveShadow = true; g.add(body);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), M(0x5c6a6f, { r: .7, m: .3 })); roof.rotation.y = Math.PI / 4; roof.scale.set(10.4 / Math.SQRT2, 2.4, 7.8 / Math.SQRT2); roof.position.y = 4.6; roof.castShadow = true; g.add(roof);
+  for (const wx of [-3, 2.6]){ const fr = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.4, .1), blueFrame); fr.position.set(wx, 1.9, 3.28); g.add(fr); const gl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.1), winMat); gl.position.set(wx, 1.9, 3.34); g.add(gl); }
+  const hinge = new THREE.Group(); hinge.position.set(-.75, 0, 3.32); g.add(hinge);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, .1), M(0x5a3b26, { r: .7 })); door.position.set(.7, 1.2, 0); hinge.add(door);
+  regSolid(body); blockers.push(body, roof); g.updateMatrixWorld(true);
+  return { g, door, hinge, front: new THREE.Vector3(-.4, 0, 4.6).applyMatrix4(g.matrixWorld) }; })();
+caseDoor(kHouse, 'klets');
+// swing + shed
+const swingPivot = new THREE.Group(); swingPivot.position.set(-64, 2.4, 57); scene.add(swingPivot);
+{ for (const sx of [-1, 1]) for (const sz of [-1, 1]){ const leg = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.7), plankK); leg.position.set(-64 + sx * 1.1, 1.2, 57 + sz * .55); leg.rotation.x = -sz * .22; scene.add(leg); }
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.4), plankK); bar.rotation.z = Math.PI / 2; bar.position.set(-64, 2.45, 57); scene.add(bar);
+  for (const sx of [-.4, .4]){ const r = new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, 1.85), M(0x777777)); r.position.set(sx, -.92, 0); swingPivot.add(r); }
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(.95, .06, .38), plankK); seat.position.y = -1.85; seat.castShadow = true; swingPivot.add(seat); swingPivot.seat = seat;
+  solids.push({ minX: -65.3, maxX: -64.9, minZ: 56, maxZ: 58, bottom: 0 }, { minX: -63.1, maxX: -62.7, minZ: 56, maxZ: 58, bottom: 0 }); }
+box(4, 2.6, 3, M(0x6d5640, { r: 1 }), -71, 1.3, 63); box(4.4, .2, 3.4, M(0x4e4e4a), -71, 2.7, 63, { solid: false });
+{ const sd = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2), M(0x3a2a1c)); sd.position.set(-71, 1, 61.48); sd.rotation.y = Math.PI; scene.add(sd); }
+let swingOn = false;
+addI(new THREE.Vector3(-64, 0, 55.8), 1.6, () => swingOn ? 'p_stand' : 'p_swing', () => { if (swingOn) return standUp(); swingOn = true; sitting = true; sitStand = new THREE.Vector3(-64, 0, 55.4); Sound.fx('click'); caption(t('swing_t'), t('swing_s')); track('swing'); });
+addI(new THREE.Vector3(-71, 0, 60.8), 1.6, 'p_shed', () => { Sound.fx('door'); caption(t('shed_t'), t('shed_s')); });
+addI(new THREE.Vector3(-57, 0, 83.4), 2.5, 'p_river', () => caption(t('river_t'), t('river_s')));
+[[-42, 36], [-47, 33], [-70, 35], [-74, 32]].forEach(([x, z]) => tree(x, z, .9));
+
+/* ---------- Kletsk room: paint the walls, hang the paintings ---------- */
+const plaster = new THREE.Color(0xb9b6ae), PAINT = [0x7fa7c9, 0xe9c46a, 0x9cc49a];
+const kWall = M(0xb9b6ae, { r: .95 });
+room('klets', -330, { wall: kWall, floor: 0x7a5a3c, house: kHouse, title: () => t('loc_kroom') });
+ROOMS.klets.hint = () => (state.repair || {}).hung ? t('kroom_done') : t('kroom_hint');
+state.repair = state.repair || { color: null, coats: 0, hung: false };
+function paintRoom(){ const r = state.repair; kWall.color.copy(plaster).lerp(new THREE.Color(r.color === null ? 0xb9b6ae : PAINT[r.color]), r.coats / 4); }
+const cans = []; PAINT.forEach((c, i) => { const cn = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .3, 14), M(c, { r: .5 })); cn.position.set(-330 + 3 + i * .45, .15, -2.6); cn.castShadow = true; scene.add(cn); cans.push(cn); });
+const roller = new THREE.Group(); roller.position.set(-333.6, 0, -1.2); scene.add(roller);
+{ const h = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 1.3), M(0x2a2a2a)); h.position.y = .65; h.rotation.z = .25; roller.add(h); const rl = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .3, 12), M(0xf1efe8)); rl.rotation.z = Math.PI / 2; rl.position.set(-.16, 1.28, 0); roller.add(rl); }
+const stack = new THREE.Mesh(new THREE.BoxGeometry(.9, .7, .15), M(0x8a6a48)); stack.position.set(-326.6, .35, 1.8); stack.rotation.y = .3; scene.add(stack);
+const paintings = [];
+function paintingTex(seed){ const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d'); let sd = seed * 977; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const pal = [['#e76f51', '#f4a261', '#2a9d8f', '#264653'], ['#f1f1ee', '#0a0a0a', '#a4e22a', '#d9a18c'], ['#3d405b', '#e07a5f', '#f2cc8f', '#81b29a'], ['#ffb4a2', '#6d6875', '#b5838d', '#e5989b']][seed % 4];
+  g.fillStyle = pal[0]; g.fillRect(0, 0, 256, 320); for (let i = 0; i < 9; i++){ g.fillStyle = pal[1 + i % 3]; g.beginPath(); g.ellipse(r() * 256, r() * 320, 20 + r() * 80, 20 + r() * 90, r() * 3, 0, 7); g.fill(); }
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx; }
+[[-334.82, 2, -1.6, Math.PI / 2], [-334.82, 1.9, 1.4, Math.PI / 2], [-325.18, 2.1, -1.8, -Math.PI / 2], [-325.18, 1.8, .9, -Math.PI / 2], [-331.8, 2.2, -3.82, 0], [-328.2, 1.9, -3.82, 0]].forEach(([x, y, z, ry], i) => {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(.86, 1.06, .04), M(0x2a2018)); g.add(fr); const pic = new THREE.Mesh(new THREE.PlaneGeometry(.76, .96), new THREE.MeshStandardMaterial({ map: paintingTex(i + 1), roughness: .8 })); pic.position.z = .025; g.add(pic);
+  g.visible = false; paintings.push(g); });
+{ const cert = new THREE.Group(); cert.position.set(-330, 1.7, 3.82); cert.rotation.y = Math.PI; scene.add(cert);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(.62, .46, .03), M(0xb08d57, { m: .5, r: .4 })); cert.add(fr);
+  const tx = textTex(lang === 'ru' ? ['СЕРТИФИКАТ', 'актёрское мастерство'] : ['CERTIFICATE', 'acting'], { w: 512, h: 380, bg: '#f4efe2', fg: '#2a2018', size: 44 });
+  const pp = new THREE.Mesh(new THREE.PlaneGeometry(.56, .4), new THREE.MeshStandardMaterial({ map: tx })); pp.position.z = .02; cert.add(pp); }
+function applyRepair(){ paintRoom(); const r = state.repair; paintings.forEach(p => p.visible = r.hung); stack.visible = !r.hung; }
+applyRepair();
+addI(new THREE.Vector3(-329.4, 0, -1.9), 1.4, 'p_cans', () => { const r = state.repair; r.color = r.color === null ? 0 : (r.color + 1) % 3; save(); Sound.fx('click'); caption(t('can_t'), t('c' + r.color)); if (r.coats) paintRoom(); });
+addI(new THREE.Vector3(-333, 0, -1.2), 1.4, 'p_paint', () => { const r = state.repair; if (r.color === null) return caption(t('paint_t'), t('paint_need'));
+  if (r.coats >= 4) return caption(t('paint_t'), '4 / 4'); r.coats++; save(); paintRoom(); Sound.fx('pour'); caption(t('paint_t'), `${r.coats} / 4`); track('paint', { n: r.coats }); });
+addI(new THREE.Vector3(-327, 0, 1.4), 1.4, 'p_hang', () => { const r = state.repair; if (r.coats < 4) return caption(t('paint_t'), t('hang_need')); if (r.hung) return caption(t('loc_kroom'), t('kroom_done'));
+  r.hung = true; save(); applyRepair(); Sound.fx('thud'); achieve('a_repair'); track('repair_done'); caption(t('paint_t'), t('hang_s')); });
+addI(new THREE.Vector3(-330, 0, 2.7), 1.2, 'p_cert', () => caption(t('cert_t'), t('cert_s')));
+
+/* ---------- Tbilisi: carved balconies, sulphur baths ---------- */
+function tbHouse(x, z, rot, col, bal){ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(8, 9, 6), M(col, { r: .95 })); body.position.y = 4.5; body.castShadow = body.receiveShadow = true; g.add(body);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(8.6, .4, 6.6), M(0x6b5d55)); roof.position.y = 9.2; g.add(roof);
+  const wood = M(bal, { r: .7 });
+  for (const fy of [3.2, 6.2]){ const fl = new THREE.Mesh(new THREE.BoxGeometry(7, .15, 1.3), wood); fl.position.set(0, fy, 3.65); g.add(fl);
+    for (let i = 0; i < 15; i++){ const sl = new THREE.Mesh(new THREE.BoxGeometry(.06, .9, .06), wood); sl.position.set(-3.4 + i * .485, fy + .5, 4.25); g.add(sl); }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(7, .08, .1), wood); rail.position.set(0, fy + 1, 4.25); g.add(rail);
+    for (const px of [-3.45, 3.45]){ const pst = new THREE.Mesh(new THREE.BoxGeometry(.1, 2.9, .1), wood); pst.position.set(px, fy + 1.45, 4.25); g.add(pst); }
+    const eave = new THREE.Mesh(new THREE.BoxGeometry(7.2, .1, 1.5), wood); eave.position.set(0, fy + 2.9, 3.7); g.add(eave);
+    for (const wx of [-2, 2]){ const w = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.6), winMat); w.position.set(wx, fy + .95, 3.02); g.add(w); } }
+  const vine = new THREE.Mesh(new THREE.BoxGeometry(1.4, 5, .2), M(0x3f6b2a, { r: 1 })); vine.position.set(-3.2, 2.5, 3.1); g.add(vine);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); regSolid(body); blockers.push(body); }
+tbHouse(-82, 58, Math.PI, 0xd8b98a, 0x3d6b6a); tbHouse(-95, 59, Math.PI, 0xb9c4b0, 0x5a3b26); tbHouse(-108, 58, Math.PI, 0xe0c9a6, 0x2f5a6b);
+tbHouse(-84, 33, 0, 0xc7a98d, 0x5a3b26); tbHouse(-106, 33, 0, 0xd4c3a0, 0x3d6b6a);
+const brick = M(0xb5653a, { r: .95 });
+[[-93, 35, 2], [-96.5, 34, 1.5], [-91, 31.5, 1.3]].forEach(([x, z, r]) => { const d = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), brick); d.position.set(x, 0, z); d.castShadow = true; scene.add(d);
+  const vent = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .5, 8), brick); vent.position.set(x, r + .15, z); scene.add(vent); solids.push({ minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r, bottom: 0 }); });
+addI(new THREE.Vector3(-93, 0, 38.3), 2.2, 'p_baths', () => { Sound.fx('pour'); caption(t('baths_t'), t('baths_s')); });
+{ box(2.4, .9, .8, M(0x6b4f36), -100, .45, 40.2); const bar = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 2.4), ironMat); bar.rotation.z = Math.PI / 2; bar.position.set(-100, 2, 40.2); scene.add(bar);
+  for (let i = 0; i < 10; i++){ const c = new THREE.Mesh(new THREE.CapsuleGeometry(.045, .8, 4, 8), M([0x7a1f2b, 0xb8782a, 0x5a1a22][i % 3], { r: .6 })); c.position.set(-101.1 + i * .24, 1.45, 40.2); c.castShadow = true; scene.add(c); }
+  for (const sx of [-1.1, 1.1]){ const pst = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 2), ironMat); pst.position.set(-100 + sx, 1, 40.2); scene.add(pst); } }
+addI(new THREE.Vector3(-100, 0, 41.6), 1.6, 'p_churchkhela', () => { Sound.fx('eat'); caption(t('ch_t'), t('ch_s')); track('churchkhela'); });
+
+/* ---------- Yerevan: pink tuff, the Cascade, coffee ---------- */
+const tuff = M(0xd99a86, { r: .95 }), tuffDark = M(0xb97a68, { r: .95 });
+function yvHouse(x, z, rot, w = 12){ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, 11, 7), tuff); body.position.y = 5.5; body.castShadow = body.receiveShadow = true; g.add(body);
+  const corn = new THREE.Mesh(new THREE.BoxGeometry(w + .6, .5, 7.6), tuffDark); corn.position.y = 11; g.add(corn);
+  for (let i = 0; i < Math.floor(w / 2.6); i++){ const ax = -w / 2 + 1.6 + i * 2.6;
+    const arch = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.4), M(0x2a1e1a)); arch.position.set(ax, 1.2, 3.52); g.add(arch);
+    const top = new THREE.Mesh(new THREE.CircleGeometry(.8, 16, 0, Math.PI), M(0x2a1e1a)); top.position.set(ax, 2.4, 3.52); g.add(top);
+    for (const fy of [5, 8]){ const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.7), winMat); wn.position.set(ax, fy, 3.52); g.add(wn); const sill = new THREE.Mesh(new THREE.BoxGeometry(1.4, .12, .25), tuffDark); sill.position.set(ax, fy - .95, 3.6); g.add(sill); } }
+  regSolid(body); blockers.push(body); }
+yvHouse(-120, 33, 0); yvHouse(-145, 33, 0, 10); yvHouse(-119, 60, Math.PI, 8); yvHouse(-147, 60, Math.PI, 8);
+for (let i = 0; i < 6; i++){ const st = box(10, 1.4 + i * 1.6, 3.2, tuffDark, -133, (1.4 + i * 1.6) / 2, 58 + i * 3.2, { block: true });
+  const pl = new THREE.Mesh(new THREE.BoxGeometry(2.2, .2, 3.2), M(0x8fb6d8, { r: .1, m: .3 })); pl.position.set(-133 - 3, 1.45 + i * 1.6, 58 + i * 3.2); scene.add(pl); }
+{ const stair = new THREE.Mesh(new THREE.BoxGeometry(2, .3, 20), M(0xcfc5b8)); stair.position.set(-133 + 3, 5.2, 66); stair.rotation.x = -.47; scene.add(stair); }
+addI(new THREE.Vector3(-133, 0, 54.5), 2.5, 'p_cascade', () => caption(t('cascade_t'), t('cascade_s')));
+{ box(2.2, 2.4, 1.6, M(0x2a2a2a, { r: .5 }), -132, 1.2, 38.6); const aw = new THREE.Mesh(new THREE.BoxGeometry(2.6, .1, 1.2), M(0xd99a86)); aw.position.set(-132, 2.6, 39.7); aw.rotation.x = .25; scene.add(aw);
+  const sgn = new THREE.Mesh(new THREE.PlaneGeometry(2, .5), new THREE.MeshStandardMaterial({ map: textTex(['SURCH · COFFEE'], { w: 1024, h: 256, bg: '#0a0a0a', size: 92 }), emissive: 0xffffff, emissiveIntensity: .3 }));
+  sgn.position.set(-132, 2.1, 39.42); scene.add(sgn); }
+addI(new THREE.Vector3(-132, 0, 41), 1.7, 'p_coffee', () => { cupInHand.visible = true; Sound.fx('pour'); caption(t('coffee_t'), t('coffee_s')); track('coffee'); });
+{ const ar = new THREE.Mesh(new THREE.ConeGeometry(110, 70, 40), new THREE.MeshBasicMaterial({ color: 0x8a95a8, fog: false, transparent: true, opacity: .55 })); ar.position.set(-160, 35, 420); scene.add(ar);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(36, 23, 40), new THREE.MeshBasicMaterial({ color: 0xf2f4f6, fog: false, transparent: true, opacity: .7 })); cap.position.set(-160, 58.6, 420); scene.add(cap); }
+
+/* ---------- China: water, bamboo, tea house, mist ---------- */
+{ const canal = new THREE.Mesh(new THREE.PlaneGeometry(40, 4), M(0x2f5f6a, { r: .15, m: .2 })); canal.rotation.x = -Math.PI / 2; canal.position.set(-172, .035, 54); scene.add(canal);
+  solids.push({ minX: -192, maxX: -172.2, minZ: 52, maxZ: 56, bottom: 0 }, { minX: -167.8, maxX: -152, minZ: 52, maxZ: 56, bottom: 0 });
+  const stoneM = M(0xa8a59c, { r: .9 }); const arch = new THREE.Mesh(new THREE.TorusGeometry(2.4, .3, 8, 20, Math.PI), stoneM); arch.rotation.y = Math.PI / 2; arch.position.set(-170, -1.2, 54); arch.scale.set(1, .75, 1); scene.add(arch);
+  for (const sx of [-1.3, 1.3]) box(.15, .6, 6, stoneM, -170 + sx, .3, 54, { solid: false, block: false }); }
+// tea house
+const pavRed = M(0x8a1f1a, { r: .6 }), pavRoof = M(0x2e3b36, { r: .7 });
+{ const cx = -170, cz = 64; box(7, .4, 6, M(0x6b4f36), cx, .2, cz, { solid: false, block: false });
+  for (const sx of [-3, 3]) for (const sz of [-2.6, 2.6]) box(.25, 3.2, .25, pavRed, cx + sx, 1.8, cz + sz);
+  const r1 = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), pavRoof); r1.rotation.y = Math.PI / 4; r1.scale.set(6.4, 1.4, 5.6); r1.position.set(cx, 4.1, cz); r1.castShadow = true; scene.add(r1);
+  const r2 = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), pavRoof); r2.rotation.y = Math.PI / 4; r2.scale.set(3.6, 1.6, 3.2); r2.position.set(cx, 5.2, cz); scene.add(r2);
+  box(1.4, .35, .9, M(0x3a2a1c), cx, .55, cz, { block: false });
+  for (const sx of [-1.1, 1.1]){ const cu = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .12, 16), M(0xb8782a)); cu.position.set(cx + sx, .46, cz); scene.add(cu); }
+  const pot = new THREE.Mesh(new THREE.SphereGeometry(.12, 14, 10), M(0x5a3b2a, { r: .4 })); pot.position.set(cx - .2, .85, cz); scene.add(pot);
+  for (const dz of [-.2, .2]){ const c = new THREE.Mesh(new THREE.CylinderGeometry(.05, .04, .05, 12), M(0xf1efe8)); c.position.set(cx + .3, .78, cz + dz); scene.add(c); }
+  for (const sx of [-3, 3]){ const ln = new THREE.Mesh(new THREE.SphereGeometry(.28, 12, 10), M(0xd8231b, { x: { emissive: new THREE.Color(0xff5a2a), emissiveIntensity: .8 } })); ln.scale.y = 1.3; ln.position.set(cx + sx, 3.1, cz - 2.6); scene.add(ln); } }
+const steam = []; for (let i = 0; i < 6; i++){ const m = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); scene.add(m); steam.push(m); }
+let teaStep = 0;
+addI(new THREE.Vector3(-170, 0, 62.4), 1.8, () => ['p_tea1', 'p_tea2', 'p_tea3', 'p_tea4'][Math.min(3, teaStep)], () => {
+  if (teaStep < 3){ teaStep++; Sound.fx(teaStep === 2 ? 'grow' : 'pour'); caption(t('tea_t'), t('tea' + teaStep + '_s')); if (teaStep === 3){ achieve('a_tea'); track('tea'); } }
+  else { sitting = true; sitStand = new THREE.Vector3(-170, 0, 62.2); player.position.set(-170, 0, 62.9); player.rotation.y = 0; caption(t('tea_t'), t('tea3_s')); } });
+// bamboo grove (instanced stalks)
+{ const n = 90, g1 = new THREE.CylinderGeometry(.05, .06, 7, 6), st = new THREE.InstancedMesh(g1, M(0x6a9a3a, { r: .6 }), n), lv = new THREE.InstancedMesh(new THREE.ConeGeometry(.5, 1.6, 5), M(0x4f8a2e, { x: { flatShading: true } }), n);
+  const o = new THREE.Object3D(); let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++){ const x = -156 - r() * 34, z = 29 + r() * 11, h = .7 + r() * .5; o.position.set(x, 3.5 * h, z); o.rotation.set((r() - .5) * .1, 0, (r() - .5) * .1); o.scale.set(1, h, 1); o.updateMatrix(); st.setMatrixAt(i, o.matrix);
+    o.position.set(x, 6.6 * h, z); o.scale.set(1, 1, 1); o.updateMatrix(); lv.setMatrixAt(i, o.matrix); }
+  [st, lv].forEach(m => { m.castShadow = true; m.instanceMatrix.needsUpdate = true; scene.add(m); }); }
+// meditation deck by the water
+box(3.6, .25, 3, M(0x7a5a3c), -184, .125, 59.5, { solid: false, block: false });
+let breathing = false, breathIv = 0, breathN = 0;
+const breathEl = document.getElementById('breath');
+function endBreath(){ if (!breathing) return; breathing = false; clearInterval(breathIv); breathEl.classList.remove('in'); setTimeout(() => breathEl.hidden = true, 400); }
+addI(new THREE.Vector3(-184, 0, 59.5), 1.8, () => breathing ? 'p_stand' : 'p_meditate', () => {
+  if (breathing) return standUp();
+  sitting = true; sitStand = new THREE.Vector3(-184, 0, 58); player.position.set(-184, 0, 59.7); player.rotation.y = Math.PI; breathing = true; breathN = 0; breathEl.hidden = false;
+  const tick = () => { const inh = breathN % 2 === 0; breathEl.classList.toggle('in', inh); document.getElementById('breathT').textContent = t(inh ? 'b_in' : 'b_out'); breathN++; if (breathN === 7){ achieve('a_breath'); track('meditate'); } };
+  tick(); breathIv = setInterval(tick, 4000);
+});
+// misty mountains + tea terraces beyond
+[[-205, 175, 55, 80], [-175, 205, 70, 95], [-140, 190, 50, 70], [-120, 230, 60, 90], [-215, 240, 65, 110]].forEach(([x, z, r, h]) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), M(0x4f6b5a, { r: 1, x: { flatShading: true } })); m.position.set(x, h / 2 - 2, z); scene.add(m); });
+for (let i = 0; i < 6; i++){ const tr = new THREE.Mesh(new THREE.CylinderGeometry(26 - i * 4, 27 - i * 4, 1.4, 32), M(i % 2 ? 0x5f8f3e : 0x4f7f34, { r: 1 })); tr.position.set(-165, .7 + i * 1.4, 122); tr.receiveShadow = true; scene.add(tr); }
+
+/* ---------- per-frame: swing, steam, turbine, district arrival ---------- */
+let lastDistrict = null;
+function updateDistricts(dt){
+  const now = performance.now() / 1000; rotor.rotation.z += dt * .6;
+  swingPivot.rotation.x = swingOn ? Math.sin(now * 1.8) * .55 : swingPivot.rotation.x * .95;
+  if (swingOn){ const sp = new THREE.Vector3(); swingPivot.seat.getWorldPosition(sp); player.position.set(sp.x, sp.y - .95 + .05, sp.z); player.rotation.y = Math.PI; }
+  steam.forEach((m, i) => { const k = (now * .35 + i / steam.length) % 1; m.position.set(-169.7, .85 + k * .9, 64 + Math.sin(now + i) * .05); m.material.opacity = teaStep >= 1 ? .35 * (1 - k) : 0; m.scale.setScalar(1 + k * 2); });
+  const d = districtAt(player.position);
+  if (d && d !== lastDistrict){ if (!state.found['d_' + d]){ state.found['d_' + d] = 1; save(); track('district', { d }); } caption(t('d_' + d), t('d_' + d + '_s')); }
+  lastDistrict = d;
+}
 
 /* ================= crossing: boat, mermaid, monkeys in a balloon ================= */
 const PIER_END = new THREE.Vector3(82, 0, 9), ISL_DOCK = new THREE.Vector3(127 + IX, 0, 9);
@@ -1360,7 +1569,7 @@ function updateSky(dt){
   const grey = cGrey.clone().multiplyScalar(.18 + .82 * day); tmpC.lerp(grey, oc * .85);
   if (wk === 'storm' && Math.random() < dt * .25) flash = 1; flash = Math.max(0, flash - dt * 4);
   scene.background.copy(tmpC).lerp(new THREE.Color(0xdfe6ff), flash * .6); scene.fog.color.copy(scene.background);
-  scene.fog.density = .006 + (wk === 'fog' ? .05 : 0) + (wk === 'rain' || wk === 'storm' ? .012 : 0) + (wk === 'snow' ? .02 : 0) + (1 - day) * .006;
+  scene.fog.density = .006 + chinaK(player.position) * (.02 + day * .01) + (wk === 'fog' ? .05 : 0) + (wk === 'rain' || wk === 'storm' ? .012 : 0) + (wk === 'snow' ? .02 : 0) + (1 - day) * .006;
   const sd = new THREE.Vector3(Math.cos(az), Math.max(elev, .12), Math.sin(az)).normalize();
   sun.position.copy(player.position).addScaledVector(sd, 90); sun.target.position.copy(player.position);
   sun.intensity = (day > .02 ? (.25 + 2.7 * day) : .22) * (1 - oc * .78);
@@ -1413,7 +1622,7 @@ function openPanel(id, arg){
   } else if (id === 'diary'){
     title = t('t_diary');
     const q = (key, name, sub) => `<div class="quest ${state.found[key] ? 'done' : ''}"><i></i><b>${name}</b><span>${state.found[key] ? sub : (CASES[key] && CASES[key].where ? CASES[key].where[lang] : t('not_found'))}</span>${state.found[key] && CASES[key] ? `<a href="${CASES[key].link}" target="_blank" rel="noopener">${t('open_case')}</a>` : ''}</div>`;
-    html = `<p>${t('diary_lead')}</p>${q('pragmatica', 'Pragmatica UI', CASES.pragmatica.sub[lang])}${q('bananadrama', 'Bananadrama', CASES.bananadrama.sub[lang])}${q('hh', 'HH.ru', CASES.hh.sub[lang])}${q('films', t('q_films'), t('q_films_s'))}${q('island', t('q_island'), t('routes') + ': ' + (['boat', 'fish', 'whistle'].filter(r => (state.routes || {})[r]).map(r => t('c_' + r)).join(', ') || '—') + ` (${Object.keys(state.routes || {}).length}/3)`)}
+    html = `<p>${t('diary_lead')}</p>${q('pragmatica', 'Pragmatica UI', CASES.pragmatica.sub[lang])}${q('bananadrama', 'Bananadrama', CASES.bananadrama.sub[lang])}${q('hh', 'HH.ru', CASES.hh.sub[lang])}${q('films', t('q_films'), t('q_films_s'))}${['klets', 'tbilisi', 'yerevan', 'china'].map(d => q('d_' + d, t('d_' + d), t('d_' + d + '_s'))).join('')}${q('island', t('q_island'), t('routes') + ': ' + (['boat', 'fish', 'whistle'].filter(r => (state.routes || {})[r]).map(r => t('c_' + r)).join(', ') || '—') + ` (${Object.keys(state.routes || {}).length}/3)`)}
       <div class="quest ${state.found.road ? 'done' : ''}"><i></i><b>${state.found.road ? t('q_road') : t('q_secret')}</b><span>${state.found.road ? t('q_road_s') : state.found.radar ? t('q_secret_found') : t('q_secret_s')}</span></div>`;
     track('diary_open');
   } else if (id === 'card'){
@@ -1492,16 +1701,17 @@ const Sound = {
     this.ambLP = c.createBiquadFilter(); this.ambLP.type = 'lowpass'; this.ambLP.frequency.value = 18000; this.ambLP.connect(this.master);
     const loop = (buf, type, f, q = .7) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = Math.random(); const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(this.ambLP); s.start(); return g; };
     this.g.waves = loop(brown, 'lowpass', 520); this.g.foam = loop(white, 'bandpass', 2400, .5);
-    this.g.wind = loop(white, 'bandpass', 650, .4); this.g.rain = loop(white, 'highpass', 1800); this.g.city = loop(brown, 'lowpass', 220); this.g.leaves = loop(white, 'bandpass', 3400, .5); this.g.fire = loop(brown, 'bandpass', 900, .6);
+    this.g.wind = loop(white, 'bandpass', 650, .4); this.g.rain = loop(white, 'highpass', 1800); this.g.city = loop(brown, 'lowpass', 220); this.g.stream = loop(white, 'bandpass', 1100, .4); this.g.leaves = loop(white, 'bandpass', 3400, .5); this.g.fire = loop(brown, 'bandpass', 900, .6);
   },
   set(name, v){ this.g[name] && this.g[name].gain.setTargetAtTime(v, this.ctx.currentTime, .4); },
-  update(dt, { seaK, wet, storm, indoor, day, fk = 0, fire = 0 }){
+  update(dt, { seaK, wet, storm, indoor, day, fk = 0, fire = 0, ck = 0, calm = 0 }){
     if (!this.ctx) return; const t = this.ctx.currentTime;
     const swell = .55 + .45 * Math.sin(t * .7) * Math.sin(t * .23 + 1);
     this.set('waves', seaK * .9 * swell); this.set('foam', seaK * .07 * Math.max(0, swell - .4));
     this.set('wind', (.025 + seaK * .12 + (storm ? .14 : 0)) * (.7 + .3 * Math.sin(t * .37)));
     this.set('rain', wet ? (storm ? .5 : .32) : 0); this.set('city', (1 - seaK) * (1 - fk) * .12);
-    this.set('leaves', fk * .05 * (.6 + .4 * Math.sin(t * .5))); this.set('fire', fire * .1);
+    this.set('leaves', fk * .05 * (.6 + .4 * Math.sin(t * .5))); this.set('fire', fire * .1); this.set('stream', ck * .05); if (this.master) this.master.gain.setTargetAtTime(this.on ? .7 * (1 - calm * .55) : 0, this.ctx.currentTime, .8);
+    if (ck > .5 && Math.random() < dt * .25) this.tone(900 + Math.random() * 300, .12, { type: 'triangle', vol: .02 });
     if (fire > .2 && Math.random() < dt * 9 * fire) this.noise(.03, { type: 'highpass', f: 2000 + Math.random() * 2000, vol: .03 * fire });
     this.ambLP.frequency.setTargetAtTime(indoor ? 650 : 18000, t, .3);
     if (!indoor && day > .4 && Math.random() < dt * (seaK > .6 ? .6 : .35 + fk * .9)) seaK > .6 ? this.gull() : this.chirp();
@@ -1594,7 +1804,7 @@ function frame(){
   if (sitting) armL.rotation.x = armR.rotation.x = -.3;
   if (ride) updateRide(dt);
   if (balloonAway){ balloon.position.y += dt * 7; balloon.rotation.y += dt * .3; if (balloon.position.y > 80){ balloon.visible = false; balloonAway = false; } }
-  updateWater(performance.now() / 1000); spinShelf(dt); updateClearing(dt); updateActivities(dt); if (planeRunning) prop.rotation.x += dt * 45;
+  updateWater(performance.now() / 1000); spinShelf(dt); updateClearing(dt); updateActivities(dt); updateDistricts(dt); if (planeRunning) prop.rotation.x += dt * 45;
   // camera
   const inside = inKorpus(player.position);
   const head = tmpV.set(player.position.x, player.position.y + 1.62, player.position.z);
@@ -1614,7 +1824,7 @@ function frame(){
   // sky, weather
   const { h, wk } = updateSky(dt); updateParticles(dt);
   { const x = player.position.x, el = Math.sin((h - 6) / 12 * Math.PI); const seaK = ride || x > MID ? 1 : ss(25, 64, x);
-    Sound.update(dt, { seaK, wet: wk === 'rain' || wk === 'storm', storm: wk === 'storm', indoor: !!inRoom(player.position) || inKorpus(player.position), day: ss(-.08, .3, el), fk: forestK(player.position), fire: 1 - ss(3, 14, Math.hypot(player.position.x - FIRE.x, player.position.z - FIRE.z)) }); }
+    Sound.update(dt, { seaK, wet: wk === 'rain' || wk === 'storm', storm: wk === 'storm', indoor: !!inRoom(player.position) || inKorpus(player.position), day: ss(-.08, .3, el), fk: forestK(player.position), ck: chinaK(player.position), calm: breathing ? 1 : 0, fire: 1 - ss(3, 14, Math.hypot(player.position.x - FIRE.x, player.position.z - FIRE.z)) }); }
   if (inside !== wasIn){ wasIn = inside; if (inside){ achieve('a_korpus'); track('enter_korpus'); } }
   // interact
   nearest = null; let best = 1e9;
