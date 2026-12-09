@@ -39,6 +39,22 @@ a{color:inherit}
 .hint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);color:#cfcfc8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 1px 8px rgba(0,0,0,.8);white-space:nowrap}
 #prompt{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--fg);color:var(--bg);padding:10px 16px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;pointer-events:auto;cursor:pointer}
 #prompt kbd{font-family:var(--display);font-weight:800;border:1.5px solid var(--bg);padding:0 6px}
+#cap{position:fixed;left:50%;bottom:calc(22% + 56px);transform:translateX(-50%);width:min(440px,calc(100vw - 32px));background:rgba(10,10,10,.86);border-left:2px solid var(--acc);padding:12px 14px;display:grid;gap:4px;pointer-events:none;opacity:0;transition:opacity .25s}
+#cap b{font-family:var(--display);font-weight:800;font-stretch:87.5%;font-size:18px;text-transform:uppercase;letter-spacing:-.02em}
+#cap span{color:#d6d6d0;line-height:1.45}
+#cap small{color:var(--acc);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+#music{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;background:rgba(10,10,10,.72);border:1.5px solid var(--fg);padding:6px 8px 6px 12px;font-size:11px;max-width:min(320px,calc(100vw - 32px))}
+#music .mt{display:grid;min-width:0}
+#music .mt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#music .mt small{color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+#music button{width:28px;height:28px;display:grid;place-items:center;border:1.5px solid var(--fg);font-size:12px}
+#music button:hover{background:var(--fg);color:var(--bg)}
+#music .eq{display:flex;gap:2px;align-items:flex-end;height:14px}
+#music .eq i{width:3px;background:var(--acc);height:30%}
+#music.on .eq i{animation:eq .9s ease-in-out infinite alternate}
+#music.on .eq i:nth-child(2){animation-delay:-.3s}#music.on .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{to{height:100%}}
+.coarse #music{bottom:auto;top:max(64px,calc(env(safe-area-inset-top,0px) + 64px));right:auto;left:max(16px,env(safe-area-inset-left,0px))}
 #knock{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--display);font-weight:800;font-stretch:112.5%;font-size:44px;color:var(--acc);text-transform:uppercase;letter-spacing:-.03em;pointer-events:none;text-shadow:0 2px 20px rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
 #toast{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top,0px) + 70px));transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:rgba(10,10,10,.9);border:1.5px solid var(--acc);padding:10px 14px;max-width:min(520px,calc(100vw - 32px));opacity:0;transition:opacity .3s;pointer-events:none}
 #toast b{color:var(--acc);font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
@@ -138,9 +154,11 @@ a{color:inherit}
     <button type="button" data-open="phone"><kbd>P</kbd><span data-t="phone"></span></button>
   </div>
   <div class="hint" data-t="hint"></div>
+  <div id="music"><div class="eq" aria-hidden="true"><i></i><i></i><i></i></div><div class="mt"><b id="mName"></b><small data-t="mSub"></small></div><button type="button" id="mPlay" aria-label="Play / pause">▶</button><button type="button" id="mNext" aria-label="Next track">⏭</button></div>
 </div>
 <button id="prompt" type="button" hidden><kbd>E</kbd><span id="promptT"></span></button>
 <div id="knock"></div>
+<div id="cap"><b id="capT"></b><span id="capS"></span><small id="capH"></small></div>
 <div id="toast"><b data-t="ach"></b><span id="toastT"></span></div>
 
 <details id="dbg" hidden>
@@ -190,10 +208,12 @@ ru:{
   intro:'Ты играешь за меня. Погуляй по Осмоловке, загляни в «Корпус» на какао, постучи в двери: за ними мои работы. Время и погода здесь такие же, как у тебя сейчас.',
   enter:'Войти', enterSub:'спрошу геолокацию для погоды', proto:'Прототип: серые формы и простой свет. Финальная графика будет позже.',
   lang:'English', inv:'Инвентарь', diary:'Дневник', card:'Карточка', phone:'Телефон', close:'Закрыть [Esc]',
-  hint:'WASD — идти · Shift — бег · мышь — обзор · V — 1-е/3-е лицо · E — действие',
+  hint:'WASD — идти · Shift — быстрее · мышь — обзор · V — 1-е/3-е лицо · E — действие',
   loc_osm:'Осмоловка, Минск', loc_korpus:'«Корпус»', geo:'по геолокации', tz:'по часовому поясу', def:'Минск по умолчанию',
   clear:'ясно', cloudy:'облачно', rain:'дождь', storm:'гроза', snow:'снег', fog:'туман', auto:'как у тебя',
-  ach:'Ачивка', a_knock:'Тук-тук. Первая дверь открыта', a_korpus:'Какао на овсяном. Ты в «Корпусе»', a_lighter:'Руки помнят глину. Зажигалка в инвентаре', a_call:'Связь установлена',
+  ach:'Ачивка', a_knock:'Первая дверь открыта', a_korpus:'Какао на овсяном. Ты в «Корпусе»', a_lighter:'Руки помнят глину. Зажигалка в инвентаре', a_call:'Связь установлена',
+  p_open:'открыть дверь', p_more:'подробнее', p_take:'взять LIYA', p_gallery:'посмотреть кейсы', p_next_film:'следующий фильм', p_sit:'посидеть', p_stand:'встать',
+  mSub:'заглушка · M', more_h:'E — подробнее', films_h:'E — следующий фильм',
   p_knock:'постучать', p_films:'кинолекция', p_workshop:'мастерская Лии', p_cocoa:'взять какао', p_bench:'посидеть',
   knock:'тук-тук',
   dbg:'⚙ тест мира', dbgTime:'Время', dbgReal:'реальное время', dbgWeather:'Погода',
@@ -219,10 +239,12 @@ en:{
   intro:'You play as me. Walk around Osmolovka, drop into Korpus for a cocoa, knock on doors: my work is behind them. Time and weather here match yours right now.',
   enter:'Enter', enterSub:'asks for location to match the weather', proto:'Prototype: grey shapes and simple light. Final visuals come later.',
   lang:'Русский', inv:'Inventory', diary:'Journal', card:'Profile', phone:'Phone', close:'Close [Esc]',
-  hint:'WASD — walk · Shift — run · mouse — look · V — 1st/3rd person · E — interact',
+  hint:'WASD — walk · Shift — faster · mouse — look · V — 1st/3rd person · E — interact',
   loc_osm:'Osmolovka, Minsk', loc_korpus:'Korpus', geo:'from your location', tz:'from your time zone', def:'Minsk by default',
   clear:'clear', cloudy:'cloudy', rain:'rain', storm:'storm', snow:'snow', fog:'fog', auto:'like yours',
-  ach:'Achievement', a_knock:'Knock knock. First door opened', a_korpus:'Oat-milk cocoa. You are in Korpus', a_lighter:'Hands remember clay. Lighter added', a_call:'Connection made',
+  ach:'Achievement', a_knock:'First door opened', a_korpus:'Oat-milk cocoa. You are in Korpus', a_lighter:'Hands remember clay. Lighter added', a_call:'Connection made',
+  p_open:'open the door', p_more:'more', p_take:'take LIYA', p_gallery:'see the cases', p_next_film:'next film', p_sit:'sit down', p_stand:'stand up',
+  mSub:'placeholder · M', more_h:'E — more', films_h:'E — next film',
   p_knock:'knock', p_films:'film night', p_workshop:"Liya's workshop", p_cocoa:'take a cocoa', p_bench:'sit down',
   knock:'knock knock',
   dbg:'⚙ world test', dbgTime:'Time', dbgReal:'real time', dbgWeather:'Weather',
@@ -335,13 +357,16 @@ function house(x, z, rotY, color, door = 'plain'){
     const fr = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.9, .12), frameMat); fr.position.set(wx, 2 + f * 3, side * 4.52); g.add(fr);
     const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.6), winMat); gl.position.set(wx, 2 + f * 3, side * 4.59); if (side < 0) gl.rotation.y = Math.PI; g.add(gl);
   }
-  const dm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.8, .2), doorTypes[door]); dm.position.set(0, 1.4 + .35, 4.55); dm.castShadow = true; g.add(dm);
+  const hinge = new THREE.Group(); hinge.position.set(-.8, 0, 4.6); g.add(hinge);
+  const dm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.8, .14), doorTypes[door]); dm.position.set(.8, 1.4 + .35, 0); dm.castShadow = true; hinge.add(dm);
+  const peekMat = new THREE.MeshStandardMaterial({ color: 0x1a120c, emissive: 0xffb070, emissiveIntensity: .35 });
+  const peek = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.7), peekMat); peek.position.set(0, 1.75, 4.52); g.add(peek);
   const porch = new THREE.Mesh(new THREE.BoxGeometry(3, .3, 1.4), M(0x7d7a73)); porch.position.set(0, .15, 5.2); porch.receiveShadow = true; g.add(porch);
   const canopy = new THREE.Mesh(new THREE.BoxGeometry(2.4, .15, 1.2), frameMat); canopy.position.set(0, 3.4, 5.1); canopy.castShadow = true; g.add(canopy);
   regSolid(body); blockers.push(body, roof);
   g.updateMatrixWorld(true);
   const front = new THREE.Vector3(0, 0, 6.3).applyMatrix4(g.matrixWorld);
-  return { g, door: dm, front };
+  return { g, door: dm, hinge, peek, front };
 }
 const hWork = house(0, -26, 0, 0xd9c39a);             // Liya's workshop
 const hPrag = house(27, -4, -Math.PI / 2, 0xc9b6a3, 'green'); // Pragmatica
@@ -474,35 +499,67 @@ const CASES = {
   hh: { title: 'HH.ru', sub: { ru: 'Редизайн рейтинга работодателей: от поиска компании до отданного голоса.', en: 'Employer rating redesign: from finding a company to casting a vote.' }, link: SITE }
 };
 function addI(pos, r, key, act){ interactables.push({ pos, r, key, act }); }
-addI(hPrag.front, 2.4, 'p_knock', () => knockDoor(hPrag.door, 'pragmatica'));
-addI(hBan.front, 2.4, 'p_knock', () => knockDoor(hBan.door, 'bananadrama'));
-addI(hHH.front, 2.4, 'p_knock', () => knockDoor(hHH.door, 'hh'));
-addI(hWork.front, 2.4, 'p_workshop', () => openPanel('workshop'));
-addI(new THREE.Vector3(kMaxX - 3, 0, K.z + 2), 3.2, 'p_films', () => { state.found.films = 1; save(); openPanel('films'); track('films_open'); });
-addI(new THREE.Vector3(-9, 0, kMaxZ - 5.2), 2.2, 'p_cocoa', () => openPanel('note', { t: 'cocoa', s: 'cocoa_s' }));
-addI(new THREE.Vector3(-11, 0, -.2), 1.8, 'p_bench', () => openPanel('note', { t: 'bench', s: 'bench_s' }));
+const texLoader = new THREE.TextureLoader();
+function peekImage(h, src){ texLoader.load(src, tx => { tx.colorSpace = THREE.SRGBColorSpace; h.peek.material.map = tx; h.peek.material.emissiveMap = tx; h.peek.material.color.set(0xffffff); h.peek.material.emissive.set(0xffffff); h.peek.material.emissiveIntensity = .55; h.peek.material.needsUpdate = true; }); }
+function peekText(h, lines, bg){ const tx = textTex(lines, { w: 512, h: 920, bg, size: 64 }); Object.assign(h.peek.material, { map: tx, emissiveMap: tx }); h.peek.material.color.set(0xffffff); h.peek.material.emissive.set(0xffffff); h.peek.material.emissiveIntensity = .55; h.peek.material.needsUpdate = true; }
+peekImage(hPrag, 'assets/prag-1.webp'); peekText(hBan, ['BANANA', 'DRAMA'], '#5a2747'); peekText(hHH, ['HH.RU', 'рейтинг'], '#8a2a22'); peekImage(hWork, 'assets/lighter-liya.webp');
 
-let knocking = false;
-function knockDoor(door, id){
-  if (knocking) return; knocking = true; track('knock', { id });
-  const k = document.getElementById('knock'); k.textContent = t('knock'); k.style.opacity = 1;
-  const base = door.position.clone(); let n = 0;
-  const hit = () => { door.position.z = base.z - .06; door.rotation.z = .015; setTimeout(() => { door.position.copy(base); door.rotation.z = 0; }, 90); };
-  hit(); const iv = setInterval(() => { if (++n >= 3) { clearInterval(iv); return; } hit(); }, 380);
-  setTimeout(() => { k.style.opacity = 0; knocking = false; state.found[id] = 1; save(); achieve('a_knock'); openPanel('case', id); track('case_opened', { id }); }, 1300);
+const tweens = [];
+function tween(obj, prop, to, dur){ tweens.push({ obj, prop, from: obj[prop], to, t: 0, dur }); }
+function stepTweens(dt){ for (let i = tweens.length - 1; i >= 0; i--){ const w = tweens[i]; w.t = Math.min(1, w.t + dt / w.dur); const e = 1 - Math.pow(1 - w.t, 3); w.obj[w.prop] = w.from + (w.to - w.from) * e; if (w.t >= 1) tweens.splice(i, 1); } }
+
+// in-world caption instead of the side panel
+let capTimer = 0, capAt = null;
+function caption(title, text, hint){ document.getElementById('capT').textContent = title; document.getElementById('capS').textContent = text || ''; document.getElementById('capH').textContent = hint || '';
+  const c = document.getElementById('cap'); c.style.opacity = 1; capAt = player.position.clone(); clearTimeout(capTimer); capTimer = setTimeout(hideCap, 7000); }
+function hideCap(){ document.getElementById('cap').style.opacity = 0; capAt = null; }
+
+const opened = {};
+function caseDoor(h, id){
+  addI(h.front, 2.4, () => opened[id] ? 'p_more' : 'p_open', () => {
+    if (!opened[id]){ opened[id] = 1; tween(h.hinge.rotation, 'y', -1.85, .7); state.found[id] = 1; save(); achieve('a_knock'); track('door_open', { id });
+      caption(CASES[id].title, CASES[id].sub[lang], t('more_h')); }
+    else { openPanel('case', id); track('case_opened', { id }); }
+  });
 }
+caseDoor(hPrag, 'pragmatica'); caseDoor(hBan, 'bananadrama'); caseDoor(hHH, 'hh');
+addI(hWork.front, 2.4, () => !opened.work ? 'p_open' : !state.items.liya ? 'p_take' : 'p_gallery', () => {
+  if (!opened.work){ opened.work = 1; tween(hWork.hinge.rotation, 'y', -1.85, .7); track('workshop_open');
+    caption(t('t_workshop'), t('workshop_lead'), lang === 'ru' ? 'E — взять LIYA' : 'E — take LIYA'); }
+  else if (!state.items.liya){ state.items.liya = 1; save(); achieve('a_lighter'); track('item_taken', { id: 'liya' }); lighterInHand.visible = true;
+    caption('LIYA', lang === 'ru' ? 'Кейс для зажигалки теперь у тебя в руке и в инвентаре.' : 'The lighter case is in your hand and in the inventory.', lang === 'ru' ? 'E — посмотреть все кейсы' : 'E — see all cases'); }
+  else openPanel('workshop');
+});
+const FILMS = [['Остров проклятых', 'Shutter Island', 'Скорсезе · 2010'], ['Полночь в Париже', 'Midnight in Paris', 'Вуди Аллен · 2011'], ['Искупление', 'Atonement', 'Джо Райт · 2007'], ['Всё о моей матери', 'All About My Mother', 'Альмодовар · 1999'], ['Отель «Гранд Будапешт»', 'The Grand Budapest Hotel', 'Уэс Андерсон · 2014'], ['Великая красота', 'The Great Beauty', 'Соррентино · 2013'], ['Гордость и предубеждение', 'Pride & Prejudice', 'Джо Райт · 2005'], ['Лобстер', 'The Lobster', 'Лантимос · 2015'], ['Манхэттен', 'Manhattan', 'Вуди Аллен · 1979'], ['Ночь на Земле', 'Night on Earth', 'Джармуш · 1991']];
+let filmI = -1;
+addI(new THREE.Vector3(kMaxX - 3, 0, K.z + 2), 3.2, 'p_next_film', () => {
+  filmI = (filmI + 1) % FILMS.length; const f = FILMS[filmI]; const name = lang === 'ru' ? f[0] : f[1];
+  const tx = textTex([name.length > 18 ? name.slice(0, 18) + '…' : name, f[2]], { w: 1024, h: 576, bg: '#0d0d0d', size: 62 }); scrTex.ru = scrTex.en = tx;
+  state.found.films = 1; save(); track('film_next', { i: filmI });
+  caption(name, (lang === 'ru' ? f[1] : f[0]) + ' · ' + f[2], t('films_h'));
+});
+addI(new THREE.Vector3(-9, 0, kMaxZ - 5.2), 2.2, 'p_cocoa', () => { cupInHand.visible = true; caption(t('cocoa'), t('cocoa_s')); track('cocoa'); });
+let sitting = false;
+addI(new THREE.Vector3(-11, 0, -.2), 1.8, () => sitting ? 'p_stand' : 'p_sit', () => {
+  if (sitting) return standUp();
+  sitting = true; player.position.set(-11, 0, .5); player.rotation.y = Math.PI; caption(t('bench'), t('bench_s')); track('bench');
+});
+function standUp(){ sitting = false; player.position.set(-11, 0, -.3); }
 
 /* ---------- player ---------- */
 const player = new THREE.Group(); scene.add(player); player.position.set(0, 0, 8);
-const skin = M(0xe2b49b, { r: .6 }), hairM = M(0x3b2a20, { r: .7 }), hairL = M(0x8a6a48, { r: .7 }), blackM = M(0x0f0f10, { r: .55 }), satin = M(0xe8e1cf, { r: .35, m: .05 }), shoe = M(0xcfcac0, { r: .8 });
+const skin = M(0xe2b49b, { r: .6 }), hairM = M(0x3b2a20, { r: .7 }), hairL = M(0x8a6a48, { r: .7 }), blackM = M(0x0f0f10, { r: .55 }), jeans = M(0x18181b, { r: .85 }), satin = M(0xe8e1cf, { r: .35, m: .05 }), shoe = M(0xcfcac0, { r: .8 });
 function part(geo, mat, x, y, z, parent = player){ const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; }
 const hipL = new THREE.Group(); hipL.position.set(-.11, .95, 0); player.add(hipL);
 const hipR = new THREE.Group(); hipR.position.set(.11, .95, 0); player.add(hipR);
-part(new THREE.CylinderGeometry(.11, .19, .92, 12), satin, 0, -.47, 0, hipL); part(new THREE.CylinderGeometry(.11, .19, .92, 12), satin, 0, -.47, 0, hipR);
+part(new THREE.CylinderGeometry(.11, .18, .92, 12), jeans, 0, -.47, 0, hipL); part(new THREE.CylinderGeometry(.11, .18, .92, 12), jeans, 0, -.47, 0, hipR);
 part(new THREE.BoxGeometry(.13, .1, .28), shoe, 0, -.93, .05, hipL); part(new THREE.BoxGeometry(.13, .1, .28), shoe, 0, -.93, .05, hipR);
-part(new THREE.CylinderGeometry(.2, .2, .2, 14), satin, 0, 1.0, 0);
-part(new THREE.CylinderGeometry(.17, .19, .3, 14), blackM, 0, 1.18, 0);                                  // corset waist
-const peplum = part(new THREE.CylinderGeometry(.19, .26, .12, 14, 1, true), blackM, 0, 1.06, 0); peplum.material = blackM;
+part(new THREE.CylinderGeometry(.2, .2, .22, 14), jeans, 0, 1.0, 0);
+part(new THREE.CylinderGeometry(.16, .19, .32, 14), blackM, 0, 1.2, 0);                                  // tank top
+part(new THREE.BoxGeometry(.025, .16, .02), blackM, -.08, 1.5, .07); part(new THREE.BoxGeometry(.025, .16, .02), blackM, .08, 1.5, .07);   // straps
+part(new THREE.BoxGeometry(.025, .16, .02), blackM, -.08, 1.5, -.08); part(new THREE.BoxGeometry(.025, .16, .02), blackM, .08, 1.5, -.08);
+const charm = new THREE.Group(); charm.position.set(.2, .92, .05); player.add(charm);   // Hirono charm on the jeans
+part(new THREE.CylinderGeometry(.004, .004, .08), M(0xc9c9c9, { r: .3, m: .9 }), 0, .02, 0, charm); part(new THREE.SphereGeometry(.03, 12, 10), M(0xf2e6d8), 0, -.05, 0, charm); part(new THREE.BoxGeometry(.04, .04, .03), M(0x6aa7d8), 0, -.095, 0, charm);
 part(new THREE.SphereGeometry(.2, 16, 12), blackM, 0, 1.38, .02).scale.set(1, .75, .85);                // bust
 part(new THREE.CylinderGeometry(.15, .17, .12, 14), skin, 0, 1.5, 0);                                    // shoulders
 part(new THREE.CylinderGeometry(.045, .045, .12, 10), skin, 0, 1.58, 0);                                 // neck
@@ -517,6 +574,16 @@ const armL = new THREE.Group(); armL.position.set(-.21, 1.5, 0); player.add(armL
 const armR = new THREE.Group(); armR.position.set(.21, 1.5, 0); player.add(armR);
 part(new THREE.CylinderGeometry(.045, .04, .62, 10), skin, 0, -.31, 0, armL); part(new THREE.CylinderGeometry(.045, .04, .62, 10), skin, 0, -.31, 0, armR);
 part(new THREE.BoxGeometry(.06, .1, .03), M(0x2d2d2d, { r: .3, m: .6 }), 0, -.62, .04, armR);            // the old mp3 player
+const cupInHand = part(new THREE.CylinderGeometry(.045, .035, .1, 14), M(0xf1efe8), .02, -.66, .07, armL); cupInHand.visible = false;
+const lighterInHand = part(new THREE.BoxGeometry(.035, .08, .025), M(0xf08a3a, { r: .5 }), .03, -.67, .06, armL); lighterInHand.visible = !!state.items.liya;
+// scarab tattoo on the left forearm
+const scC = document.createElement('canvas'); scC.width = scC.height = 128; { const g = scC.getContext('2d'); g.strokeStyle = g.fillStyle = '#1c2626'; g.lineWidth = 4; g.lineCap = 'round';
+  g.beginPath(); g.ellipse(64, 70, 18, 26, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(64, 44); g.lineTo(64, 96); g.stroke(); g.beginPath(); g.arc(64, 38, 9, 0, 7); g.fill();
+  for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(64 + sx * 16, 58); g.lineTo(64 + sx * 34, 48); g.lineTo(64 + sx * 40, 36); g.stroke(); g.beginPath(); g.moveTo(64 + sx * 18, 72); g.lineTo(64 + sx * 38, 74); g.stroke(); g.beginPath(); g.moveTo(64 + sx * 16, 86); g.lineTo(64 + sx * 32, 100); g.lineTo(64 + sx * 34, 114); g.stroke();
+    g.beginPath(); g.moveTo(64 + sx * 6, 31); g.quadraticCurveTo(64 + sx * 16, 14, 64 + sx * 26, 18); g.stroke(); } }
+const scTex = new THREE.CanvasTexture(scC); scTex.colorSpace = THREE.SRGBColorSpace;
+const tattoo = new THREE.Mesh(new THREE.PlaneGeometry(.075, .075), new THREE.MeshStandardMaterial({ map: scTex, transparent: true, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2 }));
+tattoo.position.set(-.046, -.42, .0); tattoo.rotation.y = -Math.PI / 2; armL.add(tattoo);
 const playerMeshes = []; player.traverse(o => o.isMesh && playerMeshes.push(o));
 
 /* ---------- controls ---------- */
@@ -528,6 +595,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape') { closePanel(); return; }
   if (e.repeat) return;
   if (e.code === 'KeyV') toggleView();
+  if (e.code === 'KeyM') Music.toggle();
   if (e.code === 'KeyE') act();
   if (e.code === 'KeyI') togglePanel('inv');
   if (e.code === 'KeyJ') togglePanel('diary');
@@ -736,6 +804,66 @@ dbgTime.oninput = () => { dbgAuto.checked = false; W.hourOverride = +dbgTime.val
 dbgAuto.onchange = () => { W.hourOverride = dbgAuto.checked ? null : +dbgTime.value; };
 dbgW.onchange = () => { W.override = dbgW.value; track('debug_weather', { v: dbgW.value }); };
 
+
+/* ================= music: generated placeholder tracks (no third-party audio) ================= */
+const Music = {
+  ctx: null, master: null, on: false, ti: 0, beat: 0, nextT: 0, iv: null,
+  tracks: [
+    { name: 'Café d’Osmolovka', bpm: 92, bar: 3, style: 'waltz',
+      prog: [[45, [57, 60, 64]], [50, [57, 62, 65]], [43, [55, 59, 62]], [48, [55, 60, 64]], [41, [57, 60, 65]], [50, [57, 62, 65]], [40, [56, 59, 64]], [45, [57, 60, 64]]] },
+    { name: 'Pluie douce', bpm: 66, bar: 4, style: 'piano',
+      prog: [[41, [57, 60, 64, 65]], [40, [55, 59, 62, 64]], [38, [53, 57, 60, 62]], [36, [52, 55, 59, 60]]] },
+  ],
+  f: m => 440 * Math.pow(2, (m - 69) / 12),
+  init(){
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+    this.ctx = new C(); const comp = this.ctx.createDynamicsCompressor();
+    this.master = this.ctx.createGain(); this.master.gain.value = .2; this.master.connect(comp); comp.connect(this.ctx.destination);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    this.tracks.forEach(tr => { tr.mel = []; for (let b = 0; b < tr.prog.length * 2; b++) for (let k = 0; k < tr.bar; k++){ const ch = tr.prog[b % tr.prog.length][1];
+      tr.mel.push(rnd() < (tr.style === 'waltz' ? .22 : .5) ? null : ch[Math.floor(rnd() * ch.length)] + 12); } });
+    return true;
+  },
+  voice(type, m, t, d, v, cut = 1800){
+    const c = this.ctx, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cut;
+    if (type === 'acc'){ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .05); g.gain.setValueAtTime(v, t + Math.max(.06, d - .08)); g.gain.linearRampToValueAtTime(0, t + d);
+      const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.2; lg.gain.value = 5; lfo.connect(lg);
+      for (const dt of [-6, 6]){ const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = this.f(m); o.detune.value = dt; lg.connect(o.detune); o.connect(lp); o.start(t); o.stop(t + d + .05); }
+      lfo.start(t); lfo.stop(t + d + .05);
+    } else { // soft piano / bass pluck
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + d);
+      const o = c.createOscillator(); o.type = type === 'bass' ? 'triangle' : 'sine'; o.frequency.value = this.f(m); o.connect(lp); o.start(t); o.stop(t + d + .05);
+      if (type === 'piano'){ const o2 = c.createOscillator(), g2 = c.createGain(); o2.type = 'triangle'; o2.frequency.value = this.f(m) * 2; g2.gain.value = .25; o2.connect(g2); g2.connect(lp); o2.start(t); o2.stop(t + d + .05); }
+    }
+    lp.connect(g); g.connect(this.master);
+  },
+  schedule(){
+    const tr = this.tracks[this.ti], spb = 60 / tr.bpm;
+    while (this.nextT < this.ctx.currentTime + .2){
+      const t = this.nextT, k = this.beat % tr.bar, bar = Math.floor(this.beat / tr.bar), [root, ch] = tr.prog[bar % tr.prog.length], mel = tr.mel[this.beat % tr.mel.length];
+      if (tr.style === 'waltz'){
+        if (k === 0) this.voice('bass', root, t, .7, .5, 900); else ch.forEach(n => this.voice('acc', n, t, spb * .45, .045, 1500));
+        if (mel) this.voice('acc', mel, t, spb * .92, .07, 2200);
+      } else {
+        if (k === 0){ this.voice('bass', root, t, 3.2, .35, 700); this.voice('piano', ch[0] + 12, t, 3, .07); }
+        this.voice('piano', ch[(k * 2) % ch.length] + 12, t, 2.2, .06); this.voice('piano', ch[(k * 2 + 1) % ch.length] + 12, t + spb / 2, 2.2, .05);
+        if (mel && k % 2 === 1) this.voice('piano', mel + 12, t + spb / 4, 2.6, .05);
+      }
+      this.nextT += spb; this.beat++;
+    }
+  },
+  play(){ if (!this.ctx && !this.init()) return; this.ctx.resume(); if (this.on) return; this.on = true; this.nextT = this.ctx.currentTime + .1;
+    this.master.gain.cancelScheduledValues(this.ctx.currentTime); this.master.gain.setTargetAtTime(.2, this.ctx.currentTime, .3);
+    this.iv = setInterval(() => this.schedule(), 40); this.ui(); track('music_play', { t: this.ti }); },
+  pause(){ if (!this.on) return; this.on = false; clearInterval(this.iv); this.master.gain.setTargetAtTime(0, this.ctx.currentTime, .15); this.ui(); },
+  toggle(){ this.on ? this.pause() : this.play(); },
+  next(){ this.ti = (this.ti + 1) % this.tracks.length; this.beat = 0; if (this.ctx) this.nextT = this.ctx.currentTime + .15; this.ui(); if (!this.on) this.play(); },
+  ui(){ document.getElementById('mName').textContent = this.tracks[this.ti].name; document.getElementById('mPlay').textContent = this.on ? '❚❚' : '▶'; document.getElementById('music').classList.toggle('on', this.on); },
+};
+document.getElementById('mPlay').onclick = () => Music.toggle();
+document.getElementById('mNext').onclick = () => Music.next();
+Music.ui();
+
 /* ================= loop ================= */
 let started = false;
 const clock = new THREE.Clock(); const rc = new THREE.Raycaster(); const tmpV = new THREE.Vector3(); let walkT = 0, wasIn = false, hudT = 0;
@@ -751,7 +879,8 @@ function frame(){
   const fx = Math.sin(yaw), fz = Math.cos(yaw);
   if (len > .05){
     const n = Math.min(1, len); mx /= len; mz /= len;
-    const speed = (keys.ShiftLeft || keys.ShiftRight || len > .95 && coarse ? 6.2 : 2.6) * n;
+    if (sitting) standUp();
+    const speed = (keys.ShiftLeft || keys.ShiftRight ? 9 : 6.2) * n;
     const vx = (fx * mz + (-fz) * mx), vz = (fz * mz + fx * mx);
     player.position.x += vx * speed * dt; player.position.z += vz * speed * dt; collide(player.position);
     const target = fp ? yaw : Math.atan2(vx, vz); let d = target - player.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); player.rotation.y += d * Math.min(1, dt * 10);
@@ -760,7 +889,8 @@ function frame(){
   if (fp) player.rotation.y = yaw;
   const sw = Math.sin(walkT) * Math.min(1, len) * .55;
   hipL.rotation.x = sw; hipR.rotation.x = -sw; armL.rotation.x = -sw * .8; armR.rotation.x = sw * .8;
-  player.position.y = Math.abs(Math.sin(walkT)) * .035 * Math.min(1, len);
+  player.position.y = sitting ? -.45 : Math.abs(Math.sin(walkT)) * .035 * Math.min(1, len);
+  if (sitting){ hipL.rotation.x = hipR.rotation.x = -1.45; armL.rotation.x = armR.rotation.x = -.3; }
   // camera
   const inside = inKorpus(player.position);
   const head = tmpV.set(player.position.x, 1.62, player.position.z);
@@ -779,7 +909,9 @@ function frame(){
   // interact
   nearest = null; let best = 1e9;
   if (started && panel.hidden) for (const it of interactables){ const dd = Math.hypot(it.pos.x - player.position.x, it.pos.z - player.position.z); if (dd < it.r && dd < best){ best = dd; nearest = it; } }
-  const pr = document.getElementById('prompt'); pr.hidden = !nearest || knocking; if (nearest) document.getElementById('promptT').textContent = t(nearest.key);
+  const pr = document.getElementById('prompt'); pr.hidden = !nearest; if (nearest) document.getElementById('promptT').textContent = t(typeof nearest.key === 'function' ? nearest.key() : nearest.key);
+  if (capAt && capAt.distanceTo(player.position) > 5) hideCap();
+  stepTweens(dt);
   document.getElementById('tE').hidden = !nearest;
   // hud
   hudT -= dt; if (hudT <= 0 && started){ hudT = .5;
@@ -801,7 +933,8 @@ document.getElementById('enter').onclick = () => {
   document.getElementById('intro').hidden = true; document.getElementById('hud').hidden = false; document.getElementById('dbg').hidden = false;
   started = true; document.documentElement.classList.add('playing'); dist = 4.2; yaw = Math.PI; pitch = -.12; canvas.focus(); track('world_enter', { lang, coarse });
   startWeather();
-  setTimeout(() => { document.getElementById('toastT').textContent = lang === 'ru' ? 'Найди зелёную дверь справа и постучи' : 'Find the green door on the right and knock'; const el = document.getElementById('toast'); el.querySelector('b').textContent = lang === 'ru' ? 'Подсказка' : 'Hint'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; el.querySelector('b').textContent = t('ach'); }, 4200); }, 1200);
+  Music.play();
+  setTimeout(() => { document.getElementById('toastT').textContent = lang === 'ru' ? 'Найди зелёную дверь справа и открой её' : 'Find the green door on the right and open it'; const el = document.getElementById('toast'); el.querySelector('b').textContent = lang === 'ru' ? 'Подсказка' : 'Hint'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; el.querySelector('b').textContent = t('ach'); }, 4200); }, 1200);
 };
 applyLang();
 window.__world = { player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; } };
