@@ -39,6 +39,19 @@ a{color:inherit}
 .hint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);color:#cfcfc8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 1px 8px rgba(0,0,0,.8);white-space:nowrap}
 #prompt{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--fg);color:var(--bg);padding:10px 16px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;pointer-events:auto;cursor:pointer}
 #prompt kbd{font-family:var(--display);font-weight:800;border:1.5px solid var(--bg);padding:0 6px}
+#fade{position:fixed;inset:0;z-index:25;background:#000;opacity:0;pointer-events:none;transition:opacity .38s}
+#choice{position:fixed;inset:auto 0 0 0;z-index:22;display:flex;justify-content:center;padding:0 max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,transparent,rgba(10,10,10,.85) 40%)}
+.ch-in{width:min(760px,100%);display:grid;gap:14px;padding-top:60px}
+.ch-in h2{margin:0;font-family:var(--display);font-weight:800;font-stretch:112.5%;font-size:clamp(26px,3.4vw,40px);text-transform:uppercase;letter-spacing:-.04em}
+.ch-in .up{color:var(--acc)}
+.ch-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ch-opts button{display:grid;gap:4px;text-align:left;background:var(--fg);color:var(--bg);padding:14px 16px;min-height:96px;align-content:start}
+.ch-opts button:hover,.ch-opts button:focus-visible{background:var(--acc)}
+.ch-opts kbd{font-family:var(--mono);font-size:11px;opacity:.6}
+.ch-opts b{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:24px;line-height:1;text-transform:uppercase;letter-spacing:-.03em}
+.ch-opts small{font-size:12px;opacity:.7}
+#chX{justify-self:start}
+@media (max-width:600px){.ch-opts{grid-template-columns:1fr}.ch-opts button{min-height:0}}
 #cap{position:fixed;left:50%;bottom:calc(22% + 56px);transform:translateX(-50%);width:min(440px,calc(100vw - 32px));background:rgba(10,10,10,.86);border-left:2px solid var(--acc);padding:12px 14px;display:grid;gap:4px;pointer-events:none;opacity:0;transition:opacity .25s}
 #cap b{font-family:var(--display);font-weight:800;font-stretch:87.5%;font-size:18px;text-transform:uppercase;letter-spacing:-.02em}
 #cap span{color:#d6d6d0;line-height:1.45}
@@ -154,10 +167,17 @@ a{color:inherit}
     <button type="button" data-open="phone"><kbd>P</kbd><span data-t="phone"></span></button>
   </div>
   <div class="hint" data-t="hint"></div>
-  <div id="music"><div class="eq" aria-hidden="true"><i></i><i></i><i></i></div><div class="mt"><b id="mName"></b><small data-t="mSub"></small></div><button type="button" id="mPlay" aria-label="Play / pause">▶</button><button type="button" id="mNext" aria-label="Next track">⏭</button></div>
+  <div id="music"><div class="eq" aria-hidden="true"><i></i><i></i><i></i></div><div class="mt"><b data-t="sndName"></b><small data-t="mSub"></small></div><button type="button" id="mPlay" aria-label="Sound on / off" style="width:auto;padding:0 8px">ON</button></div>
 </div>
 <button id="prompt" type="button" hidden><kbd>E</kbd><span id="promptT"></span></button>
 <div id="knock"></div>
+<div id="fade"></div>
+<div id="choice" hidden><div class="ch-in"><span class="up" id="chK"></span><h2 id="chT"></h2>
+  <div class="ch-opts">
+    <button type="button" data-route="boat"><kbd>1</kbd><b data-t="c_boat"></b><small data-t="c_boat_s"></small></button>
+    <button type="button" data-route="fish"><kbd>2</kbd><b data-t="c_fish"></b><small data-t="c_fish_s"></small></button>
+    <button type="button" data-route="whistle"><kbd>3</kbd><b data-t="c_whistle"></b><small data-t="c_whistle_s"></small></button>
+  </div><button type="button" class="ghost" id="chX" data-t="c_cancel"></button></div></div>
 <div id="cap"><b id="capT"></b><span id="capS"></span><small id="capH"></small></div>
 <div id="toast"><b data-t="ach"></b><span id="toastT"></span></div>
 
@@ -212,8 +232,15 @@ ru:{
   loc_osm:'Осмоловка, Минск', loc_korpus:'«Корпус»', geo:'по геолокации', tz:'по часовому поясу', def:'Минск по умолчанию',
   clear:'ясно', cloudy:'облачно', rain:'дождь', storm:'гроза', snow:'снег', fog:'туман', auto:'как у тебя',
   ach:'Ачивка', a_knock:'Первая дверь открыта', a_korpus:'Какао на овсяном. Ты в «Корпусе»', a_lighter:'Руки помнят глину. Зажигалка в инвентаре', a_call:'Связь установлена',
-  p_open:'открыть дверь', p_more:'подробнее', p_take:'взять LIYA', p_gallery:'посмотреть кейсы', p_next_film:'следующий фильм', p_sit:'посидеть', p_stand:'встать',
-  mSub:'заглушка · M', more_h:'E — подробнее', films_h:'E — следующий фильм',
+  p_open:'открыть дверь', p_enter:'зайти', p_exit:'выйти на улицу', p_laptop:'посмотреть кейс', p_cross:'переправиться на остров', p_back:'вернуться на материк', p_hangar:'ангар', p_shelf:'рассмотреть витрину',
+  loc_pier:'Пирс', loc_island:'Остров', loc_sea:'Море', loc_work:'Мастерская Лии',
+  c_to:'Как переправиться на остров?', c_backT:'Как вернуться на материк?', c_k:'Пирс', c_boat:'Взять лодку', c_boat_s:'Грести самой', c_fish:'Закинуть удочку', c_fish_s:'Кто-нибудь клюнет', c_whistle:'Посвистеть', c_whistle_s:'Кто-нибудь услышит', c_cancel:'Остаться [Esc]',
+  boat_t:'Своими руками', boat_s:'Гребёшь сама. Медленно, зато по-своему.', fish_t:'Клюёт… русалка?!', fish_s:'Она смеётся и берёт лодку на буксир.', whistle_t:'Обезьяний рейс', whistle_s:'На свист прилетели обезьяны на воздушном шаре. Залезай.',
+  arrive_t:'Остров', arrive_s:'Здесь тише. Где-то на острове стоит ангар.', back_t:'Пирс', back_s:'Снова на материке.', hangar:'Ангар', hangar_s:'Закрыто. Скоро здесь будет самолёт.',
+  a_boat:'Своими руками: доплыла на лодке', a_fish:'Русалка на крючке', a_whistle:'Обезьяний рейс', q_island:'Переправа на остров', routes:'Маршруты', room_hint:'Кейс открыт на ноутбуке у стены.',
+  shelf_t:'Кейсы для зажигалок', shelf_s:'Леплю их из полимерной глины: с юмором и немного гротеска. LIYA, циклоп и осьминог.', sign_pier:'ПИРС →',
+  p_open_old:'', p_more:'подробнее', p_take:'взять LIYA', p_gallery:'посмотреть кейсы', p_next_film:'следующий фильм', p_sit:'посидеть', p_stand:'встать',
+  mSub:'M — вкл / выкл', sndName:'Звуки мира', more_h:'E — подробнее', films_h:'E — следующий фильм',
   p_knock:'постучать', p_films:'кинолекция', p_workshop:'мастерская Лии', p_cocoa:'взять какао', p_bench:'посидеть',
   knock:'тук-тук',
   dbg:'⚙ тест мира', dbgTime:'Время', dbgReal:'реальное время', dbgWeather:'Погода',
@@ -243,8 +270,15 @@ en:{
   loc_osm:'Osmolovka, Minsk', loc_korpus:'Korpus', geo:'from your location', tz:'from your time zone', def:'Minsk by default',
   clear:'clear', cloudy:'cloudy', rain:'rain', storm:'storm', snow:'snow', fog:'fog', auto:'like yours',
   ach:'Achievement', a_knock:'First door opened', a_korpus:'Oat-milk cocoa. You are in Korpus', a_lighter:'Hands remember clay. Lighter added', a_call:'Connection made',
-  p_open:'open the door', p_more:'more', p_take:'take LIYA', p_gallery:'see the cases', p_next_film:'next film', p_sit:'sit down', p_stand:'stand up',
-  mSub:'placeholder · M', more_h:'E — more', films_h:'E — next film',
+  p_open:'open the door', p_enter:'go in', p_exit:'go outside', p_laptop:'view case', p_cross:'cross to the island', p_back:'back to the mainland', p_hangar:'hangar', p_shelf:'look at the shelf',
+  loc_pier:'Pier', loc_island:'Island', loc_sea:'Sea', loc_work:"Liya's workshop",
+  c_to:'How do you get to the island?', c_backT:'How do you get back?', c_k:'Pier', c_boat:'Take the boat', c_boat_s:'Row yourself', c_fish:'Cast a line', c_fish_s:'Something will bite', c_whistle:'Whistle', c_whistle_s:'Someone will hear', c_cancel:'Stay [Esc]',
+  boat_t:'With your own hands', boat_s:'You row yourself. Slow, but your own way.', fish_t:'A bite… a mermaid?!', fish_s:'She laughs and takes the boat in tow.', whistle_t:'Monkey airlines', whistle_s:'Monkeys in a hot-air balloon heard the whistle. Climb in.',
+  arrive_t:'Island', arrive_s:'It is quieter here. There is a hangar somewhere.', back_t:'Pier', back_s:'Back on the mainland.', hangar:'Hangar', hangar_s:'Closed. A plane will be here soon.',
+  a_boat:'Own hands: rowed to the island', a_fish:'A mermaid on the hook', a_whistle:'Monkey airlines', q_island:'Crossing to the island', routes:'Routes', room_hint:'The case is open on the laptop by the wall.',
+  shelf_t:'Lighter cases', shelf_s:'I sculpt them from polymer clay: funny and a little grotesque. LIYA, the cyclops and the octopus.', sign_pier:'PIER →',
+  p_open_old:'', p_more:'more', p_take:'take LIYA', p_gallery:'see the cases', p_next_film:'next film', p_sit:'sit down', p_stand:'stand up',
+  mSub:'M — on / off', sndName:'World sounds', more_h:'E — more', films_h:'E — next film',
   p_knock:'knock', p_films:'film night', p_workshop:"Liya's workshop", p_cocoa:'take a cocoa', p_bench:'sit down',
   knock:'knock knock',
   dbg:'⚙ world test', dbgTime:'Time', dbgReal:'real time', dbgWeather:'Weather',
@@ -326,7 +360,7 @@ function box(w, h, d, mat, x, y, z, { solid = true, block = true, parent = scene
 
 // ground
 const groundMat = M(0x3a3c3b, { r: 0.92 });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), groundMat);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(262, 400), groundMat); ground.position.x = -69;
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 const grassMat = M(0x2f4a24, { r: 1 });
 [[-11, -6, 12, 10], [11, -6, 12, 10], [-11, 10, 12, 9], [11, 10, 12, 9]].forEach(([x, z, w, d]) => {
@@ -494,15 +528,15 @@ const state = { found: {}, items: {}, ach: {} };
 try { Object.assign(state, JSON.parse(localStorage.getItem('world-state') || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem('world-state', JSON.stringify(state)); } catch (e) {} };
 const CASES = {
-  pragmatica: { title: 'Pragmatica UI', sub: { ru: 'UI-концепт: город открывается через двери. Погода, места рядом и музыка заведения.', en: 'UI concept: the city opens through doors. Weather, places nearby and the music of each spot.' }, img: 'assets/prag-1.webp', link: SITE },
-  bananadrama: { title: 'Bananadrama', sub: { ru: 'E-commerce косметики: навигация для ролей, дизайн-система, voice & tone.', en: 'Beauty e-commerce: navigation for roles, design system, voice & tone.' }, link: SITE },
-  hh: { title: 'HH.ru', sub: { ru: 'Редизайн рейтинга работодателей: от поиска компании до отданного голоса.', en: 'Employer rating redesign: from finding a company to casting a vote.' }, link: SITE }
+  pragmatica: { where: { ru: 'Осмоловка · зелёная дверь', en: 'Osmolovka · green door' }, title: 'Pragmatica UI', sub: { ru: 'UI-концепт: город открывается через двери. Погода, места рядом и музыка заведения.', en: 'UI concept: the city opens through doors. Weather, places nearby and the music of each spot.' }, img: 'assets/prag-1.webp', link: SITE },
+  bananadrama: { where: { ru: 'Осмоловка · сливовая дверь', en: 'Osmolovka · plum door' }, title: 'Bananadrama', sub: { ru: 'E-commerce косметики: навигация для ролей, дизайн-система, voice & tone.', en: 'Beauty e-commerce: navigation for roles, design system, voice & tone.' }, link: SITE },
+  hh: { where: { ru: 'Осмоловка · красная дверь', en: 'Osmolovka · red door' }, title: 'HH.ru', sub: { ru: 'Редизайн рейтинга работодателей: от поиска компании до отданного голоса.', en: 'Employer rating redesign: from finding a company to casting a vote.' }, link: SITE }
 };
 function addI(pos, r, key, act){ interactables.push({ pos, r, key, act }); }
 const texLoader = new THREE.TextureLoader();
 function peekImage(h, src){ texLoader.load(src, tx => { tx.colorSpace = THREE.SRGBColorSpace; h.peek.material.map = tx; h.peek.material.emissiveMap = tx; h.peek.material.color.set(0xffffff); h.peek.material.emissive.set(0xffffff); h.peek.material.emissiveIntensity = .55; h.peek.material.needsUpdate = true; }); }
 function peekText(h, lines, bg){ const tx = textTex(lines, { w: 512, h: 920, bg, size: 64 }); Object.assign(h.peek.material, { map: tx, emissiveMap: tx }); h.peek.material.color.set(0xffffff); h.peek.material.emissive.set(0xffffff); h.peek.material.emissiveIntensity = .55; h.peek.material.needsUpdate = true; }
-peekImage(hPrag, 'assets/prag-1.webp'); peekText(hBan, ['BANANA', 'DRAMA'], '#5a2747'); peekText(hHH, ['HH.RU', 'рейтинг'], '#8a2a22'); peekImage(hWork, 'assets/lighter-liya.webp');
+
 
 const tweens = [];
 function tween(obj, prop, to, dur){ tweens.push({ obj, prop, from: obj[prop], to, t: 0, dur }); }
@@ -516,33 +550,28 @@ function hideCap(){ document.getElementById('cap').style.opacity = 0; capAt = nu
 
 const opened = {};
 function caseDoor(h, id){
-  addI(h.front, 2.4, () => opened[id] ? 'p_more' : 'p_open', () => {
-    if (!opened[id]){ opened[id] = 1; tween(h.hinge.rotation, 'y', -1.85, .7); state.found[id] = 1; save(); achieve('a_knock'); track('door_open', { id });
-      caption(CASES[id].title, CASES[id].sub[lang], t('more_h')); }
-    else { openPanel('case', id); track('case_opened', { id }); }
+  addI(h.front, 2.4, 'p_enter', () => {
+    if (busy) return;
+    Sound.fx('door');
+    if (!opened[id]){ opened[id] = 1; tween(h.hinge.rotation, 'y', -1.85, .45); if (id !== 'work') achieve('a_knock'); }
+    track('door_open', { id }); setTimeout(() => enterRoom(id), 380);
   });
 }
-caseDoor(hPrag, 'pragmatica'); caseDoor(hBan, 'bananadrama'); caseDoor(hHH, 'hh');
-addI(hWork.front, 2.4, () => !opened.work ? 'p_open' : !state.items.liya ? 'p_take' : 'p_gallery', () => {
-  if (!opened.work){ opened.work = 1; tween(hWork.hinge.rotation, 'y', -1.85, .7); track('workshop_open');
-    caption(t('t_workshop'), t('workshop_lead'), lang === 'ru' ? 'E — взять LIYA' : 'E — take LIYA'); }
-  else if (!state.items.liya){ state.items.liya = 1; save(); achieve('a_lighter'); track('item_taken', { id: 'liya' }); lighterInHand.visible = true;
-    caption('LIYA', lang === 'ru' ? 'Кейс для зажигалки теперь у тебя в руке и в инвентаре.' : 'The lighter case is in your hand and in the inventory.', lang === 'ru' ? 'E — посмотреть все кейсы' : 'E — see all cases'); }
-  else openPanel('workshop');
-});
-const FILMS = [['Остров проклятых', 'Shutter Island', 'Скорсезе · 2010'], ['Полночь в Париже', 'Midnight in Paris', 'Вуди Аллен · 2011'], ['Искупление', 'Atonement', 'Джо Райт · 2007'], ['Всё о моей матери', 'All About My Mother', 'Альмодовар · 1999'], ['Отель «Гранд Будапешт»', 'The Grand Budapest Hotel', 'Уэс Андерсон · 2014'], ['Великая красота', 'The Great Beauty', 'Соррентино · 2013'], ['Гордость и предубеждение', 'Pride & Prejudice', 'Джо Райт · 2005'], ['Лобстер', 'The Lobster', 'Лантимос · 2015'], ['Манхэттен', 'Manhattan', 'Вуди Аллен · 1979'], ['Ночь на Земле', 'Night on Earth', 'Джармуш · 1991']];
+caseDoor(hPrag, 'pragmatica'); caseDoor(hBan, 'bananadrama'); caseDoor(hHH, 'hh'); caseDoor(hWork, 'work');
+const FILMS = [['Остров проклятых', 'Shutter Island', 'Скорсезе', 'Scorsese', 2010], ['Полночь в Париже', 'Midnight in Paris', 'Вуди Аллен', 'Woody Allen', 2011], ['Искупление', 'Atonement', 'Джо Райт', 'Joe Wright', 2007], ['Всё о моей матери', 'All About My Mother', 'Альмодовар', 'Almodóvar', 1999], ['Отель «Гранд Будапешт»', 'The Grand Budapest Hotel', 'Уэс Андерсон', 'Wes Anderson', 2014], ['Великая красота', 'The Great Beauty', 'Соррентино', 'Sorrentino', 2013], ['Гордость и предубеждение', 'Pride & Prejudice', 'Джо Райт', 'Joe Wright', 2005], ['Лобстер', 'The Lobster', 'Лантимос', 'Lanthimos', 2015], ['Манхэттен', 'Manhattan', 'Вуди Аллен', 'Woody Allen', 1979], ['Ночь на Земле', 'Night on Earth', 'Джармуш', 'Jarmusch', 1991]];
 let filmI = -1;
 addI(new THREE.Vector3(kMaxX - 3, 0, K.z + 2), 3.2, 'p_next_film', () => {
   filmI = (filmI + 1) % FILMS.length; const f = FILMS[filmI]; const name = lang === 'ru' ? f[0] : f[1];
-  const tx = textTex([name.length > 18 ? name.slice(0, 18) + '…' : name, f[2]], { w: 1024, h: 576, bg: '#0d0d0d', size: 62 }); scrTex.ru = scrTex.en = tx;
-  state.found.films = 1; save(); track('film_next', { i: filmI });
-  caption(name, (lang === 'ru' ? f[1] : f[0]) + ' · ' + f[2], t('films_h'));
+  const by = (lang === 'ru' ? f[2] : f[3]) + ' · ' + f[4];
+  const tx = textTex([name.length > 18 ? name.slice(0, 18) + '…' : name, by], { w: 1024, h: 576, bg: '#0d0d0d', size: 62 }); scrTex.ru = scrTex.en = tx;
+  state.found.films = 1; save(); Sound.fx('projector'); track('film_next', { i: filmI });
+  caption(name, (lang === 'ru' ? f[1] + ' · ' : '') + by, t('films_h'));
 });
-addI(new THREE.Vector3(-9, 0, kMaxZ - 5.2), 2.2, 'p_cocoa', () => { cupInHand.visible = true; caption(t('cocoa'), t('cocoa_s')); track('cocoa'); });
+addI(new THREE.Vector3(-9, 0, kMaxZ - 5.2), 2.2, 'p_cocoa', () => { cupInHand.visible = true; Sound.fx('pour'); caption(t('cocoa'), t('cocoa_s')); track('cocoa'); });
 let sitting = false;
 addI(new THREE.Vector3(-11, 0, -.2), 1.8, () => sitting ? 'p_stand' : 'p_sit', () => {
   if (sitting) return standUp();
-  sitting = true; player.position.set(-11, 0, .5); player.rotation.y = Math.PI; caption(t('bench'), t('bench_s')); track('bench');
+  sitting = true; Sound.fx('thud'); player.position.set(-11, 0, .5); player.rotation.y = Math.PI; caption(t('bench'), t('bench_s')); track('bench');
 });
 function standUp(){ sitting = false; player.position.set(-11, 0, -.3); }
 
@@ -575,15 +604,16 @@ const armR = new THREE.Group(); armR.position.set(.21, 1.5, 0); player.add(armR)
 part(new THREE.CylinderGeometry(.045, .04, .62, 10), skin, 0, -.31, 0, armL); part(new THREE.CylinderGeometry(.045, .04, .62, 10), skin, 0, -.31, 0, armR);
 part(new THREE.BoxGeometry(.06, .1, .03), M(0x2d2d2d, { r: .3, m: .6 }), 0, -.62, .04, armR);            // the old mp3 player
 const cupInHand = part(new THREE.CylinderGeometry(.045, .035, .1, 14), M(0xf1efe8), .02, -.66, .07, armL); cupInHand.visible = false;
-const lighterInHand = part(new THREE.BoxGeometry(.035, .08, .025), M(0xf08a3a, { r: .5 }), .03, -.67, .06, armL); lighterInHand.visible = !!state.items.liya;
+const lighterInHand = new THREE.Group(); lighterInHand.position.set(.03, -.7, .06); armL.add(lighterInHand); lighterInHand.visible = !!state.items.liya;
 // scarab tattoo on the left forearm
-const scC = document.createElement('canvas'); scC.width = scC.height = 128; { const g = scC.getContext('2d'); g.strokeStyle = g.fillStyle = '#1c2626'; g.lineWidth = 4; g.lineCap = 'round';
+const scC = document.createElement('canvas'); scC.width = 128; scC.height = 176; { const g = scC.getContext('2d'); g.strokeStyle = g.fillStyle = '#1c2626'; g.lineWidth = 4; g.lineCap = 'round';
   g.beginPath(); g.ellipse(64, 70, 18, 26, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(64, 44); g.lineTo(64, 96); g.stroke(); g.beginPath(); g.arc(64, 38, 9, 0, 7); g.fill();
   for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(64 + sx * 16, 58); g.lineTo(64 + sx * 34, 48); g.lineTo(64 + sx * 40, 36); g.stroke(); g.beginPath(); g.moveTo(64 + sx * 18, 72); g.lineTo(64 + sx * 38, 74); g.stroke(); g.beginPath(); g.moveTo(64 + sx * 16, 86); g.lineTo(64 + sx * 32, 100); g.lineTo(64 + sx * 34, 114); g.stroke();
     g.beginPath(); g.moveTo(64 + sx * 6, 31); g.quadraticCurveTo(64 + sx * 16, 14, 64 + sx * 26, 18); g.stroke(); } }
+{ const g = scC.getContext('2d'); g.fillStyle = '#1c2626'; g.font = 'italic 600 17px Georgia, serif'; g.textAlign = 'center'; g.fillText('every detail', 64, 144); g.fillText('counts', 64, 164); }
 const scTex = new THREE.CanvasTexture(scC); scTex.colorSpace = THREE.SRGBColorSpace;
-const tattoo = new THREE.Mesh(new THREE.PlaneGeometry(.075, .075), new THREE.MeshStandardMaterial({ map: scTex, transparent: true, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2 }));
-tattoo.position.set(-.046, -.42, .0); tattoo.rotation.y = -Math.PI / 2; armL.add(tattoo);
+const tattoo = new THREE.Mesh(new THREE.PlaneGeometry(.075, .103), new THREE.MeshStandardMaterial({ map: scTex, transparent: true, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2 }));
+tattoo.position.set(-.047, -.15, .0); tattoo.rotation.y = -Math.PI / 2; armL.add(tattoo);
 const playerMeshes = []; player.traverse(o => o.isMesh && playerMeshes.push(o));
 
 /* ---------- controls ---------- */
@@ -591,11 +621,12 @@ const keys = {}; let yaw = Math.PI, pitch = -.12, dist = 4.2, fp = false;
 const look = (dx, dy) => { yaw -= dx * .0035; pitch = Math.max(fp ? -1.2 : -.75, Math.min(fp ? 1.2 : .9, pitch - dy * .003)); };
 addEventListener('keydown', e => {
   if (!started) return;
+  if (choiceOpen){ if (e.code === 'Digit1') startRide('boat'); if (e.code === 'Digit2') startRide('fish'); if (e.code === 'Digit3') startRide('whistle'); if (e.code === 'Escape') closeChoice(); return; }
   const k = e.key.toLowerCase(); keys[e.code] = true;
   if (e.code === 'Escape') { closePanel(); return; }
   if (e.repeat) return;
   if (e.code === 'KeyV') toggleView();
-  if (e.code === 'KeyM') Music.toggle();
+  if (e.code === 'KeyM') Sound.toggle();
   if (e.code === 'KeyE') act();
   if (e.code === 'KeyI') togglePanel('inv');
   if (e.code === 'KeyJ') togglePanel('diary');
@@ -637,9 +668,256 @@ function collide(p){
       if (m === a) p.x = b.maxX + r; else if (m === c) p.x = b.minX - r; else if (m === d) p.z = b.maxZ + r; else p.z = b.minZ - r;
     }
   }
-  p.x = Math.max(-95, Math.min(95, p.x)); p.z = Math.max(-95, Math.min(95, p.z));
 }
 const inKorpus = p => p.x > kMinX && p.x < kMaxX && p.z > kMinZ && p.z < kMaxZ;
+
+
+/* ================= sea, pier, island ================= */
+const SEA_Y = -1.2;
+const sandMat = M(0xc8b48a, { r: 1 });
+box(12, 1.4, 400, sandMat, 62, -.69, 0, { solid: false, block: false });
+const waterGeo = new THREE.PlaneGeometry(220, 400, 110, 110); waterGeo.rotateX(-Math.PI / 2);
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x1f3f4a, roughness: .16, metalness: .25, transparent: true, opacity: .94 });
+const water = new THREE.Mesh(waterGeo, waterMat); water.position.set(170, SEA_Y, 0); water.receiveShadow = true; scene.add(water);
+const wBase = waterGeo.attributes.position.array.slice(); let wTick = 0; const waterBase = new THREE.Color(0x1d3d48);
+function updateWater(time){
+  waterMat.color.copy(waterBase).lerp(scene.background, .3);
+  if ((wTick++ & 1)) return; const a = waterGeo.attributes.position.array;
+  for (let i = 0; i < a.length; i += 3){ const x = wBase[i] + 170, z = wBase[i + 2]; a[i + 1] = Math.sin(x * .18 + time * 1.1) * .12 + Math.sin(z * .23 - time * .8) * .09 + Math.sin((x + z) * .5 + time * 1.7) * .04; }
+  waterGeo.attributes.position.needsUpdate = true; waterGeo.computeVertexNormals();
+}
+const plankM = M(0x6b4f36, { r: .8 }), postM = M(0x3d2e22, { r: .9 });
+function deck(x0, x1, z){
+  box(x1 - x0, .3, 3, plankM, (x0 + x1) / 2, -.15, z, { solid: false, block: false });
+  for (let x = x0 + 1; x <= x1; x += 3) for (const dz of [-1.4, 1.4]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, 3.2, 8), postM); p.position.set(x, -1.5, z + dz); p.castShadow = true; scene.add(p); }
+}
+deck(60, 84, 9); deck(124, 134, 9);
+lamp(83, 10.9, true); lamp(46, 12.5, false);
+// sign to the pier
+{ const post = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.4, 8), ironMat); post.position.set(36, 1.2, 12.5); scene.add(post);
+  const sg = { ru: textTex(['ПИРС →'], { w: 512, h: 160, size: 80 }), en: textTex(['PIER →'], { w: 512, h: 160, size: 80 }) };
+  const sm = new THREE.MeshStandardMaterial({ map: sg.ru }); const sp = new THREE.Mesh(new THREE.PlaneGeometry(1.6, .5), sm); sp.position.set(36, 2.2, 12.5); sp.rotation.y = -Math.PI / 2; scene.add(sp);
+  const sp2 = sp.clone(); sp2.rotation.y = Math.PI / 2; scene.add(sp2); setInterval(() => { sm.map = sg[lang]; }, 500); }
+// island
+const IS = { x: 150, z: 9, r: 24 };
+const isl = new THREE.Mesh(new THREE.CylinderGeometry(IS.r, IS.r + 5, 3, 48), sandMat); isl.position.set(IS.x, -1.5, IS.z); isl.receiveShadow = true; scene.add(isl);
+const islG = new THREE.Mesh(new THREE.CircleGeometry(18, 48), grassMat); islG.rotation.x = -Math.PI / 2; islG.position.set(IS.x, .02, IS.z); islG.receiveShadow = true; scene.add(islG);
+[[140, -3], [143, 19], [162, 14], [150, -9], [167, 5], [137, 8]].forEach(([x, z], i) => tree(x, z, .8 + (i % 3) * .1));
+const runway = new THREE.Mesh(new THREE.PlaneGeometry(30, 5), M(0x2b2b2b, { r: .9 })); runway.rotation.x = -Math.PI / 2; runway.position.set(152, .04, 24); runway.receiveShadow = true; scene.add(runway);
+for (let x = 140; x < 165; x += 4){ const m = new THREE.Mesh(new THREE.PlaneGeometry(2, .25), M(0xe9e4d8)); m.rotation.x = -Math.PI / 2; m.position.set(x, .05, 24); scene.add(m); }
+box(10, 5, 8, M(0x9aa0a3, { r: .55, m: .4 }), 160, 2.5, -2);
+{ const gate = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), M(0x1d1f22)); gate.position.set(154.98, 2, -2); gate.rotation.y = -Math.PI / 2; scene.add(gate);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 4), ironMat); pole.position.set(168, 2, 24); scene.add(pole);
+  const sock = new THREE.Mesh(new THREE.ConeGeometry(.3, 1.4, 12, 1, true), M(0xf26a1b, { x: { side: THREE.DoubleSide } })); sock.rotation.z = Math.PI / 2; sock.position.set(168.7, 3.8, 24); scene.add(sock); }
+addI(new THREE.Vector3(153.5, 0, -2), 2.6, 'p_hangar', () => caption(t('hangar'), t('hangar_s')));
+
+/* ================= interiors: each case lives in its own room ================= */
+const ROOMS = {};
+function inRoom(p){ for (const k in ROOMS){ const r = ROOMS[k]; if (p.x > r.minX && p.x < r.maxX && p.z > r.minZ && p.z < r.maxZ) return k; } return null; }
+function room(id, cx, { wall, floor = 0x5a4636, house, title, screen }){
+  const cz = 0, W = 10, D = 8, H = 3.6;
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M(floor, { r: .7 })); fl.rotation.x = -Math.PI / 2; fl.position.set(cx, .01, cz); fl.receiveShadow = true; scene.add(fl);
+  box(W, .2, D, M(0xe9e4d8), cx, H, cz, { solid: false });
+  box(W, H, .3, wall, cx, H / 2, cz - D / 2); box(W, H, .3, wall, cx, H / 2, cz + D / 2); box(.3, H, D, wall, cx - W / 2, H / 2, cz); box(.3, H, D, wall, cx + W / 2, H / 2, cz);
+  const dIn = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.8), house.door.material); dIn.position.set(cx, 1.4, cz + D / 2 - .16); dIn.rotation.y = Math.PI; scene.add(dIn);
+  const gl = new THREE.Mesh(new THREE.SphereGeometry(.3, 18, 12), globeMat); gl.position.set(cx, H - .6, cz); scene.add(gl);
+  const pl = new THREE.PointLight(0xffd6a0, 12, 14, 1.6); pl.position.set(cx, H - .9, cz); scene.add(pl);
+  if (screen){
+    box(1.8, .75, .8, M(0x2a2622, { r: .5 }), cx, .375, cz - D / 2 + 1);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(.55, .03, .38), M(0xb9bcc0, { r: .3, m: .7 })); base.position.set(cx, .77, cz - D / 2 + 1.05); scene.add(base);
+    const lid = new THREE.Mesh(new THREE.PlaneGeometry(.55, .36), new THREE.MeshStandardMaterial({ map: screen, emissive: 0xffffff, emissiveMap: screen, emissiveIntensity: .8 })); lid.position.set(cx, .95, cz - D / 2 + .87); lid.rotation.x = -.2; scene.add(lid);
+    box(.5, .45, .5, M(0x1b1b1b), cx, .225, cz - D / 2 + 1.9, { solid: false });
+    addI(new THREE.Vector3(cx, 0, cz - D / 2 + 2.1), 1.6, 'p_laptop', () => { openPanel('case', id); track('case_opened', { id }); });
+  }
+  ROOMS[id] = { minX: cx - W / 2, maxX: cx + W / 2, minZ: cz - D / 2, maxZ: cz + D / 2, spawn: new THREE.Vector3(cx, 0, cz + D / 2 - 1.3), house, title };
+  addI(new THREE.Vector3(cx, 0, cz + D / 2 - .9), 1.3, 'p_exit', () => exitRoom(id));
+  return { cx, cz, W, D, H };
+}
+function poster(tex, x, y, z, w, h, rotY = 0){ const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: .8 })); m.position.set(x, y, z); m.rotation.y = rotY; scene.add(m); return m; }
+// Pragmatica: green glyph wallpaper like the mockups
+const wpC = document.createElement('canvas'); wpC.width = wpC.height = 256; { const g = wpC.getContext('2d'); g.fillStyle = '#0c2a12'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#2f8a2f'; g.font = '700 40px monospace'; for (let y = 32; y < 256; y += 48) for (let x = 8; x < 256; x += 42) g.fillText('ʊ', x + (y / 48 % 2) * 20, y); }
+const wpTex = new THREE.CanvasTexture(wpC); wpTex.wrapS = wpTex.wrapT = THREE.RepeatWrapping; wpTex.repeat.set(4, 2); wpTex.colorSpace = THREE.SRGBColorSpace;
+const pragShot = texLoader.load('assets/prag-1.webp', tx => tx.colorSpace = THREE.SRGBColorSpace);
+const rP = room('pragmatica', -300, { wall: M(0xffffff, { x: { map: wpTex } }), house: hPrag, title: () => 'Pragmatica UI', screen: pragShot });
+poster(pragShot, -300 + 2.8, 2.1, -3.83, 3.2, 2, 0);
+// Bananadrama: blush beauty shop with shelves
+const rB = room('bananadrama', -270, { wall: M(0xe8cfc4), floor: 0xd9c7b3, house: hBan, title: () => 'Bananadrama', screen: textTex(['BANANA', 'DRAMA'], { w: 512, h: 320, bg: '#5a2747', size: 64 }) });
+for (const sy of [.9, 1.7, 2.5]){ box(.4, .06, 5, M(0xf4efe9), -270 - 4.6, sy, 0, { solid: false });
+  for (let i = 0; i < 9; i++){ const b = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .3 + (i % 3) * .08, 12), M([0xf2b8c6, 0xfff3e3, 0x5a2747, 0xc9e3d2, 0xf4d06f][i % 5], { r: .3 })); b.position.set(-270 - 4.6, sy + .2, -2.2 + i * .55); scene.add(b); } }
+poster(textTex(['BANANA', 'DRAMA'], { w: 512, h: 512, bg: '#f2b8c6', fg: '#5a2747', size: 96 }), -270 + 2.8, 2.1, -3.83, 2, 2);
+// HH.ru: white room, red accent, ballot box
+const rH = room('hh', -240, { wall: M(0xeeeeec), floor: 0x8a8580, house: hHH, title: () => 'HH.ru', screen: textTex(['hh.ru'], { w: 512, h: 320, bg: '#d6001c', size: 110 }) });
+poster(textTex(lang === 'ru' ? ['РЕЙТИНГ', 'РАБОТОДАТЕЛЕЙ'] : ['EMPLOYER', 'RATING'], { w: 1024, h: 512, bg: '#d6001c', size: 100 }), -240 + 2.6, 2.1, -3.83, 3, 1.5);
+box(.8, 1, .8, M(0xd6001c, { r: .5 }), -240 + 3.6, .5, 1.6);
+box(10, .12, .05, M(0xd6001c), -240, 1.2, 3.83, { solid: false, block: false });
+
+/* ---------- workshop: a showcase of the three clay lighter cases, rebuilt in 3D ---------- */
+const clay = c => M(c, { r: .55 });
+function inkTex(txt, w = 256, h = 128, size = 72){ const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#111'; g.font = `800 ${size}px monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx; }
+function bicTop(g, y){ const m = new THREE.Mesh(new THREE.BoxGeometry(.32, .22, .18), M(0xc8c8c8, { r: .25, m: .9 })); m.position.set(0, y, 0); g.add(m);
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .16, 14), M(0x8a8a8a, { r: .35, m: .8 })); w.rotation.x = Math.PI / 2; w.position.set(.06, y + .1, 0); g.add(w);
+  const r = new THREE.Mesh(new THREE.BoxGeometry(.08, .07, .1), M(0xd8231b)); r.position.set(-.12, y + .08, 0); g.add(r); }
+function lighterLIYA(){ const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .55, 6, 14), clay(0xf0dcc0)); body.scale.set(1, 1, .8); body.position.y = .55; g.add(body);
+  for (const sx of [-1, 1]){ const lump = new THREE.Mesh(new THREE.SphereGeometry(.13, 14, 10), clay(0xf29a55)); lump.position.set(sx * .23, .72, .02); lump.scale.set(.8, 1.15, .7); g.add(lump); }
+  for (const sx of [-1, 1]){ const ball = new THREE.Mesh(new THREE.SphereGeometry(.16, 16, 12), clay(0xf06a2a)); ball.position.set(sx * .13, .17, .06); g.add(ball); }
+  const lbl = new THREE.Mesh(new THREE.PlaneGeometry(.34, .14), new THREE.MeshStandardMaterial({ map: inkTex('LIYA'), transparent: true })); lbl.position.set(0, .5, .165); g.add(lbl);
+  const lh = new THREE.Mesh(new THREE.PlaneGeometry(.18, .1), new THREE.MeshStandardMaterial({ map: inkTex('LH', 128, 64, 52), transparent: true })); lh.position.set(.13, .17, .22); g.add(lh);
+  bicTop(g, .98); return g; }
+function lighterCyclops(){ const g = new THREE.Group();
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.32, 20, 16), clay(0xf0d2a8)); head.scale.set(1, 1.35, .85); head.position.y = .5; g.add(head);
+  const eyeW = new THREE.Mesh(new THREE.SphereGeometry(.08, 16, 12), M(0xf4f4f0, { r: .3 })); eyeW.position.set(0, .78, .25); g.add(eyeW);
+  const iris = new THREE.Mesh(new THREE.SphereGeometry(.04, 12, 10), M(0x2c6a3a, { r: .2 })); iris.position.set(0, .78, .31); g.add(iris);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(.07, .18, 10), clay(0xe8c49a)); nose.rotation.x = .5; nose.position.set(0, .6, .3); g.add(nose);
+  const lipT = new THREE.Mesh(new THREE.TorusGeometry(.17, .055, 10, 24), clay(0xe85a30)); lipT.scale.set(1.1, .55, 1); lipT.position.set(0, .38, .25); g.add(lipT);
+  for (let i = 0; i < 6; i++){ for (const ty of [.41, .34]){ const tth = new THREE.Mesh(new THREE.BoxGeometry(.045, .06, .03), M(0xfbfbf6, { r: .3 })); tth.position.set(-.12 + i * .048, ty, .3); g.add(tth); } }
+  for (const sx of [-1, 1]){ const ch = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 10), clay(0xf2a066)); ch.position.set(sx * .27, .55, .12); g.add(ch); }
+  bicTop(g, .98); return g; }
+function lighterOctopus(){ const g = new THREE.Group(); const blue = clay(0x2b44c8);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.22, .5, 6, 14), blue); body.scale.set(1, 1, .8); body.position.y = .52; g.add(body);
+  for (const sx of [-1, 1]){ const e = new THREE.Mesh(new THREE.SphereGeometry(.045, 12, 10), M(0xf2a020, { r: .2 })); e.position.set(sx * .08, .78, .17); g.add(e); const pu = new THREE.Mesh(new THREE.SphereGeometry(.02, 8, 6), M(0x111111)); pu.position.set(sx * .08, .78, .21); g.add(pu); }
+  for (let i = 0; i < 7; i++){ const a = -1.2 + i * .4; const c = new THREE.CatmullRomCurve3([new THREE.Vector3(Math.sin(a) * .16, .62 - i % 2 * .1, .12), new THREE.Vector3(Math.sin(a) * .22, .35, .2), new THREE.Vector3(Math.sin(a + .5) * .2, .15, .18), new THREE.Vector3(Math.sin(a) * .1, .08, .22)]);
+    const tnt = new THREE.Mesh(new THREE.TubeGeometry(c, 16, .035, 8), blue); g.add(tnt); const cup = new THREE.Mesh(new THREE.TorusGeometry(.03, .012, 6, 12), blue); cup.position.copy(c.getPoint(1)); g.add(cup); }
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(.05, .02, 8, 14), blue); mouth.position.set(0, .64, .2); g.add(mouth);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(.32, .22, .18), M(0xc9a640, { r: .3, m: .8 })); top.position.set(0, .98, 0); g.add(top);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(.16, .12, .18), M(0x111111)); cap.position.set(-.08, 1.1, 0); g.add(cap); return g; }
+const rW = room('work', -210, { wall: M(0xd9c39a, { r: .95 }), floor: 0x6b4f36, house: hWork, title: () => t('loc_work') });
+box(4, .9, 1.1, M(0x3a2a1e, { r: .6 }), -210, .45, -2.6);
+const shelfItems = [];
+[['liya', lighterLIYA, -1.3], ['cyclops', lighterCyclops, 0], ['octopus', lighterOctopus, 1.3]].forEach(([id, fn, dx]) => {
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(.35, .4, .12, 24), M(0x111111, { r: .4 })); st.position.set(-210 + dx, .96, -2.6); scene.add(st);
+  const l = fn(); l.scale.setScalar(.9); l.position.set(-210 + dx, 1.02, -2.6); l.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(l); shelfItems.push({ id, l });
+  const sp = new THREE.SpotLight(0xfff0dd, 18, 6, .45, .6, 1.4); sp.position.set(-210 + dx, 3.2, -1.6); sp.target = l; scene.add(sp);
+});
+{ const mini = lighterLIYA(); mini.scale.setScalar(.12); lighterInHand.add(mini); }
+if (state.items.liya) shelfItems[0].l.visible = false;
+function spinShelf(dt){ shelfItems.forEach((s, i) => s.l.rotation.y += dt * (.5 + i * .1)); }
+addI(new THREE.Vector3(-210, 0, -1.4), 2, () => state.items.liya ? 'p_shelf' : 'p_take', () => {
+  if (!state.items.liya){ state.items.liya = 1; save(); achieve('a_lighter'); track('item_taken', { id: 'liya' }); lighterInHand.visible = true; shelfItems[0].l.visible = false; Sound.fx('pickup');
+    caption('LIYA', lang === 'ru' ? 'Кейс теперь у тебя в руке и в инвентаре.' : 'The case is in your hand and in the inventory.'); }
+  else caption(t('shelf_t'), t('shelf_s'));
+});
+
+/* ---------- moving between inside and outside ---------- */
+const fadeEl = document.getElementById('fade'); const sleep = ms => new Promise(r => setTimeout(r, ms)); let busy = false;
+async function transition(fn){ if (busy) return; busy = true; Sound.fx('swoosh'); fadeEl.style.opacity = 1; await sleep(420); fn(); await sleep(90); fadeEl.style.opacity = 0; busy = false; }
+function enterRoom(id){ const R = ROOMS[id]; transition(() => { player.position.copy(R.spawn); yaw = Math.PI; pitch = -.12; if (CASES[id]){ state.found[id] = 1; save(); } hideCap(); track('room_enter', { id });
+  setTimeout(() => CASES[id] ? caption(R.title(), t('room_hint')) : caption(t('shelf_t'), t('shelf_s')), 500); }); }
+function exitRoom(id){ const R = ROOMS[id], h = R.house; transition(() => { const out = h.front.clone(); player.position.copy(out); const d = out.clone().sub(h.g.position).setY(0).normalize(); yaw = Math.atan2(d.x, d.z); pitch = -.12; tween(h.hinge.rotation, 'y', 0, .6); opened[id] = 0; }); }
+function walkable(p){
+  if (inRoom(p)) return true;
+  if (p.x > -95 && p.x < 62 && Math.abs(p.z) < 95) return true;
+  if (p.x >= 60 && p.x <= 84 && Math.abs(p.z - 9) < 1.35) return true;
+  if (p.x >= 124 && p.x <= 134 && Math.abs(p.z - 9) < 1.35) return true;
+  return Math.hypot(p.x - IS.x, p.z - IS.z) < IS.r - 1.5;
+}
+function locLabel(inside, room){ if (room) return ROOMS[room].title(); if (ride) return t('loc_sea'); const x = player.position.x; if (x > 100) return t('loc_island'); if (x > 58) return t('loc_pier'); return inside ? t('loc_korpus') : t('loc_osm'); }
+
+/* ================= crossing: boat, mermaid, monkeys in a balloon ================= */
+const PIER_END = new THREE.Vector3(82, 0, 9), ISL_DOCK = new THREE.Vector3(127, 0, 9);
+const boat = new THREE.Group(); boat.visible = false; scene.add(boat);
+{ const wood = M(0x7a5636, { r: .75 });
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(1.3, .5, 3.2), wood); boat.add(hull);
+  const inner = new THREE.Mesh(new THREE.BoxGeometry(1.05, .32, 2.9), M(0x3a2a1c)); inner.position.y = .12; boat.add(inner);
+  const bow = new THREE.Mesh(new THREE.ConeGeometry(.65, 1, 4), wood); bow.rotation.set(Math.PI / 2, Math.PI / 4, 0); bow.scale.set(1, 1, .55); bow.position.set(0, 0, 2.05); boat.add(bow);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(1.1, .08, .4), wood); seat.position.y = .3; boat.add(seat);
+  boat.oars = [-1, 1].map(sx => { const o = new THREE.Group(); o.position.set(sx * .62, .3, .1); const sh = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 2.2), wood); sh.rotation.z = Math.PI / 2 * .8 * sx; sh.position.x = sx * .8; o.add(sh); boat.add(o); return o; });
+  boat.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
+const mermaid = new THREE.Group(); mermaid.visible = false; scene.add(mermaid);
+{ const sk = M(0xe6b9a0, { r: .6 }), tailM = M(0x1f8a7a, { r: .3, m: .35 }), hr = M(0x9a3a22, { r: .7 });
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(.14, .17, .5, 12), sk); torso.position.y = .25; mermaid.add(torso);
+  const hd = new THREE.Mesh(new THREE.SphereGeometry(.12, 16, 12), sk); hd.position.y = .62; mermaid.add(hd);
+  const hair = new THREE.Mesh(new THREE.CylinderGeometry(.13, .2, .62, 14, 1, true), new THREE.MeshStandardMaterial({ color: 0x9a3a22, roughness: .7, side: THREE.DoubleSide })); hair.position.set(0, .42, -.05); mermaid.add(hair);
+  const top = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 10), M(0xf4f0e6, { r: .4 })); top.scale.set(1, .5, .8); top.position.set(0, .38, .05); mermaid.add(top);
+  for (const sx of [-1, 1]){ const a = new THREE.Mesh(new THREE.CylinderGeometry(.035, .03, .5), sk); a.position.set(sx * .2, .3, .12); a.rotation.x = -1; mermaid.add(a); }
+  mermaid.tail = new THREE.Group(); mermaid.add(mermaid.tail);
+  const tl = new THREE.Mesh(new THREE.ConeGeometry(.17, 1.4, 12), tailM); tl.rotation.x = -Math.PI / 2; tl.position.z = -.7; mermaid.tail.add(tl);
+  for (const sx of [-1, 1]){ const fin = new THREE.Mesh(new THREE.SphereGeometry(.22, 12, 8), tailM); fin.scale.set(1, .15, .5); fin.position.set(sx * .18, 0, -1.45); fin.rotation.y = sx * .5; mermaid.tail.add(fin); } }
+const balloon = new THREE.Group(); balloon.visible = false; scene.add(balloon); let balloonAway = false;
+const monkeys = [];
+{ const bc = document.createElement('canvas'); bc.width = 512; bc.height = 256; const g = bc.getContext('2d'); const cols = ['#F1F1EE', '#A4E22A', '#0A0A0A', '#F1F1EE', '#f26a1b'];
+  for (let i = 0; i < 16; i++){ g.fillStyle = cols[i % cols.length]; g.fillRect(i * 32, 0, 32, 256); }
+  const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace;
+  const env = new THREE.Mesh(new THREE.SphereGeometry(3, 28, 20), new THREE.MeshStandardMaterial({ map: bt, roughness: .7 })); env.scale.set(1, 1.2, 1); env.position.y = 6.4; env.castShadow = true; balloon.add(env);
+  const basket = new THREE.Mesh(new THREE.BoxGeometry(1.7, .9, 1.7), M(0x8a5a2e, { r: .9 })); basket.position.y = .45; basket.castShadow = true; balloon.add(basket);
+  const rp = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) rp.push(new THREE.Vector3(sx * .8, .9, sz * .8), new THREE.Vector3(sx * 1.6, 4.4, sz * 1.6));
+  balloon.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(rp), new THREE.LineBasicMaterial({ color: 0x3a2a1c })));
+  const fur = M(0x6b4a2b, { r: .9 }), face = M(0xd8b48a, { r: .8 });
+  [[-.75, -.75], [.75, -.75], [-.75, .75], [.75, .75]].forEach(([x, z]) => { const m = new THREE.Group(); m.position.set(x, .95, z);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(.17, 12, 10), fur); b.position.y = .12; m.add(b);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(.13, 12, 10), fur); h.position.y = .38; m.add(h);
+    const f = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 10), face); f.position.set(0, .36, .07); f.scale.z = .6; m.add(f);
+    for (const sx of [-1, 1]){ const e = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), face); e.position.set(sx * .13, .42, 0); m.add(e); }
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .35), fur); arm.position.set(.16, .32, 0); m.add(arm); m.arm = arm;
+    const tail = new THREE.Mesh(new THREE.TorusGeometry(.12, .025, 6, 14, Math.PI * 1.4), fur); tail.position.set(0, .05, -.18); m.add(tail);
+    m.lookAt(0, .95, 0); m.rotateY(Math.PI); balloon.add(m); monkeys.push(m); }); }
+const rod = new THREE.Mesh(new THREE.CylinderGeometry(.008, .014, 1.6), M(0x2a2a2a)); rod.position.set(0, -1.4, 0); rod.visible = false; armR.add(rod);
+const rodTip = new THREE.Object3D(); rodTip.position.set(0, -2.2, 0); armR.add(rodTip);
+const ropeGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+const rope = new THREE.Line(ropeGeo, new THREE.LineBasicMaterial({ color: 0xe8e8e8 })); rope.frustumCulled = false; rope.visible = false; scene.add(rope);
+const setRope = (a, b) => { ropeGeo.attributes.position.setXYZ(0, a.x, a.y, a.z); ropeGeo.attributes.position.setXYZ(1, b.x, b.y, b.z); ropeGeo.attributes.position.needsUpdate = true; };
+
+let ride = null, choiceOpen = false, prevDist = 4.2;
+const easeIO = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+const choiceEl = document.getElementById('choice');
+function openChoice(){ if (ride) return; choiceOpen = true; choiceEl.hidden = false; const toI = player.position.x < 100;
+  document.getElementById('chK').textContent = toI ? t('loc_pier') : t('loc_island'); document.getElementById('chT').textContent = toI ? t('c_to') : t('c_backT');
+  if (document.pointerLockElement) document.exitPointerLock(); hideCap(); track('crossing_choice_open'); setTimeout(() => choiceEl.querySelector('button').focus(), 30); }
+function closeChoice(){ choiceOpen = false; choiceEl.hidden = true; canvas.focus(); }
+choiceEl.querySelectorAll('[data-route]').forEach(b => b.onclick = () => startRide(b.dataset.route));
+document.getElementById('chX').onclick = closeChoice;
+addI(new THREE.Vector3(81, 0, 9), 2.2, 'p_cross', openChoice);
+addI(new THREE.Vector3(128.5, 0, 9), 2.2, 'p_back', openChoice);
+function startRide(route){
+  if (ride) return; closeChoice(); hideCap(); if (sitting) standUp();
+  const toI = player.position.x < 100, from = (toI ? PIER_END : ISL_DOCK).clone(), to = (toI ? ISL_DOCK : PIER_END).clone(), sg = toI ? 1 : -1;
+  ride = { route, t: 0, from, to, sg, toI, seated: false, dur: route === 'boat' ? 9 : 11, said: {} };
+  player.position.copy(from); player.rotation.y = sg > 0 ? Math.PI / 2 : -Math.PI / 2; yaw = player.rotation.y - .9; pitch = -.15; prevDist = dist; dist = 7;
+  if (route === 'whistle') Sound.fx('whistle');
+  if (fp) toggleView(); track('crossing_start', { route, dir: toI ? 'to' : 'back' });
+  const key = route === 'whistle' ? 'whistle' : route; if (route !== 'fish') caption(t(key + '_t'), t(key + '_s'));
+}
+function boatAt(u, now){ const r = ride, pos = r.from.clone().lerp(r.to, u); boat.visible = true;
+  boat.position.set(pos.x, SEA_Y + .1 + Math.sin(now * 2) * .05, pos.z); boat.rotation.y = r.sg > 0 ? Math.PI / 2 : -Math.PI / 2; boat.rotation.z = Math.sin(now * 1.6) * .03; }
+function updateRide(dt){
+  const r = ride, P = player.position, now = performance.now() / 1000; r.t += dt; const T = r.t;
+  if (r.route === 'boat'){
+    r.seated = true; boatAt(easeIO(Math.min(1, T / r.dur)), now);
+    boat.oars.forEach(o => o.rotation.x = Math.sin(T * 3) * .6);
+    const dip = Math.floor(T * 3 / (Math.PI * 2)); if (dip !== r.dip){ r.dip = dip; Sound.fx('oar'); }
+    P.set(boat.position.x, boat.position.y + .3 - .95, boat.position.z); player.rotation.y = boat.rotation.y + Math.PI;
+    armL.rotation.x = armR.rotation.x = -1.1 + Math.sin(T * 3) * .45;
+  } else if (r.route === 'fish'){
+    const float = r.from.clone().add(new THREE.Vector3(6 * r.sg, 0, 0)); float.y = SEA_Y;
+    if (T < 3.2){
+      rod.visible = rope.visible = true; P.copy(r.from); player.rotation.y = r.sg > 0 ? Math.PI / 2 : -Math.PI / 2;
+      if (!r.said.c){ r.said.c = 1; Sound.fx('cast'); } if (T > 1.5 && !r.said.s){ r.said.s = 1; Sound.fx('splash'); }
+      armR.rotation.x = T < .5 ? -2.4 + T * 2 : -1.3; player.updateMatrixWorld(true); const tip = new THREE.Vector3(); rodTip.getWorldPosition(tip); setRope(tip, float);
+      if (T > 1.5){ mermaid.visible = true; mermaid.position.set(float.x, SEA_Y - 1.1 + Math.min(1, (T - 1.5) / .9) * 1.05, float.z); mermaid.rotation.y = r.sg > 0 ? -Math.PI / 2 : Math.PI / 2; }
+      if (T > 1.8 && !r.said.f){ r.said.f = 1; caption(t('fish_t'), t('fish_s')); }
+    } else {
+      rod.visible = false; r.seated = true; boatAt(easeIO(Math.min(1, (T - 3.2) / (r.dur - 3.2))), now);
+      P.set(boat.position.x, boat.position.y + .3 - .95, boat.position.z); player.rotation.y = boat.rotation.y;
+      mermaid.position.set(boat.position.x + r.sg * 3.6, SEA_Y - .2 + Math.sin(now * 3) * .08, boat.position.z); mermaid.rotation.y = boat.rotation.y; mermaid.tail.rotation.y = Math.sin(now * 6) * .35;
+      setRope(mermaid.position.clone().add(new THREE.Vector3(0, .3, 0)), boat.position.clone().add(new THREE.Vector3(r.sg * 1.9, .2, 0)));
+    }
+  } else {
+    const D = 3.2; balloon.visible = true; const side = r.from.clone().add(new THREE.Vector3(r.sg * 2.4, 0, 0));
+    monkeys.forEach((m, i) => m.arm.rotation.z = -1.6 + Math.sin(now * 8 + i) * .6);
+    if (T > 1.2 && !r.said.m){ r.said.m = 1; Sound.fx('monkeys'); } if (T > D && !r.said.b){ r.said.b = 1; Sound.fx('burner'); }
+    if (T < D){ const k = easeIO(T / D); balloon.position.set(side.x, 40 * (1 - k) - .05, side.z); P.copy(r.from); player.rotation.y = r.sg > 0 ? Math.PI / 2 : -Math.PI / 2; armR.rotation.x = -2.6; }
+    else { const u = easeIO(Math.min(1, (T - D) / (r.dur - D))), pos = side.clone().lerp(r.to, u); balloon.position.set(pos.x, Math.sin(Math.PI * u) * 16 - .05, pos.z); P.set(pos.x, balloon.position.y + .1, pos.z); }
+    balloon.rotation.y += dt * .15;
+  }
+  if (T >= r.dur) finishRide();
+}
+function finishRide(){
+  const r = ride; ride = null; player.position.copy(r.to); player.position.y = 0; dist = prevDist; rope.visible = false; rod.visible = false;
+  boat.visible = false; mermaid.visible = false; if (r.route === 'whistle'){ balloonAway = true; Sound.fx('thud'); Sound.fx('monkeys'); } else Sound.fx('splash');
+  state.routes = state.routes || {}; state.routes[r.route] = 1; state.found.island = 1; save();
+  achieve(r.route === 'boat' ? 'a_boat' : r.route === 'fish' ? 'a_fish' : 'a_whistle'); track('island_reached', { route: r.route, dir: r.toI ? 'to' : 'back' });
+  caption(r.toI ? t('arrive_t') : t('back_t'), r.toI ? t('arrive_s') : t('back_s'));
+}
 
 /* ================= weather + time ================= */
 const W = { kind: 'clear', temp: null, src: 'def', override: 'auto', hourOverride: null };
@@ -702,7 +980,7 @@ function updateSky(dt){
   blindMat.emissiveIntensity = .15 + day * .9 * (1 - oc * .5);
   stars.material.opacity = night * (1 - oc) * .9;
   const wet = wk === 'rain' || wk === 'storm'; groundMat.roughness = wet ? .28 : .92; groundMat.color.set(wet ? 0x2c2e2e : 0x3a3c3b);
-  rain.visible = wet; snow.visible = wk === 'snow';
+  const indoor = inRoom(player.position); rain.visible = wet && !indoor; snow.visible = wk === 'snow' && !indoor;
   return { h, wk };
 }
 function updateParticles(dt){
@@ -724,7 +1002,7 @@ let openId = null, openArg = null;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const OUT = '<span aria-hidden="true">↗</span>';
 function openPanel(id, arg){
-  openId = id; openArg = arg; panel.hidden = false; if (document.pointerLockElement) document.exitPointerLock();
+  Sound.fx('ui'); openId = id; openArg = arg; panel.hidden = false; if (document.pointerLockElement) document.exitPointerLock();
   let title = '', html = '';
   if (id === 'inv'){
     title = t('t_inv');
@@ -736,13 +1014,13 @@ function openPanel(id, arg){
       [lang === 'ru' ? 'Психология' : 'Psychology', { ru: 'Интервью и исследования с пониманием людей', en: 'Interviews and research with real understanding of people' }],
       [lang === 'ru' ? 'Карандаш' : 'Pencil', { ru: '100+ иллюстраций в продуктах', en: '100+ illustrations in products' }],
     ];
-    html = `<p>${t('inv_lead')}</p><div class="inv">${items.map(([n, d]) => `<div class="item"><b>${n}</b><span>${d[lang]}</span></div>`).join('')}${state.items.liya ? `<div class="item new"><img src="assets/lighter-liya.webp" alt=""><b>LIYA</b><span>${lang === 'ru' ? 'Кейс для зажигалки из мастерской' : 'Lighter case from the workshop'}</span></div>` : ''}</div>
+    html = `<p>${t('inv_lead')}</p><div class="inv">${items.map(([n, d]) => `<div class="item"><b>${n}</b><span>${d[lang]}</span></div>`).join('')}${state.items.liya ? `<div class="item new"><b>LIYA</b><span>${lang === 'ru' ? 'Кейс для зажигалки из мастерской' : 'Lighter case from the workshop'}</span></div>` : ''}</div>
       <p class="draft">${lang === 'ru' ? 'Черновик набора: Лия поправит список инструментов.' : 'Draft set: Liya will adjust the tool list.'}</p>`;
     track('inventory_open');
   } else if (id === 'diary'){
     title = t('t_diary');
-    const q = (key, name, sub) => `<div class="quest ${state.found[key] ? 'done' : ''}"><i></i><b>${name}</b><span>${state.found[key] ? sub : t('not_found')}</span>${state.found[key] && CASES[key] ? `<a href="${CASES[key].link}" target="_blank" rel="noopener">${t('open_case')}</a>` : ''}</div>`;
-    html = `<p>${t('diary_lead')}</p>${q('pragmatica', 'Pragmatica UI', CASES.pragmatica.sub[lang])}${q('bananadrama', 'Bananadrama', CASES.bananadrama.sub[lang])}${q('hh', 'HH.ru', CASES.hh.sub[lang])}${q('films', t('q_films'), t('q_films_s'))}
+    const q = (key, name, sub) => `<div class="quest ${state.found[key] ? 'done' : ''}"><i></i><b>${name}</b><span>${state.found[key] ? sub : (CASES[key] && CASES[key].where ? CASES[key].where[lang] : t('not_found'))}</span>${state.found[key] && CASES[key] ? `<a href="${CASES[key].link}" target="_blank" rel="noopener">${t('open_case')}</a>` : ''}</div>`;
+    html = `<p>${t('diary_lead')}</p>${q('pragmatica', 'Pragmatica UI', CASES.pragmatica.sub[lang])}${q('bananadrama', 'Bananadrama', CASES.bananadrama.sub[lang])}${q('hh', 'HH.ru', CASES.hh.sub[lang])}${q('films', t('q_films'), t('q_films_s'))}${q('island', t('q_island'), t('routes') + ': ' + (['boat', 'fish', 'whistle'].filter(r => (state.routes || {})[r]).map(r => t('c_' + r)).join(', ') || '—') + ` (${Object.keys(state.routes || {}).length}/3)`)}
       <div class="quest"><i></i><b>${t('q_secret')}</b><span>${t('q_secret_s')}</span></div>`;
     track('diary_open');
   } else if (id === 'card'){
@@ -761,7 +1039,7 @@ function openPanel(id, arg){
   } else if (id === 'case'){
     const c = CASES[arg]; title = c.title;
     html = `${c.img ? `<img class="case-img" src="${c.img}" alt="${esc(c.title)}">` : ''}<p>${c.sub[lang]}</p><a class="btnw" href="${c.link}" target="_blank" rel="noopener" data-track="case_link"><b>${lang === 'ru' ? 'Смотреть кейс' : 'View case'}</b>${OUT}</a>
-      <p class="draft">${lang === 'ru' ? 'Позже здесь будет интерьер-кейс: заходишь внутрь и рассматриваешь работу.' : 'Later this becomes an interior: you step inside and explore the work.'}</p>`;
+      `;
   } else if (id === 'films'){
     title = t('t_films');
     const F = {
@@ -776,7 +1054,7 @@ function openPanel(id, arg){
       <ul class="films">${F[cats[cur]].map(f => { const [ru, en] = f.split(' · '); return `<li><span>${lang === 'ru' ? ru : en}</span><small>${lang === 'ru' ? en : ru}</small></li>`; }).join('')}</ul>`;
   } else if (id === 'workshop'){
     title = t('t_workshop');
-    html = `<p>${t('workshop_lead')}</p><div class="shots"><img src="assets/lighter-liya.webp" alt="LIYA"><img src="assets/lighter-cyclops.webp" alt=""><img src="assets/lighter-octopus.webp" alt=""></div>
+    html = `<p>${t('workshop_lead')}</p>
       <button class="btnw" type="button" id="takeLighter"><b>${state.items.liya ? t('taken') : t('take')}</b><span>+</span></button>`;
     track('workshop_open');
   } else if (id === 'note'){
@@ -792,7 +1070,7 @@ function togglePanel(id){ openId === id ? closePanel() : openPanel(id); }
 document.getElementById('pClose').onclick = closePanel;
 document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => togglePanel(b.dataset.open));
 let toastT = 0;
-function achieve(key){ if (state.ach[key]) return; state.ach[key] = 1; save(); track('achievement', { key });
+function achieve(key){ if (state.ach[key]) return; state.ach[key] = 1; save(); Sound.fx('achieve'); track('achievement', { key });
   document.getElementById('toastT').textContent = t(key); const el = document.getElementById('toast'); el.querySelector('b').textContent = t('ach'); el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 3600); }
 
 let nearest = null;
@@ -805,64 +1083,79 @@ dbgAuto.onchange = () => { W.hourOverride = dbgAuto.checked ? null : +dbgTime.va
 dbgW.onchange = () => { W.override = dbgW.value; track('debug_weather', { v: dbgW.value }); };
 
 
-/* ================= music: generated placeholder tracks (no third-party audio) ================= */
-const Music = {
-  ctx: null, master: null, on: false, ti: 0, beat: 0, nextT: 0, iv: null,
-  tracks: [
-    { name: 'Café d’Osmolovka', bpm: 92, bar: 3, style: 'waltz',
-      prog: [[45, [57, 60, 64]], [50, [57, 62, 65]], [43, [55, 59, 62]], [48, [55, 60, 64]], [41, [57, 60, 65]], [50, [57, 62, 65]], [40, [56, 59, 64]], [45, [57, 60, 64]]] },
-    { name: 'Pluie douce', bpm: 66, bar: 4, style: 'piano',
-      prog: [[41, [57, 60, 64, 65]], [40, [55, 59, 62, 64]], [38, [53, 57, 60, 62]], [36, [52, 55, 59, 60]]] },
-  ],
-  f: m => 440 * Math.pow(2, (m - 69) / 12),
-  init(){
-    const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
-    this.ctx = new C(); const comp = this.ctx.createDynamicsCompressor();
-    this.master = this.ctx.createGain(); this.master.gain.value = .2; this.master.connect(comp); comp.connect(this.ctx.destination);
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    this.tracks.forEach(tr => { tr.mel = []; for (let b = 0; b < tr.prog.length * 2; b++) for (let k = 0; k < tr.bar; k++){ const ch = tr.prog[b % tr.prog.length][1];
-      tr.mel.push(rnd() < (tr.style === 'waltz' ? .22 : .5) ? null : ch[Math.floor(rnd() * ch.length)] + 12); } });
-    return true;
+/* ================= sound: ambience by place + interaction sounds (all generated) ================= */
+const Sound = {
+  ctx: null, on: true, master: null, g: {},
+  start(){
+    if (!this.ctx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return; this.ctx = new C(); this.build(); }
+    this.ctx.resume(); this.ui();
   },
-  voice(type, m, t, d, v, cut = 1800){
-    const c = this.ctx, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cut;
-    if (type === 'acc'){ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .05); g.gain.setValueAtTime(v, t + Math.max(.06, d - .08)); g.gain.linearRampToValueAtTime(0, t + d);
-      const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.2; lg.gain.value = 5; lfo.connect(lg);
-      for (const dt of [-6, 6]){ const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = this.f(m); o.detune.value = dt; lg.connect(o.detune); o.connect(lp); o.start(t); o.stop(t + d + .05); }
-      lfo.start(t); lfo.stop(t + d + .05);
-    } else { // soft piano / bass pluck
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + d);
-      const o = c.createOscillator(); o.type = type === 'bass' ? 'triangle' : 'sine'; o.frequency.value = this.f(m); o.connect(lp); o.start(t); o.stop(t + d + .05);
-      if (type === 'piano'){ const o2 = c.createOscillator(), g2 = c.createGain(); o2.type = 'triangle'; o2.frequency.value = this.f(m) * 2; g2.gain.value = .25; o2.connect(g2); g2.connect(lp); o2.start(t); o2.stop(t + d + .05); }
+  build(){
+    const c = this.ctx; this.master = c.createGain(); this.master.gain.value = this.on ? .7 : 0; this.master.connect(c.destination);
+    const len = c.sampleRate * 3, white = c.createBuffer(1, len, c.sampleRate), brown = c.createBuffer(1, len, c.sampleRate);
+    const w = white.getChannelData(0), br = brown.getChannelData(0); let last = 0;
+    for (let i = 0; i < len; i++){ w[i] = Math.random() * 2 - 1; last = (last + .02 * w[i]) / 1.02; br[i] = last * 3.5; }
+    this.white = white;
+    this.ambLP = c.createBiquadFilter(); this.ambLP.type = 'lowpass'; this.ambLP.frequency.value = 18000; this.ambLP.connect(this.master);
+    const loop = (buf, type, f, q = .7) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = Math.random(); const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(this.ambLP); s.start(); return g; };
+    this.g.waves = loop(brown, 'lowpass', 520); this.g.foam = loop(white, 'bandpass', 2400, .5);
+    this.g.wind = loop(white, 'bandpass', 650, .4); this.g.rain = loop(white, 'highpass', 1800); this.g.city = loop(brown, 'lowpass', 220);
+  },
+  set(name, v){ this.g[name] && this.g[name].gain.setTargetAtTime(v, this.ctx.currentTime, .4); },
+  update(dt, { seaK, wet, storm, indoor, day }){
+    if (!this.ctx) return; const t = this.ctx.currentTime;
+    const swell = .55 + .45 * Math.sin(t * .7) * Math.sin(t * .23 + 1);
+    this.set('waves', seaK * .9 * swell); this.set('foam', seaK * .07 * Math.max(0, swell - .4));
+    this.set('wind', (.025 + seaK * .12 + (storm ? .14 : 0)) * (.7 + .3 * Math.sin(t * .37)));
+    this.set('rain', wet ? (storm ? .5 : .32) : 0); this.set('city', (1 - seaK) * .12);
+    this.ambLP.frequency.setTargetAtTime(indoor ? 650 : 18000, t, .3);
+    if (!indoor && day > .4 && Math.random() < dt * (seaK > .6 ? .6 : .35)) seaK > .6 ? this.gull() : this.chirp();
+  },
+  tone(f, dur, { type = 'sine', vol = .1, to = null, at = 0, attack = .005 } = {}){
+    if (!this.ctx || !this.on) return; const c = this.ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + .05);
+  },
+  noise(dur, { type = 'lowpass', f = 1000, to = null, q = .8, vol = .1, at = 0, attack = .004 } = {}){
+    if (!this.ctx || !this.on) return; const c = this.ctx, t = c.currentTime + at, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.white; s.loopStart = Math.random() * 2; fl.type = type; fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + dur); fl.Q.value = q;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+    s.connect(fl); fl.connect(g); g.connect(this.master); s.start(t, Math.random() * 2); s.stop(t + dur + .05);
+  },
+  chirp(){ const f = 2600 + Math.random() * 1400; for (let i = 0; i < 2 + (Math.random() * 3 | 0); i++) this.tone(f, .07, { to: f * 1.35, vol: .018, at: i * .11 }); },
+  gull(){ const f = 1300 + Math.random() * 300; this.tone(f, .28, { type: 'triangle', to: f * .7, vol: .02 }); this.tone(f * .9, .22, { type: 'triangle', to: f * .6, vol: .016, at: .32 }); },
+  fx(name){
+    switch (name){
+      case 'step-stone': return this.noise(.06, { f: 900, vol: .05 });
+      case 'step-wood': this.noise(.07, { f: 420, vol: .08 }); return this.tone(110, .07, { vol: .05 });
+      case 'step-grass': return this.noise(.07, { type: 'highpass', f: 2600, vol: .025 });
+      case 'step-sand': return this.noise(.09, { type: 'bandpass', f: 1800, vol: .035 });
+      case 'door': this.noise(.02, { type: 'highpass', f: 3000, vol: .08 }); return this.tone(190, .55, { type: 'sawtooth', to: 120, vol: .018, at: .05, attack: .05 });
+      case 'swoosh': return this.noise(.45, { type: 'bandpass', f: 300, to: 1400, vol: .05, attack: .15 });
+      case 'ui': return this.noise(.015, { type: 'highpass', f: 4000, vol: .05 });
+      case 'pickup': this.tone(660, .09, { vol: .07 }); return this.tone(990, .16, { vol: .07, at: .08 });
+      case 'achieve': [523, 659, 784, 1046].forEach((f, i) => this.tone(f, .35, { type: 'triangle', vol: .05, at: i * .07 })); return;
+      case 'pour': return this.noise(1.1, { type: 'bandpass', f: 1300, to: 900, vol: .03, attack: .1 });
+      case 'thud': return this.tone(85, .18, { vol: .12 });
+      case 'projector': this.noise(.03, { type: 'highpass', f: 2500, vol: .06 }); return this.tone(60, .25, { type: 'square', vol: .01 });
+      case 'whistle': this.tone(1300, .32, { to: 1950, vol: .07, attack: .03 }); return this.tone(1950, .4, { to: 1450, vol: .07, at: .38, attack: .02 });
+      case 'cast': return this.noise(.35, { type: 'bandpass', f: 2500, to: 600, vol: .05, attack: .02 });
+      case 'splash': this.noise(.6, { type: 'bandpass', f: 900, to: 300, vol: .22, attack: .01 }); return this.noise(.3, { type: 'highpass', f: 3000, vol: .05, at: .05 });
+      case 'oar': return this.noise(.35, { f: 700, to: 300, vol: .08, attack: .03 });
+      case 'monkeys': for (let i = 0; i < 6; i++) this.tone(900 + Math.random() * 900, .07, { type: 'square', to: 1500 + Math.random() * 600, vol: .02, at: i * .09 }); return;
+      case 'burner': return this.noise(1.2, { type: 'bandpass', f: 500, vol: .1, attack: .05 });
     }
-    lp.connect(g); g.connect(this.master);
   },
-  schedule(){
-    const tr = this.tracks[this.ti], spb = 60 / tr.bpm;
-    while (this.nextT < this.ctx.currentTime + .2){
-      const t = this.nextT, k = this.beat % tr.bar, bar = Math.floor(this.beat / tr.bar), [root, ch] = tr.prog[bar % tr.prog.length], mel = tr.mel[this.beat % tr.mel.length];
-      if (tr.style === 'waltz'){
-        if (k === 0) this.voice('bass', root, t, .7, .5, 900); else ch.forEach(n => this.voice('acc', n, t, spb * .45, .045, 1500));
-        if (mel) this.voice('acc', mel, t, spb * .92, .07, 2200);
-      } else {
-        if (k === 0){ this.voice('bass', root, t, 3.2, .35, 700); this.voice('piano', ch[0] + 12, t, 3, .07); }
-        this.voice('piano', ch[(k * 2) % ch.length] + 12, t, 2.2, .06); this.voice('piano', ch[(k * 2 + 1) % ch.length] + 12, t + spb / 2, 2.2, .05);
-        if (mel && k % 2 === 1) this.voice('piano', mel + 12, t + spb / 4, 2.6, .05);
-      }
-      this.nextT += spb; this.beat++;
-    }
-  },
-  play(){ if (!this.ctx && !this.init()) return; this.ctx.resume(); if (this.on) return; this.on = true; this.nextT = this.ctx.currentTime + .1;
-    this.master.gain.cancelScheduledValues(this.ctx.currentTime); this.master.gain.setTargetAtTime(.2, this.ctx.currentTime, .3);
-    this.iv = setInterval(() => this.schedule(), 40); this.ui(); track('music_play', { t: this.ti }); },
-  pause(){ if (!this.on) return; this.on = false; clearInterval(this.iv); this.master.gain.setTargetAtTime(0, this.ctx.currentTime, .15); this.ui(); },
-  toggle(){ this.on ? this.pause() : this.play(); },
-  next(){ this.ti = (this.ti + 1) % this.tracks.length; this.beat = 0; if (this.ctx) this.nextT = this.ctx.currentTime + .15; this.ui(); if (!this.on) this.play(); },
-  ui(){ document.getElementById('mName').textContent = this.tracks[this.ti].name; document.getElementById('mPlay').textContent = this.on ? '❚❚' : '▶'; document.getElementById('music').classList.toggle('on', this.on); },
+  toggle(){ this.on = !this.on; if (this.master) this.master.gain.setTargetAtTime(this.on ? .7 : 0, this.ctx.currentTime, .1); this.ui(); track('sound', { on: this.on }); },
+  ui(){ const b = document.getElementById('mPlay'); b.textContent = this.on ? 'ON' : 'OFF'; document.getElementById('music').classList.toggle('on', this.on && !!this.ctx); },
 };
-document.getElementById('mPlay').onclick = () => Music.toggle();
-document.getElementById('mNext').onclick = () => Music.next();
-Music.ui();
+document.getElementById('mPlay').onclick = () => Sound.toggle();
+Sound.ui();
+function surface(){ const p = player.position; if (inRoom(p) || (p.x >= 60 && p.x <= 84) || (p.x >= 124 && p.x <= 134)) return 'wood'; if (p.x > 56) return 'sand';
+  if (p.x > 100){ return Math.hypot(p.x - IS.x, p.z - IS.z) < 18 ? 'grass' : 'sand'; } if (inKorpus(p)) return 'stone';
+  const g = [[-11, -6, 12, 10], [11, -6, 12, 10], [-11, 10, 12, 9], [11, 10, 12, 9]].some(([x, z, w, d]) => Math.abs(p.x - x) < w / 2 && Math.abs(p.z - z) < d / 2); return g ? 'grass' : 'stone'; }
+let stepPhase = 0;
 
 /* ================= loop ================= */
 let started = false;
@@ -871,7 +1164,7 @@ function frame(){
   const dt = Math.min(clock.getDelta(), .05);
   // movement
   let mx = 0, mz = 0;
-  if (started && panel.hidden){
+  if (started && panel.hidden && !ride && !choiceOpen){
     if (keys.KeyW || keys.ArrowUp) mz += 1; if (keys.KeyS || keys.ArrowDown) mz -= 1; if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
     mx += jv.x; mz -= jv.y;
   }
@@ -882,40 +1175,51 @@ function frame(){
     if (sitting) standUp();
     const speed = (keys.ShiftLeft || keys.ShiftRight ? 9 : 6.2) * n;
     const vx = (fx * mz + (-fz) * mx), vz = (fz * mz + fx * mx);
-    player.position.x += vx * speed * dt; player.position.z += vz * speed * dt; collide(player.position);
+    const ox = player.position.x, oz = player.position.z;
+    player.position.x += vx * speed * dt; if (!walkable(player.position)) player.position.x = ox;
+    player.position.z += vz * speed * dt; if (!walkable(player.position)) player.position.z = oz;
+    collide(player.position); if (!walkable(player.position)) { player.position.x = ox; player.position.z = oz; }
     const target = fp ? yaw : Math.atan2(vx, vz); let d = target - player.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); player.rotation.y += d * Math.min(1, dt * 10);
     walkT += dt * speed * 2.2;
+    const ph = Math.floor(walkT / Math.PI); if (ph !== stepPhase){ stepPhase = ph; Sound.fx('step-' + surface()); }
   } else walkT *= .9;
   if (fp) player.rotation.y = yaw;
   const sw = Math.sin(walkT) * Math.min(1, len) * .55;
   hipL.rotation.x = sw; hipR.rotation.x = -sw; armL.rotation.x = -sw * .8; armR.rotation.x = sw * .8;
-  player.position.y = sitting ? -.45 : Math.abs(Math.sin(walkT)) * .035 * Math.min(1, len);
-  if (sitting){ hipL.rotation.x = hipR.rotation.x = -1.45; armL.rotation.x = armR.rotation.x = -.3; }
+  if (!ride) player.position.y = sitting ? -.45 : Math.abs(Math.sin(walkT)) * .035 * Math.min(1, len);
+  if (sitting || (ride && ride.seated)) hipL.rotation.x = hipR.rotation.x = -1.45;
+  if (sitting) armL.rotation.x = armR.rotation.x = -.3;
+  if (ride) updateRide(dt);
+  if (balloonAway){ balloon.position.y += dt * 7; balloon.rotation.y += dt * .3; if (balloon.position.y > 80){ balloon.visible = false; balloonAway = false; } }
+  updateWater(performance.now() / 1000); spinShelf(dt);
   // camera
   const inside = inKorpus(player.position);
-  const head = tmpV.set(player.position.x, 1.62, player.position.z);
+  const head = tmpV.set(player.position.x, player.position.y + 1.62, player.position.z);
+  const room = inRoom(player.position);
   const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
   if (fp){ camera.position.copy(head).addScaledVector(dir, .12); camera.lookAt(head.clone().addScaledVector(dir, 10)); }
   else {
-    const target = head.clone(); target.y = 1.45;
-    let d = inside ? Math.min(dist, 3) : dist;
+    const target = head.clone(); target.y -= .17;
+    let d = room ? Math.min(dist, 2.4) : inside ? Math.min(dist, 3) : ride ? Math.max(dist, 7) : dist;
     rc.set(target, dir.clone().negate()); rc.far = d; const hit = rc.intersectObjects(blockers, false)[0]; if (hit) d = Math.max(.6, hit.distance - .25);
-    camera.position.copy(target).addScaledVector(dir, -d); camera.position.y = Math.max(.25, camera.position.y);
+    camera.position.copy(target).addScaledVector(dir, -d); camera.position.y = Math.max(ride || player.position.y < -.5 ? -.7 : .25, camera.position.y);
     camera.lookAt(target.clone().addScaledVector(dir, 2));
   }
   // sky, weather
   const { h, wk } = updateSky(dt); updateParticles(dt);
+  { const x = player.position.x, el = Math.sin((h - 6) / 12 * Math.PI); const seaK = ride || x > 100 ? 1 : ss(25, 64, x);
+    Sound.update(dt, { seaK, wet: wk === 'rain' || wk === 'storm', storm: wk === 'storm', indoor: !!inRoom(player.position) || inKorpus(player.position), day: ss(-.08, .3, el) }); }
   if (inside !== wasIn){ wasIn = inside; if (inside){ achieve('a_korpus'); track('enter_korpus'); } }
   // interact
   nearest = null; let best = 1e9;
-  if (started && panel.hidden) for (const it of interactables){ const dd = Math.hypot(it.pos.x - player.position.x, it.pos.z - player.position.z); if (dd < it.r && dd < best){ best = dd; nearest = it; } }
+  if (started && panel.hidden && !ride && !choiceOpen) for (const it of interactables){ const dd = Math.hypot(it.pos.x - player.position.x, it.pos.z - player.position.z); if (dd < it.r && dd < best){ best = dd; nearest = it; } }
   const pr = document.getElementById('prompt'); pr.hidden = !nearest; if (nearest) document.getElementById('promptT').textContent = t(typeof nearest.key === 'function' ? nearest.key() : nearest.key);
   if (capAt && capAt.distanceTo(player.position) > 5) hideCap();
   stepTweens(dt);
   document.getElementById('tE').hidden = !nearest;
   // hud
   hudT -= dt; if (hudT <= 0 && started){ hudT = .5;
-    document.getElementById('locName').textContent = inside ? t('loc_korpus') : t('loc_osm');
+    document.getElementById('locName').textContent = locLabel(inside, room);
     const hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
     document.getElementById('locMeta').innerHTML = `<i></i>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · ${W.temp !== null && W.override === 'auto' ? (W.temp > 0 ? '+' : '') + W.temp + '° · ' : ''}${t(wk)} · ${W.override === 'auto' ? t(W.src) : 'test'}`;
     document.getElementById('dbgTimeV').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; if (dbgAuto.checked) dbgTime.value = h;
@@ -933,11 +1237,11 @@ document.getElementById('enter').onclick = () => {
   document.getElementById('intro').hidden = true; document.getElementById('hud').hidden = false; document.getElementById('dbg').hidden = false;
   started = true; document.documentElement.classList.add('playing'); dist = 4.2; yaw = Math.PI; pitch = -.12; canvas.focus(); track('world_enter', { lang, coarse });
   startWeather();
-  Music.play();
-  setTimeout(() => { document.getElementById('toastT').textContent = lang === 'ru' ? 'Найди зелёную дверь справа и открой её' : 'Find the green door on the right and open it'; const el = document.getElementById('toast'); el.querySelector('b').textContent = lang === 'ru' ? 'Подсказка' : 'Hint'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; el.querySelector('b').textContent = t('ach'); }, 4200); }, 1200);
+  Sound.start();
+  setTimeout(() => { document.getElementById('toastT').textContent = lang === 'ru' ? 'Зайди в зелёную дверь справа. Пирс — дальше, за домами' : 'Go through the green door on the right. The pier is further, past the houses'; const el = document.getElementById('toast'); el.querySelector('b').textContent = lang === 'ru' ? 'Подсказка' : 'Hint'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; el.querySelector('b').textContent = t('ach'); }, 4200); }, 1200);
 };
 applyLang();
-window.__world = { player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; } };
+window.__world = { player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
 setInterval(() => { if (started) track('heartbeat_30s'); }, 30000);
 </script>
 </body>
