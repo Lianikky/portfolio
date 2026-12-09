@@ -1912,6 +1912,90 @@ function updateDistricts(dt){
 }
 
 
+/* ================= yards and the street: road to the pier, cars, poles and wires, sheds, laundry, sandbox ================= */
+const YARD_LAWNS = [[-46, -12, -35, 30], [-23, -59, -6, -50], [3, -59, 25, -50]], YARD_CUT = [[-45.2, -10.2, -36.8, 2.2], [6.2, -56.8, 9.8, -53.2]];
+{ const YG = new THREE.Group(); scene.add(YG); const S = (x0, z0, x1, z1) => solids.push({ minX: Math.min(x0, x1), maxX: Math.max(x0, x1), minZ: Math.min(z0, z1), maxZ: Math.max(z0, z1), bottom: 0 });
+  const paintW = M(0xe9e6dc, { r: .8 }), rubber = M(0x1c1c1c, { r: .9 }), chrome = M(0xc9ccd0, { r: .25, m: .9 }), glassC = M(0x1d2630, { r: .05, m: .8, x: { envMapIntensity: 1.6 } });
+  const tailM = M(0x8a1010, { r: .4, x: { emissive: new THREE.Color(0x5a0000), emissiveIntensity: .3 } }), headM = M(0xf4f1e6, { r: .2, m: .4 });
+  const plank = (col) => M(col, { r: .9, x: withTex('wood', { ns: 1.3 }) }), metalRoof = M(0x5b6064, { r: .6, m: .5 }), soilM = M(0x3b2b1f, { r: 1 });
+  const uvScaled = (geo, w, d, tex) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 4 / tex.repeat.x, uv.getY(i) * d / 4 / tex.repeat.y); return geo; };
+  // road along the shore: asphalt, markings, curbs, sidewalks, zebra to the pier
+  const RX0 = 41, RX1 = 47, RZ0 = -95, RZ1 = 94, rl = RZ1 - RZ0, rc = (RZ0 + RZ1) / 2;
+  const roadM = M(0x3d3f3e, { r: .85, x: withTex('asphalt', { ns: 1 }) });
+  { const r = new THREE.Mesh(PL(RX1 - RX0, rl), roadM); r.rotation.x = -Math.PI / 2; r.position.set((RX0 + RX1) / 2, .014, rc); r.receiveShadow = true; scene.add(r); }
+  for (let z = RZ0 + 2; z < RZ1 - 2; z += 6) if (Math.abs(z - 9) > 3) P(YG, BX(.13, .005, 3), paintW, 44, .018, z);
+  for (const ex of [RX0 + .3, RX1 - .3]) P(YG, BX(.1, .005, rl), paintW, ex, .017, rc);
+  for (let x = RX0 + .6; x < RX1 - .3; x += .9) P(YG, BX(.45, .006, 3.2), paintW, x, .02, 9);
+  for (const [cx, w] of [[39.8, 2.4], [48.2, 2.4]]){ const g = uvScaled(PL(w, rl), w, rl, paveTX.map); const sw = new THREE.Mesh(g, paveMat); sw.rotation.x = -Math.PI / 2; sw.position.set(cx, .03, rc); sw.receiveShadow = true; scene.add(sw); }
+  for (const cx of [RX0, RX1]) P(YG, BX(.18, .14, rl), curbMat0, cx, .07, rc);
+  // parked cars: a boxy generic sedan of the era, no brand
+  function car(x, z, ry, col){ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; YG.add(g); const bm = M(col, { r: .35, m: .35, x: { envMapIntensity: 1.3 } });
+    P(g, BX(1.66, .5, 4.3), bm, 0, .62, 0); P(g, BX(1.58, .1, 1.3), bm, 0, .9, 1.45); P(g, BX(1.58, .1, 1.0), bm, 0, .9, -1.6);
+    P(g, BX(1.5, .5, 2.0), glassC, 0, 1.18, -.15); P(g, BX(1.56, .07, 1.9), bm, 0, 1.46, -.15);
+    for (const sx of [-.74, .74]) for (const sz of [.84, -1.12]) P(g, BX(.07, .5, .09), bm, sx, 1.18, sz); for (const sx of [-.74, .74]) P(g, BX(.07, .5, .09), bm, sx, 1.18, -.15);
+    for (const sz of [2.18, -2.18]) P(g, BX(1.74, .12, .1), chrome, 0, .48, sz);
+    for (const sx of [-.55, .55]){ P(g, new THREE.CylinderGeometry(.1, .1, .05, 14), headM, sx, .72, 2.16, Math.PI / 2, 0, 0); P(g, BX(.3, .12, .04), tailM, sx, .74, -2.16); }
+    P(g, BX(.5, .12, .02), paintW, 0, .5, 2.24); P(g, BX(.5, .12, .02), paintW, 0, .5, -2.24);
+    for (const sx of [-.78, .78]) for (const sz of [1.35, -1.35]){ P(g, new THREE.CylinderGeometry(.31, .31, .2, 16), rubber, sx, .31, sz, 0, 0, Math.PI / 2); P(g, new THREE.CylinderGeometry(.17, .17, .21, 12), chrome, sx, .31, sz, 0, 0, Math.PI / 2); }
+    mergeGroup(g); const q = Math.abs(Math.sin(ry)) > .5; S(x - (q ? 2.2 : .9), z - (q ? .9 : 2.2), x + (q ? 2.2 : .9), z + (q ? .9 : 2.2)); }
+  car(42.2, -40, 0, 0xd8c8a2); car(42.2, -27.5, Math.PI, 0x8fb2c4); car(42.2, 24, 0, 0x7a2430); car(45.8, -8, Math.PI, 0xe8e6de); car(42.2, 36, Math.PI, 0x3d5a46);
+  car(-41.5, 21, 0, 0xb8a27a); car(29.5, -56, Math.PI / 2, 0x5d6f8a);
+  // utility poles with sagging wires, drop wires to the houses
+  const poleM = M(0x9c9a93, { r: .9, x: withTex('concrete', { ns: 1 }) }), wireM = M(0x202020, { r: .6 }), insM = M(0x5a7a8a, { r: .3, m: .2 });
+  const wire = (a, b, sag) => { const mid = a.clone().add(b).multiplyScalar(.5); mid.y -= sag; P(YG, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 14, .013, 4), wireM, 0, 0, 0); };
+  const poles = []; for (let z = -82; z <= 62; z += 16){ const x = 49.6; P(YG, new THREE.CylinderGeometry(.11, .16, 8.6, 8), poleM, x, 4.3, z); P(YG, BX(.1, .1, 1.7), poleM, x, 8.1, z); for (const o of [-.7, 0, .7]) P(YG, new THREE.CylinderGeometry(.04, .05, .14, 8), insM, x, 8.22, z + o); poles.push(z); S(x - .2, z - .2, x + .2, z + .2); }
+  for (let i = 0; i < poles.length - 1; i++) for (const o of [-.7, 0, .7]) wire(new THREE.Vector3(49.6, 8.29, poles[i] + o), new THREE.Vector3(49.6, 8.29, poles[i + 1] + o), .55);
+  for (const [hz, pz] of [[-4, -2], [22, 30], [-42, -34]]){ const hx = hz === -42 ? 24.3 : 32.8, hy = 6.7; wire(new THREE.Vector3(49.6, 8.29, pz), new THREE.Vector3(hx, hy, hz + (hz === -42 ? 0 : 1)), .9); }
+  [[39.3, -52], [39.3, -18], [39.3, 30]].forEach(([x, z]) => lamp(x, z, false));
+  // bus stop
+  { const bx = 38.6, bz = -32; P(YG, BX(.08, 2.3, 3.2), glassC, bx - .8, 1.25, bz); P(YG, BX(1.9, .08, 3.5), metalRoof, bx - .1, 2.45, bz); for (const z of [-1.6, 1.6]){ P(YG, BX(.08, 2.4, .08), ironMat, bx - .8, 1.2, bz + z); P(YG, BX(.08, 2.4, .08), ironMat, bx + .7, 1.2, bz + z); }
+    P(YG, BX(.4, .06, 2.6), plank(0x7a5634), bx - .5, .48, bz); P(YG, BX(.06, .45, 2.4), ironMat, bx - .5, .24, bz); P(YG, new THREE.CylinderGeometry(.04, .04, 2.6, 8), ironMat, bx + .5, 1.3, bz + 2.3); P(YG, new THREE.CylinderGeometry(.3, .3, .04, 20), M(0xf2c230, { r: .5 }), bx + .5, 2.5, bz + 2.3, Math.PI / 2, 0, Math.PI / 2);
+    S(bx - .9, bz - 1.7, bx - .7, bz + 1.7); }
+  // sheds
+  function shed(x, z, ry, col){ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; YG.add(g); const wm = plank(col);
+    P(g, BX(3.2, 2.2, 2.6), wm, 0, 1.1, 0); P(g, BX(3.5, .08, 3.0), metalRoof, 0, 2.38, 0, -.12, 0, 0); P(g, BX(1, 1.9, .06), plank(0x4f3b2a), -.6, .98, 1.32); P(g, BX(.12, .16, .05), M(0x2a2a2a, { m: .7, r: .4 }), -.18, 1.05, 1.37);
+    P(g, BX(.5, .35, .04), glassC, .8, 1.5, 1.31); P(g, BX(3.3, .12, .1), wm, 0, 2.2, 1.34); mergeGroup(g); const q = Math.abs(Math.sin(ry)) > .5; S(x - (q ? 1.4 : 1.7), z - (q ? 1.7 : 1.4), x + (q ? 1.4 : 1.7), z + (q ? 1.7 : 1.4)); }
+  [0x6b4a30, 0x5f6e4f, 0x5e6f80, 0x7a5a3c, 0x6b4a30].forEach((c, i) => shed(-19 + i * 3.6, -62, 0, c)); shed(-44.5, 23, Math.PI / 2, 0x5f6e4f); shed(-44.5, 27, Math.PI / 2, 0x7a5a3c);
+  // laundry lines
+  const clothM = [0xf2efe6, 0xd96a5a, 0x7fa6c9, 0xe8d38a, 0xb3c99a, 0xffffff, 0xc98ab0].map(c => M(c, { r: .9, x: { side: THREE.DoubleSide } }));
+  function laundry(ax, az, bx, bz){ const pm = M(0x4f7a5a, { r: .6, m: .3 }), L = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bx - ax, bz - az);
+    for (const [x, z] of [[ax, az], [bx, bz]]){ P(YG, new THREE.CylinderGeometry(.04, .05, 2.3, 8), pm, x, 1.15, z); P(YG, BX(1.3, .06, .06), pm, x, 2.25, z, 0, ang, 0); S(x - .1, z - .1, x + .1, z + .1); }
+    for (const o of [-.5, 0, .5]){ const dx = Math.cos(ang) * o, dz = -Math.sin(ang) * o; wire(new THREE.Vector3(ax + dx, 2.25, az + dz), new THREE.Vector3(bx + dx, 2.25, bz + dz), .12);
+      for (let t = .12; t < .9; t += .13 + Math.abs(Math.sin(t * 40 + o * 7)) * .12){ const x = ax + (bx - ax) * t + dx, z = az + (bz - az) * t + dz, w = .35 + Math.abs(Math.sin(t * 17 + o)) * .5, h = .45 + Math.abs(Math.cos(t * 13 + o)) * .45, sag = .12 * 4 * t * (1 - t);
+        P(YG, PL(w, h), clothM[(t * 50 + o * 10 | 0) % clothM.length], x, 2.24 - sag - h / 2, z, 0, ang + Math.PI / 2 + Math.sin(t * 9) * .08, 0); } } }
+  laundry(14, -57.5, 20, -57.5); laundry(-40.5, 6, -40.5, 12.5);
+  // sandbox with a mushroom shade, domino table, bins
+  { const sx = 8, sz = -55, fw = plank(0xa0703c); for (const [x, z, w, d] of [[0, -1.8, 3.8, .15], [0, 1.8, 3.8, .15], [-1.85, 0, .15, 3.6], [1.85, 0, .15, 3.6]]) P(YG, BX(w, .3, d), fw, sx + x, .15, sz + z);
+    const sand = new THREE.Mesh(PL(3.6, 3.4), M(0xd9cfb4, { r: 1, x: withTex('sand', { ns: .8 }) })); sand.rotation.x = -Math.PI / 2; sand.position.set(sx, .2, sz); sand.receiveShadow = true; scene.add(sand);
+    P(YG, new THREE.CylinderGeometry(.07, .07, 2.2, 8), M(0xe9e2cc, { r: .7 }), sx + 1, 1.1, sz - .8); const cap = P(YG, new THREE.ConeGeometry(1.2, .55, 20), M(0xc8382a, { r: .6 }), sx + 1, 2.45, sz - .8);
+    for (let i = 0; i < 9; i++){ const a = i * .7, r = .4 + (i % 3) * .25; P(YG, new THREE.SphereGeometry(.07, 8, 6), paintW, sx + 1 + Math.cos(a) * r, 2.5 - r * .42, sz - .8 + Math.sin(a) * r); }
+    S(sx - 1.95, sz - 1.9, sx + 1.95, sz - 1.65); S(sx - 1.95, sz + 1.65, sx + 1.95, sz + 1.9); S(sx - 1.95, sz - 1.9, sx - 1.75, sz + 1.9); S(sx + 1.75, sz - 1.9, sx + 1.95, sz + 1.9); }
+  { const tx = -1, tz = -54.5, tw = plank(0x6b5038); P(YG, BX(1.3, .06, .85), tw, tx, .78, tz); P(YG, BX(.12, .75, .12), tw, tx, .38, tz); for (const z of [-.75, .75]){ P(YG, BX(1.4, .06, .32), tw, tx, .45, tz + z); P(YG, BX(.1, .42, .1), tw, tx, .21, tz + z); }
+    for (let i = 0; i < 9; i++) P(YG, BX(.05, .015, .1), paintW, tx - .45 + i * .11, .82, tz + Math.sin(i * 2.3) * .2, 0, i * .7, 0); S(tx - .7, tz - .95, tx + .7, tz + .95); }
+  { const bx = 22, bz = -61, binM = M(0x3f6a45, { r: .55, m: .45 }); const pad = new THREE.Mesh(BX(5, .1, 2.6), M(0x8f8c84, { r: .95, x: withTex('concrete', { ns: 1 }) })); pad.position.set(bx, .05, bz); pad.receiveShadow = true; scene.add(pad);
+    for (let i = 0; i < 3; i++){ P(YG, BX(1.1, 1.05, .9), binM, bx - 1.4 + i * 1.4, .62, bz - .2); P(YG, BX(1.14, .06, .96), binM, bx - 1.4 + i * 1.4, 1.17, bz - .25, -.18 * (i % 2), 0, 0); }
+    P(YG, BX(5, 1.3, .2), M(0xa0503a, { r: .9 }), bx, .65, bz - 1.2); for (const x of [-2.4, 2.4]) P(YG, BX(.2, 1.3, 2.4), M(0xa0503a, { r: .9 }), bx + x, .65, bz); S(bx - 2.5, bz - 1.3, bx + 2.5, bz + .3); }
+  // picket fence, vegetable beds and apple trees in the west yard
+  const pk = [], fenceM = M(0x6f9a7a, { r: .7 }); function fence(ax, az, bx, bz){ const L = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bx - ax, bz - az);
+    for (let t = 0; t <= L; t += .16) pk.push([ax + (bx - ax) * t / L, az + (bz - az) * t / L, ang]); for (const y of [.35, .85]) P(YG, BX(.04, .07, L), fenceM, (ax + bx) / 2, y, (az + bz) / 2, 0, ang, 0); S(ax - .06, az - .06, bx + .06, bz + .06); }
+  fence(-45.5, -10.5, -45.5, 2.5); fence(-45.5, -10.5, -36.5, -10.5); fence(-45.5, 2.5, -36.5, 2.5); fence(-36.5, -10.5, -36.5, -5.5); fence(-36.5, -3.7, -36.5, 2.5);
+  { const pm = new THREE.InstancedMesh(BX(.08, 1.05, .025), fenceM, pk.length), o = new THREE.Object3D(); pk.forEach(([x, z, a], i) => { o.position.set(x, .52, z); o.rotation.set(0, a + Math.PI / 2, 0); o.updateMatrix(); pm.setMatrixAt(i, o.matrix); }); pm.castShadow = pm.receiveShadow = true; scene.add(pm); }
+  const veg = []; for (const bz of [-9, -6.5, -4]){ P(YG, BX(5.5, .16, 1.4), soilM, -41.5, .08, bz); for (let x = -43.9; x < -39.1; x += .42) veg.push([x, bz + (Math.sin(x * 9) * .2)]); }
+  { const vm = new THREE.InstancedMesh(leafGeo, leafMats[2], veg.length), o = new THREE.Object3D(); veg.forEach(([x, z], i) => { o.position.set(x, .3, z); o.scale.setScalar(.2 + Math.abs(Math.sin(x * 5)) * .08); o.rotation.y = x * 3; o.updateMatrix(); vm.setMatrixAt(i, o.matrix); }); vm.castShadow = true; scene.add(vm); }
+  tree(-43, 0, .62); tree(-39, -0.5, .58);
+  // lilac bushes: leaf crowns with purple clusters
+  const lilacG = (() => { const parts = []; for (let i = 0; i < 14; i++){ const t = i / 14, a = i * 2.4, r = .1 * (1 - t) + .02; const f = new THREE.IcosahedronGeometry(.045 + (1 - t) * .02, 0); f.translate(Math.cos(a) * r, t * .34, Math.sin(a) * r); parts.push(f); } return mergeGeometries(parts); })();
+  const lil = [[-20, -49.4], [-9, -49.4], [10, -49.4], [21, -49.4], [-34.5, 14], [-34.5, -14.5], [35, 28], [35, -14]];
+  { const bm = new THREE.InstancedMesh(leafGeo, leafM(0x56783d), lil.length * 3), fm = new THREE.InstancedMesh(lilacG, M(0xa184cc, { r: .95 }), lil.length * 34), o = new THREE.Object3D(); let bi = 0, fi = 0;
+    lil.forEach(([x, z], j) => { for (let k = 0; k < 3; k++){ o.position.set(x + Math.cos(k * 2.1 + j) * .6, .9 + (k % 2) * .35, z + Math.sin(k * 2.1 + j) * .45); o.scale.setScalar(.85 + (k % 2) * .2); o.rotation.set(0, k + j, 0); o.updateMatrix(); bm.setMatrixAt(bi++, o.matrix); }
+      for (let k = 0; k < 34; k++){ const a = k * 2.4 + j, el = ((k * 7) % 10) / 10, r = 1.55 - el * .7; o.position.set(x + Math.cos(a) * r, .75 + el * 1.25, z + Math.sin(a) * r * .8); o.scale.setScalar(1.1 + (k % 3) * .2); o.rotation.set(Math.sin(a) * .35, 0, -Math.cos(a) * .35); o.updateMatrix(); fm.setMatrixAt(fi++, o.matrix); }
+      S(x - 1, z - .8, x + 1, z + .8); });
+    bm.castShadow = fm.castShadow = true; scene.add(bm, fm); }
+  // lawns in the yards, benches by the back doors
+  YARD_LAWNS.forEach(([x0, z0, x1, z1]) => { const g = new THREE.Mesh(PL(x1 - x0, z1 - z0), grassMat); g.rotation.x = -Math.PI / 2; g.position.set((x0 + x1) / 2, .011, (z0 + z1) / 2); g.receiveShadow = true; scene.add(g); });
+  bench(-14, -51, 0); bench(16, -51, 0); bench(-34.3, 8, -Math.PI / 2);
+  mergeGroup(YG); }
+
 /* ================= atmosphere: grass, clouds, night city ================= */
 // grass mask: where blades are allowed to grow (world x,z in [-200, 400])
 const maskC = document.createElement('canvas'); maskC.width = maskC.height = 1024;
@@ -1923,7 +2007,8 @@ const maskC = document.createElement('canvas'); maskC.width = maskC.height = 102
   g.fillStyle = '#000';
   g.lineWidth = 3.2 * k; g.strokeStyle = '#000'; g.beginPath(); g.moveTo(X(PATH0.x), Z(PATH0.z)); g.lineTo(X(SECRET.x), Z(SECRET.z)); g.stroke();
   rect(137 + IX, 21.5, 167 + IX, 26.5); rect(154.8 + IX, -6.2, 165.2 + IX, 2.2); circ(FIRE.x, FIRE.z, 1.1); rect(cab.x - 4, cab.z - 4, cab.x + 4, cab.z + 4);
-  rect(-54.8, 56.5, -45.2, 63.5); rect(-98, 60.5, -90, 67.5); rect(-110, 57.8, -106, 61.4); }
+  rect(-54.8, 56.5, -45.2, 63.5); rect(-98, 60.5, -90, 67.5); rect(-110, 57.8, -106, 61.4);
+  g.fillStyle = '#b4b4b4'; YARD_LAWNS.forEach(r => rect(...r)); g.fillStyle = '#000'; YARD_CUT.forEach(r => rect(...r)); }
 const maskTex = new THREE.CanvasTexture(maskC); maskTex.flipY = false;
 const GR = Q === 'high' ? 70 : 50, GN = coarse ? 28000 : 56000, GNL = coarse ? 24000 : 22000;
 const gU = { uCam: { value: new THREE.Vector2() }, uTime: { value: 0 }, uMask: { value: maskTex }, uR: { value: GR } };
@@ -2468,7 +2553,7 @@ document.getElementById('enter').onclick = () => {
   setTimeout(() => { document.getElementById('toastT').textContent = lang === 'ru' ? 'Зайди в зелёную дверь справа. Пирс — дальше, за домами' : 'Go through the green door on the right. The pier is further, past the houses'; const el = document.getElementById('toast'); el.querySelector('b').textContent = lang === 'ru' ? 'Подсказка' : 'Hint'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; el.querySelector('b').textContent = t('ach'); }, 4200); }, 1200);
 };
 applyLang(); document.getElementById('enter').disabled = false; window.__worldReady = true;
-window.__world = { gtao, renderer,  rig: () => LIYA, setDist: d => dist = d, ckClickAt: (kind, i) => { const m = ckTargets.find(o => o.userData.ck.kind === kind && (i === undefined || o.userData.ck.i === i)); const v = new THREE.Vector3(); m.getWorldPosition(v); v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, solids, walkable, collide, player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
+window.__world = { gtao, renderer, scene, camera,  rig: () => LIYA, setDist: d => dist = d, ckClickAt: (kind, i) => { const m = ckTargets.find(o => o.userData.ck.kind === kind && (i === undefined || o.userData.ck.i === i)); const v = new THREE.Vector3(); m.getWorldPosition(v); v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, solids, walkable, collide, player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
 setInterval(() => { if (started) track('heartbeat_30s'); }, 30000);
 </script>
 <script>
