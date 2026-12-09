@@ -583,19 +583,51 @@ const curbMat = curbMat0;
 // window material: emissive at night
 const WIN_LIT = [];
 function winTex(seed, mode){ const c = document.createElement('canvas'); c.width = 128; c.height = 192; const g = c.getContext('2d'); let sd = seed * 7919 + 13; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const pal = { warm: ['#ffd99c', '#e8954a'], warm2: ['#ffe9c8', '#cf9a62'], cool: ['#dbe8ff', '#7f9bcc'], dim: ['#d98648', '#5e2d14'] }[mode];
+  const pal = { warm: ['#ffd99c', '#e8954a'], warm2: ['#ffe9c8', '#cf9a62'], cool: ['#dbe8ff', '#7f9bcc'], dim: ['#d98648', '#5e2d14'], off: ['#d8d0c2', '#a89a86'] }[mode];
+  // back wall of the room: wallpaper, something on the wall, furniture along the bottom
   const gr = g.createLinearGradient(0, 0, 0, 192); gr.addColorStop(0, pal[0]); gr.addColorStop(1, pal[1]); g.fillStyle = gr; g.fillRect(0, 0, 128, 192);
-  const gl = g.createRadialGradient(64, 18, 2, 64, 18, 60); gl.addColorStop(0, 'rgba(255,255,240,.9)'); gl.addColorStop(1, 'rgba(255,255,240,0)'); g.fillStyle = gl; g.fillRect(0, 0, 128, 90);
-  g.fillStyle = 'rgba(40,25,15,.35)'; g.fillRect(40 + r() * 30, 60 + r() * 20, 26, 20);
-  if (r() < .4){ g.fillStyle = 'rgba(30,40,20,.7)'; for (let i = 0; i < 7; i++){ g.beginPath(); g.ellipse(90 + r() * 20, 150 + r() * 20, 10, 5, r() * 3, 0, 7); g.fill(); } }
-  const cur = ['#7a2f2f', '#c9b08a', '#4f5d3a', '#efe7d6', '#2f4a6b', '#9a6b8a'][Math.floor(r() * 6)];
-  if (r() < .25){ g.fillStyle = 'rgba(240,235,225,.75)'; for (let y = 0; y < 150; y += 7) g.fillRect(0, y, 128, 4); }
-  else for (const [x0, w] of [[0, 22 + r() * 18], [128 - (22 + r() * 18), 40]]){ g.fillStyle = cur; g.fillRect(x0, 0, w, 192); g.fillStyle = 'rgba(0,0,0,.18)'; for (let x = x0 + 4; x < x0 + w; x += 7) g.fillRect(x, 0, 2, 192); }
+  g.fillStyle = 'rgba(0,0,0,.06)'; for (let x = 0; x < 128; x += 10) g.fillRect(x, 0, 3, 192);
+  const k = r();
+  if (k < .3){ g.fillStyle = '#7a2328'; g.fillRect(18, 40, 92, 70); g.strokeStyle = '#d9a441'; g.lineWidth = 3; g.strokeRect(24, 46, 80, 58); g.fillStyle = '#1f3a5a'; for (let i = 0; i < 5; i++){ g.beginPath(); g.ellipse(64, 75, 30 - i * 6, 20 - i * 4, 0, 0, 7); g.globalAlpha = .35; g.fill(); } g.globalAlpha = 1; }
+  else if (k < .6){ g.fillStyle = '#3b2a1c'; g.fillRect(36, 44, 56, 42); g.fillStyle = ['#6f8f6a', '#c9874a', '#4a6a8f', '#a85a5a'][r() * 4 | 0]; g.fillRect(41, 49, 46, 32); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(41, 49, 46, 12); }
+  else if (k < .8){ g.fillStyle = '#4a3322'; g.fillRect(14, 24, 100, 120); for (let y = 30; y < 140; y += 22){ g.fillStyle = '#2a1c12'; g.fillRect(16, y + 18, 96, 3); for (let x = 18; x < 108; x += 6 + r() * 4){ g.fillStyle = `hsl(${r() * 360},35%,${30 + r() * 30}%)`; g.fillRect(x, y + 2 + r() * 4, 5, 16); } } }
+  else { g.fillStyle = 'rgba(30,20,14,.85)'; g.fillRect(70, 30, 40, 130); g.fillStyle = 'rgba(255,220,160,.25)'; g.fillRect(74, 34, 32, 120); }
+  g.fillStyle = r() < .5 ? '#5a4030' : '#3e4a3a'; g.fillRect(0, 150, 128, 42); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, 150, 128, 4);
+  if (r() < .5){ g.fillStyle = '#2f5a2a'; for (let i = 0; i < 6; i++){ g.beginPath(); g.ellipse(100 + r() * 16, 132 + r() * 14, 9, 4, r() * 3, 0, 7); g.fill(); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
-function mkWin(tex, base){ const m = new THREE.MeshStandardMaterial({ color: 0x3b4450, map: tex, roughness: .06, metalness: .55, envMapIntensity: 1.5, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0 }); WIN_LIT.push([m, base]); return m; }
+// interior mapping: every window shows a room with depth, side walls, floor, ceiling lamp; curtains, tulle or blinds on the glass
+const WINU = { uDay: { value: 1 } };
+function interiorWin(m){ m.onBeforeCompile = sh => { sh.uniforms.uDay = WINU.uDay;
+  sh.vertexShader = 'varying vec3 vWPos, vWN;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vWPos = (modelMatrix * vec4(transformed, 1.)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+  sh.fragmentShader = 'varying vec3 vWPos, vWN; uniform float uDay;\nfloat wh1(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `
+  #ifdef USE_EMISSIVEMAP
+  { vec2 uv = vEmissiveMapUv; vec3 N = normalize(vWN), up = vec3(0., 1., 0.), T = cross(up, N); float tl = length(T); vec3 col;
+    if (tl < .2) col = texture2D(emissiveMap, uv).rgb;
+    else { T /= tl; vec3 V = normalize(vWPos - cameraPosition);
+      vec3 d = vec3(dot(V, T) / 1.3, dot(V, up) / 1.7, max(-dot(V, N), .02) / 2.8), p = vec3(uv, 0.);
+      vec3 tb = vec3(d.x > 0. ? (1. - p.x) / d.x : p.x / max(-d.x, 1e-4), d.y > 0. ? (1. - p.y) / d.y : p.y / max(-d.y, 1e-4), 1. / d.z);
+      float t = min(tb.x, min(tb.y, tb.z)); vec3 h = p + d * t;
+      vec3 wallC = texture2D(emissiveMap, vec2(.5, .97)).rgb;
+      if (t == tb.z) col = texture2D(emissiveMap, h.xy).rgb;
+      else if (t == tb.x) col = wallC * (.72 - h.z * .2) * (1. - smoothstep(.0, .25, h.y) * .0) * (h.y < .2 ? .55 : 1.);
+      else if (d.y < 0.) col = vec3(.36, .23, .14) * (.65 + .35 * fract(h.x * 6.)) * (.8 - h.z * .3);
+      else col = wallC * 1.05 + vec3(1., .85, .6) * .9 * exp(-18. * dot(h.xz - vec2(.5), h.xz - vec2(.5)));
+      col *= 1. - h.z * .3;
+      vec3 cen = vWPos - T * (uv.x - .5) * 1.2 - up * (uv.y - .5) * 1.7; float hh = wh1(floor(cen / 1.4 + .5)), h2 = fract(hh * 31.7), h3 = fract(hh * 97.3);
+      vec3 cur = h3 < .2 ? vec3(.48, .16, .16) : h3 < .4 ? vec3(.78, .68, .5) : h3 < .6 ? vec3(.3, .36, .22) : h3 < .8 ? vec3(.9, .86, .78) : vec3(.2, .3, .45);
+      if (hh > .86){ float sl = step(.45, fract(uv.y * 26.)); col = mix(col, vec3(.85, .83, .78) * (.7 + .3 * sl), step(.35 + h2 * .5, uv.y) * sl + step(.35 + h2 * .5, uv.y) * (1. - sl) * .9); }
+      else { float cw = .08 + h2 * .2; float cm = 1. - smoothstep(cw - .01, cw + .01, uv.x) * smoothstep(1. - cw + .01, 1. - cw - .01, uv.x);
+        if (hh > .45) col = mix(col, vec3(.94, .92, .88) * (wallC * .5 + .4), .55 * (1. - cm));
+        col = mix(col, cur * (.72 + .28 * sin(uv.x * 95. + hh * 9.)) * (wallC * .7 + .35), cm); }
+      col = mix(col, vec3(dot(col, vec3(.3, .55, .15))) * vec3(1., .98, .94), uDay * .45);
+    }
+    totalEmissiveRadiance *= col; }
+  #endif`); };
+  m.customProgramCacheKey = () => 'winint'; return m; }
+function mkWin(tex, base){ const m = interiorWin(new THREE.MeshStandardMaterial({ color: 0x1b2028, roughness: .05, metalness: .6, envMapIntensity: 1.6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0 })); WIN_LIT.push([m, base]); return m; }
 const winMat = mkWin(winTex(1, 'warm'), 1.5), winMat2 = mkWin(winTex(2, 'warm2'), 1.35), winMat3 = mkWin(winTex(3, 'warm'), 1.4), winMat4 = mkWin(winTex(4, 'warm2'), 1.3);
 const winCool = mkWin(winTex(5, 'cool'), 1.1), winDim = mkWin(winTex(6, 'dim'), 1.0);
-const winOff = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: .06, metalness: .5 });
+const winOff = mkWin(winTex(7, 'off'), 0);
 let winSeed = 3; const pickWin = () => { winSeed = (winSeed * 16807) % 2147483647; const r = winSeed / 2147483647; return r < .14 ? winMat : r < .28 ? winMat2 : r < .4 ? winMat3 : r < .5 ? winMat4 : r < .62 ? winCool : r < .72 ? winDim : winOff; };
 const BX = (w, h, d) => new THREE.BoxGeometry(w, h, d), PL = (w, h) => new THREE.PlaneGeometry(w, h);
 function P(parent, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0){ const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; m.userData.merge = true; parent.add(m); return m; }
@@ -610,20 +642,36 @@ function mergeGroup(g){
 // a framed window on a facade: z = wall plane, s = +1 / -1 facing
 function facadeWindow(g, x, y, z, s, trim, w = 1.2, h = 1.7, opt = {}){
   const ry = s < 0 ? Math.PI : 0, bw = w + .42, bh = h + .4;
-  P(g, BX(bw, .2, .08), trim, x, y + bh / 2 - .1, z + s * .04); P(g, BX(bw, .2, .08), trim, x, y - bh / 2 + .1, z + s * .04);
-  P(g, BX(.2, bh, .08), trim, x - bw / 2 + .1, y, z + s * .04); P(g, BX(.2, bh, .08), trim, x + bw / 2 - .1, y, z + s * .04);
-  P(g, BX(bw + .24, .1, .34), trim, x, y - bh / 2 - .02, z + s * .15);
+  P(g, BX(bw, .2, .14), trim, x, y + bh / 2 - .1, z + s * .07); P(g, BX(bw, .2, .14), trim, x, y - bh / 2 + .1, z + s * .07);
+  P(g, BX(.2, bh, .14), trim, x - bw / 2 + .1, y, z + s * .07); P(g, BX(.2, bh, .14), trim, x + bw / 2 - .1, y, z + s * .07);
+  const rv = opt.reveal || trim; P(g, BX(w + .02, .02, .12), rv, x, y + h / 2 + .01, z + s * .06); P(g, BX(.02, h, .12), rv, x - w / 2 - .01, y, z + s * .06); P(g, BX(.02, h, .12), rv, x + w / 2 + .01, y, z + s * .06);
+  P(g, BX(bw + .24, .1, .38), trim, x, y - bh / 2 - .02, z + s * .17); P(g, BX(w, .04, .16), M2tin, x, y - h / 2 - .02, z + s * .08);
   if (opt.lintel !== false){ P(g, BX(bw + .24, .16, .22), trim, x, y + bh / 2 + .08, z + s * .1); if (opt.key) P(g, BX(.22, .3, .12), trim, x, y + bh / 2 - .04, z + s * .1); }
-  P(g, PL(w, h), pickWin(), x, y, z + s * .015, 0, ry, 0);
+  P(g, PL(w, h), pickWin(), x, y, z + s * .005, 0, ry, 0);
   const fm = opt.frame || frameMat;
-  P(g, BX(w + .08, .07, .05), fm, x, y + h / 2, z + s * .035); P(g, BX(w + .08, .07, .05), fm, x, y - h / 2, z + s * .035);
-  P(g, BX(.07, h, .05), fm, x - w / 2, y, z + s * .035); P(g, BX(.07, h, .05), fm, x + w / 2, y, z + s * .035);
-  P(g, BX(.06, h, .05), fm, x, y, z + s * .04); P(g, BX(w, .06, .05), fm, x, y + h * .18, z + s * .04);
+  P(g, BX(w + .08, .07, .06), fm, x, y + h / 2, z + s * .03); P(g, BX(w + .08, .07, .06), fm, x, y - h / 2, z + s * .03);
+  P(g, BX(.07, h, .06), fm, x - w / 2, y, z + s * .03); P(g, BX(.07, h, .06), fm, x + w / 2, y, z + s * .03);
+  P(g, BX(.06, h, .06), fm, x, y, z + s * .035); P(g, BX(w, .06, .06), fm, x, y + h * .18, z + s * .035);
+  if (opt.flowers){ P(g, BX(w * .8, .18, .22), flowerBoxM, x, y - h / 2 + .08, z + s * .3); for (let i = 0; i < 7; i++) P(g, flowerG, flowerMs[(i + (x * 3 | 0)) % 3], x - w * .34 + i * w * .113, y - h / 2 + .24 + (i % 2) * .04, z + s * (.27 + (i % 3) * .03)); }
 }
 const roofTX = texSet(256, (g, sz, r) => { g.fillStyle = '#cfcfcf'; g.fillRect(0, 0, sz, sz); for (let y = 0; y < sz; y += 22) for (let x = -16 + (y / 22 % 2) * 16; x < sz; x += 32){ const v = 150 + r() * 80 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 32, y); g.lineTo(x + 32, y + 16); g.quadraticCurveTo(x + 16, y + 26, x, y + 16); g.closePath(); g.fill(); g.strokeStyle = 'rgba(40,40,40,.6)'; g.stroke(); } }, [7, 3], 2.6);
 const roofMat = M(0x8a5040, { r: 0.75, x: { map: roofTX.map, normalMap: roofTX.normal } });
+const chimM = M(0x8a5a48, { r: .9, x: withTex('concrete', { ns: 1.2 }) });
 const lampHeadMat = M(0xfff1d6, { x: { emissive: new THREE.Color(0xffc879), emissiveIntensity: 0 } });
 const frameMat = M(0xf1eee6, { r: .55 });
+const M2tin = M(0x8d9193, { r: .45, m: .6 }), flowerBoxM = M(0x6a4a32, { r: .8 }), flowerG = new THREE.IcosahedronGeometry(.05, 1);
+const flowerMs = [M(0xd23a4a, { r: .7 }), M(0xf0a3c0, { r: .7 }), M(0x3f6a2c, { r: .8 })];
+// proper hipped roof: ridge along x, planar uv in metres so tiles keep their size
+const roofTX2 = { map: roofTX.map.clone(), normal: roofTX.normal.clone() }; [roofTX2.map, roofTX2.normal].forEach(t => { t.repeat.set(1, 1); t.needsUpdate = true; });
+const roofMat2 = M(0x8a5040, { r: .75, x: { map: roofTX2.map, normalMap: roofTX2.normal } });
+function hipRoofGeo(W, D, H){ const r = (W - D) / 2, hw = W / 2, hd = D / 2, pos = [], uv = [], sl = Math.hypot(hd, H), U = 1 / 3.9;
+  const tri = (a, b, c, ua, ub, uc) => { pos.push(...a, ...b, ...c); uv.push(...ua, ...ub, ...uc); };
+  for (const sz of [1, -1]){ const e1 = [-hw, 0, sz * hd], e2 = [hw, 0, sz * hd], r1 = [-r, H, 0], r2 = [r, H, 0];
+    const q = sz > 0 ? [e1, e2, r2, r1] : [e2, e1, r1, r2], u = p => [p[0] * sz * U, (p[1] > 0 ? sl : 0) * U];
+    tri(q[0], q[1], q[2], u(q[0]), u(q[1]), u(q[2])); tri(q[0], q[2], q[3], u(q[0]), u(q[2]), u(q[3])); }
+  for (const sx of [1, -1]){ const e1 = [sx * hw, 0, sx * hd], e2 = [sx * hw, 0, -sx * hd], rr = [sx * r, H, 0], sl2 = Math.hypot(hw - r, H), u = p => [-p[2] * sx * U, (p[1] > 0 ? sl2 : 0) * U];
+    tri(e1, e2, rr, u(e1), u(e2), u(rr)); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; }
 const gasM = M(0xe6b422, { r: .5, m: .3 }), pipeM = M(0x6e6f70, { r: .5, m: .6 }), acM = M(0xb4b4ae, { r: .7, m: .2 }), darkM = M(0x2a2a2a, { r: .6 });
 const doorTypes = { plain: M(0x4a3426, { r: 0.6 }), green: M(0x6fbf2a, { r: 0.45, x: { emissive: new THREE.Color(0x2a4a0a), emissiveIntensity: 0.25 } }), red: M(0x8a2a22, { r: 0.5 }), plum: M(0x5a2747, { r: 0.5 }) };
 
@@ -641,7 +689,7 @@ function house(x, z, rotY, color, door = 'plain'){
   for (const px of [-6.88, -4.2, -1.4, 1.4, 4.2, 6.88]) for (const sz of [1, -1]) P(g, BX(.34, 5.72, .12), trim, px, 3.62, sz * 4.53);
   for (const side of [1, -1]) for (let f = 0; f < 2; f++) for (let i = 0; i < 5; i++){
     const wx = -5.6 + i * 2.8, wy = 2 + f * 3; if (side === 1 && i === 2) continue;
-    facadeWindow(g, wx, wy, side * 4.5, side, trim, 1.2, 1.7, { key: f === 1 });
+    facadeWindow(g, wx, wy, side * 4.5, side, trim, 1.2, 1.7, { key: f === 1, flowers: f === 1 && ((i * 5 + houseNo + (side > 0 ? 0 : 2)) % 4 === 0) });
     if (((i * 7 + f * 3 + houseNo) % 9) === 0){ P(g, BX(.8, .5, .32), acM, wx + .5, wy - 1.35, side * 4.67); P(g, BX(.6, .3, .02), darkM, wx + .5, wy - 1.35, side * 4.84); }
   }
   // balcony over the entrance
@@ -665,9 +713,17 @@ function house(x, z, rotY, color, door = 'plain'){
   P(g, new THREE.CylinderGeometry(.045, .045, 2.2, 8), gasM, 6.4, 1.9, 4.68); P(g, BX(.16, .16, .16), gasM, 6.4, .85, 4.68);
   for (const px of [-7.02, 7.02]) for (const sz of [1, -1]){ P(g, new THREE.CylinderGeometry(.07, .07, 6.3, 8), pipeM, px, 3.35, sz * 4.62); P(g, new THREE.CylinderGeometry(.16, .07, .3, 8), pipeM, px, 6.55, sz * 4.62); }
   // roof with tiles, dormers, chimneys
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4, 1), roofMat); roof.rotation.y = Math.PI / 4; roof.scale.set(15.8 / Math.SQRT2, 3.2, 10.8 / Math.SQRT2); roof.position.y = 6.9 + 1.6; roof.castShadow = true; g.add(roof);
-  for (const dx of [-3.5, 3.5]){ P(g, BX(1.3, 1, 1.2), trim, dx, 7.75, 2.6); const dr = P(g, new THREE.ConeGeometry(1, 1, 4), roofMat, dx, 8.5, 2.6, 0, Math.PI / 4, 0); dr.scale.set(1.05, .55, 1); P(g, PL(.7, .6), pickWin(), dx, 7.72, 3.21); }
-  for (const [cx, cz] of [[3.5, 1], [-4.2, -1.5]]){ P(g, BX(.7, 1.6, .7), M(0x7a5546, { r: .9 }), cx, 8.6, cz); P(g, BX(.85, .1, .85), darkM, cx, 9.45, cz); }
+  const roof = new THREE.Mesh(hipRoofGeo(15.8, 10.8, 3.2), roofMat2); roof.position.y = 6.9; roof.castShadow = roof.receiveShadow = true; g.add(roof);
+  for (const sz of [1, -1]){ P(g, new THREE.CylinderGeometry(.08, .08, 15.9, 8), M2tin, 0, 6.86, sz * 5.46, 0, 0, Math.PI / 2); P(g, BX(15.8, .2, .04), frameMat, 0, 6.82, sz * 5.4); }
+  for (const sx of [1, -1]){ P(g, new THREE.CylinderGeometry(.08, .08, 10.9, 8), M2tin, sx * 7.96, 6.86, 0, Math.PI / 2, 0, 0); P(g, BX(.04, .2, 10.8), frameMat, sx * 7.9, 6.82, 0); }
+  P(g, BX(5.1, .12, .22), roofMat, 0, 10.1, 0);
+  { const ax = -2 + (houseNo % 3) * 1.6; P(g, new THREE.CylinderGeometry(.025, .03, 2.2, 6), pipeM, ax, 11.1, 0); for (let i = 0; i < 4; i++) P(g, BX(1.1 - i * .2, .025, .025), pipeM, ax, 11.4 + i * .22, 0); P(g, BX(.025, .025, .9), pipeM, ax, 11.95, 0); }
+  { const wd = new THREE.Color(color).multiplyScalar(.82), rM = M(wd, { r: .95 }); for (let yy = 1.15; yy < 3.3; yy += .42){ for (const sz of [1, -1]){ const op = (sz > 0 ? [[-5.6, .86], [-2.8, .86], [0, 1.8], [2.8, .86], [5.6, .86]] : [-5.6, -2.8, 0, 2.8, 5.6].map(c => [c, .86])); let x0 = -7.02;
+      for (const [c, hw] of [...op, [7.02 + 9, 9]]){ const x1 = c - hw; if (x1 - x0 > .05) P(g, BX(x1 - x0, .035, .03), rM, (x0 + x1) / 2, yy, sz * 4.51); x0 = c + hw; } } for (const sx of [1, -1]) P(g, BX(.03, .035, 9.04), rM, sx * 7.01, yy, 0); } }
+  P(g, BX(16.4, .05, 11.4), M(0x8f8c84, { r: .95, x: withTex('concrete', { ns: .9 }) }), 0, .025, 0);
+  for (const dx of [-3.5, 3.5]){ P(g, BX(1.3, 1.25, 2.3), trim, dx, 7.85, 3.05); P(g, hipRoofGeo(2.7, 1.7, .55), roofMat2, dx, 8.47, 3.15, 0, Math.PI / 2, 0);
+    P(g, PL(.72, .62), pickWin(), dx, 7.92, 4.215); P(g, BX(.92, .08, .06), frameMat, dx, 8.27, 4.23); P(g, BX(.92, .08, .1), frameMat, dx, 7.57, 4.24); for (const fx of [-.4, .4, 0]) P(g, BX(.06, .62, .05), frameMat, dx + fx, 7.92, 4.23); }
+  for (const [cx, cz] of [[3.5, 1], [-4.2, -1.5]]){ P(g, BX(.7, 2.9, .7), chimM, cx, 9.1, cz); P(g, BX(.85, .1, .85), darkM, cx, 10.58, cz); P(g, BX(.8, .12, .8), chimM, cx, 10.2, cz); }
   regSolid(body); blockers.push(body, roof); mergeGroup(g);
   g.updateMatrixWorld(true);
   const front = new THREE.Vector3(0, 0, 6.3).applyMatrix4(g.matrixWorld);
@@ -2122,7 +2178,7 @@ function updateSky(dt){
   hemi.color.copy(fogCol); hemi.intensity = ((.18 + .7 * day) * (1 - oc * .2)) * .55 + wn * .12 + flash;
   renderer.toneMappingExposure = (Q === 'high' ? .64 - .26 * day : .74 - .02 * day) + wn * (Q === 'high' ? .27 : .15);
   const night = 1 - day;
-  WIN_LIT.forEach(([m, b]) => m.emissiveIntensity = night * b); lampHeadMat.emissiveIntensity = night * 3;
+  WIN_LIT.forEach(([m, b]) => m.emissiveIntensity = night * b + day * (Q === 'high' ? .42 : .3)); WINU.uDay.value = day; lampHeadMat.emissiveIntensity = night * 3;
   lampLights.forEach(l => l.intensity = night * 22); workLight.intensity = 3 + night * 10;
   blindMat.emissiveIntensity = .15 + day * .9 * (1 - oc * .5);
   stars.material.opacity = night * (1 - oc) * .9 * (1 - wn * .88);
