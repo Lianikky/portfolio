@@ -318,7 +318,7 @@ ru:{
   p_baths:'серные бани', baths_t:'Серные бани', baths_s:'Кирпичные купола, тёплый пар и запах серы.', p_churchkhela:'попробовать чурчхелу', ch_t:'Чурчхела', ch_s:'Орехи в виноградном соке. Липко и вкусно.',
   p_coffee:'взять кофе', coffee_t:'Кофе по-армянски', coffee_s:'Густой, с пенкой. На углу, как положено.', p_cascade:'посмотреть на Каскад', cascade_t:'Каскад', cascade_s:'Наверху весь город и Арарат в дымке.',
   p_tea1:'ополоснуть пиалы', p_tea2:'заварить чай', p_tea3:'разлить чай', p_tea4:'посидеть с чаем', tea_t:'Чайная церемония', tea1_s:'Горячая вода, пар над пиалами.', tea2_s:'Листья раскрываются. Подожди немного.', tea3_s:'Тихо. Только вода и бамбук.', a_tea:'Чайная церемония',
-  p_meditate:'помедитировать', b_in:'вдох', b_out:'выдох', a_breath:'Выдох', sign_d:'КЛЕЦК · ТБИЛИСИ · ЕРЕВАН · КИТАЙ',
+  p_meditate:'помедитировать', b_in:'вдох', b_out:'выдох', a_breath:'Выдох', sign_d:'КЛЕЦК · КИТАЙ',
   p_chop:'нарубить дров', p_water:'полить грядки', p_eat:'съесть клубнику', p_wait:'растёт…', wood_t:'Дрова', water_t:'Грядки', water_s:'Полила. Подожди немного — вырастет.', grow_s:'Ещё растёт. Можно пока нарубить дров.', eat_t:'Своя клубника', eat_s:'Тёплая от солнца. Вкуснее, чем кажется.', a_wood:'Поленница растёт', a_harvest:'Первый урожай',
   p_talk:'поговорить', loc_forest:'Лес', npc:'Лия', sub_h:'E / пробел — дальше', a_road:'Та самая дорога', road_t:'Та самая дорога', road_s:'В инвентаре лётный жетон LH. Сюда можно вернуться в любой момент.',
   q_road:'Та самая дорога', q_road_s:'Встреча на поляне в лесу', badge:'Лётный жетон LH', badge_s:'Подарок от той, что выбрала небо',
@@ -377,7 +377,7 @@ en:{
   p_baths:'sulphur baths', baths_t:'Sulphur baths', baths_s:'Brick domes, warm steam and the smell of sulphur.', p_churchkhela:'try churchkhela', ch_t:'Churchkhela', ch_s:'Nuts in grape juice. Sticky and good.',
   p_coffee:'get a coffee', coffee_t:'Armenian coffee', coffee_s:'Thick, with foam. On the corner, as it should be.', p_cascade:'look at the Cascade', cascade_t:'Cascade', cascade_s:'At the top: the whole city and Ararat in the haze.',
   p_tea1:'rinse the cups', p_tea2:'brew the tea', p_tea3:'pour the tea', p_tea4:'sit with the tea', tea_t:'Tea ceremony', tea1_s:'Hot water, steam over the cups.', tea2_s:'The leaves open. Wait a little.', tea3_s:'Quiet. Only water and bamboo.', a_tea:'Tea ceremony',
-  p_meditate:'meditate', b_in:'breathe in', b_out:'breathe out', a_breath:'Exhale', sign_d:'KLETSK · TBILISI · YEREVAN · CHINA',
+  p_meditate:'meditate', b_in:'breathe in', b_out:'breathe out', a_breath:'Exhale', sign_d:'KLETSK · CHINA',
   p_chop:'chop wood', p_water:'water the beds', p_eat:'eat a strawberry', p_wait:'growing…', wood_t:'Firewood', water_t:'Garden', water_s:'Watered. Give it a moment to grow.', grow_s:'Still growing. Chop some wood meanwhile.', eat_t:'Home-grown strawberry', eat_s:'Warm from the sun. Better than you expect.', a_wood:'The woodpile grows', a_harvest:'First harvest',
   p_talk:'talk', loc_forest:'Forest', npc:'Liya', sub_h:'E / space — next', a_road:'The right road', road_t:'The right road', road_s:'An LH flight badge is in your inventory. You can come back here any time.',
   q_road:'The right road', q_road_s:'A meeting in the forest clearing', badge:'LH flight badge', badge_s:'A gift from the one who chose the sky',
@@ -1565,6 +1565,7 @@ function enterRoom(id){ const R = ROOMS[id]; transition(() => { player.position.
 function exitRoom(id){ const R = ROOMS[id], h = R.house; transition(() => { const out = h.front.clone(); player.position.copy(out); const d = out.clone().sub(h.g.position).setY(0).normalize(); yaw = Math.atan2(d.x, d.z); pitch = -.12; tween(h.hinge.rotation, 'y', 0, .6); opened[id] = 0; }); }
 function walkable(p){
   if (inRoom(p)) return true;
+  if (p.z > 26 && p.x < -117) return false;   // the street ends after China
   if (p.x > -192 && p.x < 62 && p.z > -192 && p.z < 95) return true;
   if (p.x >= 60 && p.x <= 84 && Math.abs(p.z - 9) < 1.35) return true;
   if (p.x >= 124 + IX && p.x <= 134 + IX && Math.abs(p.z - 9) < 1.35) return true;
@@ -1574,15 +1575,15 @@ function locLabel(inside, room){ if (room) return ROOMS[room].title(); if (ride)
 
 
 /* ================= one street west: Kletsk -> Tbilisi -> Yerevan -> China ================= */
-const ST = { z: 46, x0: -38, x1: -190 };
-const DIST = [['klets', -38, -76], ['tbilisi', -76, -114], ['yerevan', -114, -152], ['china', -152, -192]];
+const ST = { z: 46, x0: -38, x1: -114 };
+const DIST = [['klets', -38, -76], ['china', -76, -118]];
 function districtAt(p){ if (p.z < 28 || p.z > 98 || p.x > -37) return null; for (const [id, a, b] of DIST) if (p.x <= a && p.x > b) return id; return null; }
-function chinaK(p){ return (p.z > 26 && p.z < 120) ? ss(-148, -160, p.x) : 0; }
+function chinaK(p){ return (p.z > 26 && p.z < 120) ? ss(-72, -84, p.x) : 0; }
 // approach path + street surfaces
 { const seg = (ax, az, bx, bz, w, col, y = .021) => { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, L), M(col, { r: 1 })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(dx, dz); m.position.set(ax + dx / 2, y, az + dz / 2); m.receiveShadow = true; scene.add(m); };
   seg(-12, 22, -38, 46, 3.2, 0x4a4b49);
-  seg(-38, 46, -76, 46, 5, 0x6b5a45); seg(-76, 46, -114, 46, 6, 0x5d564e); seg(-114, 46, -152, 46, 6, 0x8f7469); seg(-152, 46, -192, 46, 4.5, 0x9a9890);
-  const sg = { ru: textTex(['КЛЕЦК · ТБИЛИСИ', 'ЕРЕВАН · КИТАЙ ←'], { w: 1024, h: 256, size: 70 }), en: textTex(['KLETSK · TBILISI', 'YEREVAN · CHINA ←'], { w: 1024, h: 256, size: 70 }) };
+  seg(-38, 46, -76, 46, 5, 0x6b5a45); seg(-76, 46, -116, 46, 4.5, 0x9a9890);
+  const sg = { ru: textTex(['КЛЕЦК · КИТАЙ ←'], { w: 1024, h: 256, size: 70 }), en: textTex(['KLETSK · CHINA ←'], { w: 1024, h: 256, size: 70 }) };
   const post = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.8, 8), ironMat); post.position.set(-20, 1.4, 34); scene.add(post);
   const sm = new THREE.MeshStandardMaterial({ map: sg.ru, side: THREE.DoubleSide }); const sp = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), sm); sp.position.set(-20, 2.5, 34); sp.rotation.y = -Math.PI / 4; scene.add(sp); setInterval(() => sm.map = sg[lang], 500); }
 
@@ -1661,6 +1662,10 @@ addI(new THREE.Vector3(-327, 0, 1.4), 1.4, 'p_hang', () => { const r = state.rep
   r.hung = true; save(); applyRepair(); Sound.fx('thud'); achieve('a_repair'); track('repair_done'); caption(t('paint_t'), t('hang_s')); });
 addI(new THREE.Vector3(-330, 0, 2.7), 1.2, 'p_cert', () => caption(t('cert_t'), t('cert_s')));
 
+/* ---------- Tbilisi and Yerevan: parked for now (see GDD 0.11); set WITH_TB_YV = true and restore DIST to bring them back ---------- */
+const WITH_TB_YV = false; const laundry = [];
+const tuff = M(0xd99a86, { r: .95, x: withTex('plaster', { ns: .9 }) }), tuffDark = M(0xb97a68, { r: .95 });
+if (WITH_TB_YV){
 /* ---------- Tbilisi: carved balconies, sulphur baths ---------- */
 function tbHouse(x, z, rot, col, bal){ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
   const body = new THREE.Mesh(new THREE.BoxGeometry(8, 9, 6), M(col, { r: .95, x: withTex('plaster', { ns: .5 }) })); body.position.y = 4.5; body.castShadow = body.receiveShadow = true; g.add(body);
@@ -1679,7 +1684,7 @@ tbHouse(-82, 58, Math.PI, 0xd8b98a, 0x3d6b6a); tbHouse(-95, 59, Math.PI, 0xb9c4b
 tbHouse(-84, 33, 0, 0xc7a98d, 0x5a3b26); tbHouse(-106, 33, 0, 0xd4c3a0, 0x3d6b6a);
 
 // laundry lines across the Tbilisi street
-const laundry = [];
+
 for (const [lx, ly] of [[-87, 7.6], [-101, 7.2]]){ const pts = [new THREE.Vector3(lx, ly, 36.2), new THREE.Vector3(lx, ly - .5, 46), new THREE.Vector3(lx, ly, 55.4)];
   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(pts).getPoints(20)), new THREE.LineBasicMaterial({ color: 0xdddddd })));
   const cols = [0xcfc6b4, 0x7a2f2f, 0x2f4a6b, 0xc9a94e, 0xc99aa6, 0xd8d4cc, 0x3f5a3a];
@@ -1695,7 +1700,7 @@ addI(new THREE.Vector3(-93, 0, 38.3), 2.2, 'p_baths', () => { Sound.fx('pour'); 
 addI(new THREE.Vector3(-100, 0, 41.6), 1.6, 'p_churchkhela', () => { Sound.fx('eat'); caption(t('ch_t'), t('ch_s')); track('churchkhela'); });
 
 /* ---------- Yerevan: pink tuff, the Cascade, coffee ---------- */
-const tuff = M(0xd99a86, { r: .95, x: withTex('plaster', { ns: .9 }) }), tuffDark = M(0xb97a68, { r: .95 });
+
 function yvHouse(x, z, rot, w = 12){ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
   const body = new THREE.Mesh(new THREE.BoxGeometry(w, 11, 7), tuff); body.position.y = 5.5; body.castShadow = body.receiveShadow = true; g.add(body);
   const corn = new THREE.Mesh(new THREE.BoxGeometry(w + .6, .5, 7.6), tuffDark); corn.position.y = 11; g.add(corn);
@@ -1718,14 +1723,15 @@ addI(new THREE.Vector3(-132, 0, 41), 1.7, 'p_coffee', () => { cupInHand.visible 
 { const ar = new THREE.Mesh(new THREE.ConeGeometry(110, 70, 40), new THREE.MeshBasicMaterial({ color: 0x8a95a8, fog: false, transparent: true, opacity: .55 })); ar.position.set(-160, 35, 420); scene.add(ar);
   const cap = new THREE.Mesh(new THREE.ConeGeometry(36, 23, 40), new THREE.MeshBasicMaterial({ color: 0xf2f4f6, fog: false, transparent: true, opacity: .7 })); cap.position.set(-160, 58.6, 420); scene.add(cap); }
 
+}
 /* ---------- China: water, bamboo, tea house, mist ---------- */
-{ const canal = new THREE.Mesh(new THREE.PlaneGeometry(40, 4), M(0x2f5f6a, { r: .15, m: .2 })); canal.rotation.x = -Math.PI / 2; canal.position.set(-172, .035, 54); scene.add(canal);
-  solids.push({ minX: -192, maxX: -172.2, minZ: 52, maxZ: 56, bottom: 0 }, { minX: -167.8, maxX: -152, minZ: 52, maxZ: 56, bottom: 0 });
-  const stoneM = M(0xa8a59c, { r: .9 }); const arch = new THREE.Mesh(new THREE.TorusGeometry(2.4, .3, 8, 20, Math.PI), stoneM); arch.rotation.y = Math.PI / 2; arch.position.set(-170, -1.2, 54); arch.scale.set(1, .75, 1); scene.add(arch);
-  for (const sx of [-1.3, 1.3]) box(.15, .6, 6, stoneM, -170 + sx, .3, 54, { solid: false, block: false }); }
+{ const canal = new THREE.Mesh(new THREE.PlaneGeometry(40, 4), M(0x2f5f6a, { r: .15, m: .2 })); canal.rotation.x = -Math.PI / 2; canal.position.set(-96, .035, 54); scene.add(canal);
+  solids.push({ minX: -116, maxX: -96.2, minZ: 52, maxZ: 56, bottom: 0 }, { minX: -91.8, maxX: -76, minZ: 52, maxZ: 56, bottom: 0 });
+  const stoneM = M(0xa8a59c, { r: .9 }); const arch = new THREE.Mesh(new THREE.TorusGeometry(2.4, .3, 8, 20, Math.PI), stoneM); arch.rotation.y = Math.PI / 2; arch.position.set(-94, -1.2, 54); arch.scale.set(1, .75, 1); scene.add(arch);
+  for (const sx of [-1.3, 1.3]) box(.15, .6, 6, stoneM, -94 + sx, .3, 54, { solid: false, block: false }); }
 // tea house
 const pavRed = M(0x8a1f1a, { r: .6 }), pavRoof = M(0x2e3b36, { r: .7 });
-{ const cx = -170, cz = 64; box(7, .4, 6, M(0x6b4f36), cx, .2, cz, { solid: false, block: false });
+{ const cx = -94, cz = 64; box(7, .4, 6, M(0x6b4f36), cx, .2, cz, { solid: false, block: false });
   for (const sx of [-3, 3]) for (const sz of [-2.6, 2.6]) box(.25, 3.2, .25, pavRed, cx + sx, 1.8, cz + sz);
   const r1 = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), pavRoof); r1.rotation.y = Math.PI / 4; r1.scale.set(6.4, 1.4, 5.6); r1.position.set(cx, 4.1, cz); r1.castShadow = true; scene.add(r1);
   const r2 = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), pavRoof); r2.rotation.y = Math.PI / 4; r2.scale.set(3.6, 1.6, 3.2); r2.position.set(cx, 5.2, cz); scene.add(r2);
@@ -1736,37 +1742,43 @@ const pavRed = M(0x8a1f1a, { r: .6 }), pavRoof = M(0x2e3b36, { r: .7 });
   for (const sx of [-3, 3]){ const ln = new THREE.Mesh(new THREE.SphereGeometry(.28, 12, 10), M(0xd8231b, { x: { emissive: new THREE.Color(0xff5a2a), emissiveIntensity: .8 } })); ln.scale.y = 1.3; ln.position.set(cx + sx, 3.1, cz - 2.6); scene.add(ln); } }
 const steam = []; for (let i = 0; i < 6; i++){ const m = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); scene.add(m); steam.push(m); }
 let teaStep = 0;
-addI(new THREE.Vector3(-170, 0, 62.4), 1.8, () => ['p_tea1', 'p_tea2', 'p_tea3', 'p_tea4'][Math.min(3, teaStep)], () => {
+addI(new THREE.Vector3(-94, 0, 62.4), 1.8, () => ['p_tea1', 'p_tea2', 'p_tea3', 'p_tea4'][Math.min(3, teaStep)], () => {
   if (teaStep < 3){ teaStep++; Sound.fx(teaStep === 2 ? 'grow' : 'pour'); caption(t('tea_t'), t('tea' + teaStep + '_s')); if (teaStep === 3){ achieve('a_tea'); track('tea'); } }
-  else { sitting = true; sitStand = new THREE.Vector3(-170, 0, 62.2); player.position.set(-170, 0, 62.9); player.rotation.y = 0; caption(t('tea_t'), t('tea3_s')); } });
+  else { sitting = true; sitStand = new THREE.Vector3(-94, 0, 62.2); player.position.set(-94, 0, 62.9); player.rotation.y = 0; caption(t('tea_t'), t('tea3_s')); } });
 // bamboo grove (instanced stalks)
 { const n = 90, g1 = new THREE.CylinderGeometry(.05, .06, 7, 6), st = new THREE.InstancedMesh(g1, M(0x6a9a3a, { r: .6 }), n), lv = new THREE.InstancedMesh(new THREE.ConeGeometry(.5, 1.6, 5), M(0x4f8a2e, { x: { flatShading: true } }), n);
   const o = new THREE.Object3D(); let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < n; i++){ const x = -156 - r() * 34, z = 29 + r() * 11, h = .7 + r() * .5; o.position.set(x, 3.5 * h, z); o.rotation.set((r() - .5) * .1, 0, (r() - .5) * .1); o.scale.set(1, h, 1); o.updateMatrix(); st.setMatrixAt(i, o.matrix);
+  for (let i = 0; i < n; i++){ const x = -80 - r() * 34, z = 29 + r() * 11, h = .7 + r() * .5; o.position.set(x, 3.5 * h, z); o.rotation.set((r() - .5) * .1, 0, (r() - .5) * .1); o.scale.set(1, h, 1); o.updateMatrix(); st.setMatrixAt(i, o.matrix);
     o.position.set(x, 6.6 * h, z); o.scale.set(1, 1, 1); o.updateMatrix(); lv.setMatrixAt(i, o.matrix); }
   [st, lv].forEach(m => { m.castShadow = true; m.instanceMatrix.needsUpdate = true; scene.add(m); }); }
 // meditation deck by the water
-box(3.6, .25, 3, M(0x7a5a3c), -184, .125, 59.5, { solid: false, block: false });
+box(3.6, .25, 3, M(0x7a5a3c), -108, .125, 59.5, { solid: false, block: false });
 let breathing = false, breathIv = 0, breathN = 0;
 const breathEl = document.getElementById('breath');
 function endBreath(){ if (!breathing) return; breathing = false; clearInterval(breathIv); breathEl.classList.remove('in'); setTimeout(() => breathEl.hidden = true, 400); }
-addI(new THREE.Vector3(-184, 0, 59.5), 1.8, () => breathing ? 'p_stand' : 'p_meditate', () => {
+addI(new THREE.Vector3(-108, 0, 59.5), 1.8, () => breathing ? 'p_stand' : 'p_meditate', () => {
   if (breathing) return standUp();
-  sitting = true; sitStand = new THREE.Vector3(-184, 0, 58); player.position.set(-184, 0, 59.7); player.rotation.y = Math.PI; breathing = true; breathN = 0; breathEl.hidden = false;
+  sitting = true; sitStand = new THREE.Vector3(-108, 0, 58); player.position.set(-108, 0, 59.7); player.rotation.y = Math.PI; breathing = true; breathN = 0; breathEl.hidden = false;
   const tick = () => { const inh = breathN % 2 === 0; breathEl.classList.toggle('in', inh); document.getElementById('breathT').textContent = t(inh ? 'b_in' : 'b_out'); breathN++; if (breathN === 7){ achieve('a_breath'); track('meditate'); } };
   tick(); breathIv = setInterval(tick, 4000);
 });
 // misty mountains + tea terraces beyond
-[[-205, 175, 55, 80], [-175, 205, 70, 95], [-140, 190, 50, 70], [-120, 230, 60, 90], [-215, 240, 65, 110]].forEach(([x, z, r, h]) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), M(0x4f6b5a, { r: 1, x: { flatShading: true } })); m.position.set(x, h / 2 - 2, z); scene.add(m); });
-for (let i = 0; i < 6; i++){ const tr = new THREE.Mesh(new THREE.CylinderGeometry(26 - i * 4, 27 - i * 4, 1.4, 32), M(i % 2 ? 0x5f8f3e : 0x4f7f34, { r: 1 })); tr.position.set(-165, .7 + i * 1.4, 122); tr.receiveShadow = true; scene.add(tr); }
+[[-129, 175, 55, 80], [-99, 205, 70, 95], [-64, 190, 50, 70], [-44, 230, 60, 90], [-139, 240, 65, 110]].forEach(([x, z, r, h]) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), M(0x4f6b5a, { r: 1, x: { flatShading: true } })); m.position.set(x, h / 2 - 2, z); scene.add(m); });
+for (let i = 0; i < 6; i++){ const tr = new THREE.Mesh(new THREE.CylinderGeometry(26 - i * 4, 27 - i * 4, 1.4, 32), M(i % 2 ? 0x5f8f3e : 0x4f7f34, { r: 1 })); tr.position.set(-124, .7 + i * 1.4, 128); tr.receiveShadow = true; scene.add(tr); }
 
+// the street ends in a thick bamboo wall
+{ const n = 140, st = new THREE.InstancedMesh(new THREE.CylinderGeometry(.06, .07, 8, 6), M(0x5f8f34, { r: .6 }), n), lv = new THREE.InstancedMesh(new THREE.ConeGeometry(.6, 2, 5), M(0x4a8429, { x: { flatShading: true } }), n);
+  const o = new THREE.Object3D(); let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++){ const x = -118.5 - r() * 5, z = 27 + r() * 46, h = .75 + r() * .45; o.position.set(x, 4 * h, z); o.rotation.set((r() - .5) * .12, 0, (r() - .5) * .12); o.scale.set(1, h, 1); o.updateMatrix(); st.setMatrixAt(i, o.matrix);
+    o.position.set(x, 7.6 * h, z); o.scale.set(1.2, 1.2, 1.2); o.updateMatrix(); lv.setMatrixAt(i, o.matrix); }
+  [st, lv].forEach(m => { m.castShadow = true; m.instanceMatrix.needsUpdate = true; scene.add(m); }); }
 /* ---------- per-frame: swing, steam, turbine, district arrival ---------- */
 let lastDistrict = null;
 function updateDistricts(dt){
   const now = performance.now() / 1000; rotor.rotation.z += dt * .6; laundry.forEach((c, i) => c.rotation.z = Math.sin(now * 1.3 + i) * .12);
   swingPivot.rotation.x = swingOn ? Math.sin(now * 1.8) * .55 : swingPivot.rotation.x * .95;
   if (swingOn){ const sp = new THREE.Vector3(); swingPivot.seat.getWorldPosition(sp); player.position.set(sp.x, sp.y - .95 + .05, sp.z); player.rotation.y = Math.PI; }
-  steam.forEach((m, i) => { const k = (now * .35 + i / steam.length) % 1; m.position.set(-169.7, .85 + k * .9, 64 + Math.sin(now + i) * .05); m.material.opacity = teaStep >= 1 ? .35 * (1 - k) : 0; m.scale.setScalar(1 + k * 2); });
+  steam.forEach((m, i) => { const k = (now * .35 + i / steam.length) % 1; m.position.set(-93.7, .85 + k * .9, 64 + Math.sin(now + i) * .05); m.material.opacity = teaStep >= 1 ? .35 * (1 - k) : 0; m.scale.setScalar(1 + k * 2); });
   const d = districtAt(player.position);
   if (d && d !== lastDistrict){ if (!state.found['d_' + d]){ state.found['d_' + d] = 1; save(); track('district', { d }); } caption(t('d_' + d), t('d_' + d + '_s')); }
   lastDistrict = d;
@@ -1780,11 +1792,11 @@ const maskC = document.createElement('canvas'); maskC.width = maskC.height = 102
   g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.fillStyle = '#999';
   const rect = (x0, z0, x1, z1) => g.fillRect(X(x0), Z(z0), (x1 - x0) * k, (z1 - z0) * k), circ = (x, z, r) => { g.beginPath(); g.arc(X(x), Z(z), r * k, 0, 7); g.fill(); };
   [[-11, -6, 12, 10], [11, -6, 12, 10], [-11, 10, 12, 9], [11, 10, 12, 9]].forEach(([x, z, w, d]) => rect(x - w / 2 + .2, z - d / 2 + .2, x + w / 2 - .2, z + d / 2 - .2));
-  circ(IS.x, IS.z, 18); g.fillStyle = '#fff'; rect(-190, -190, -42, -52); g.fillStyle = '#bbb'; rect(-75, 52.2, -39, 66); rect(-190, 58, -153, 72);
+  circ(IS.x, IS.z, 18); g.fillStyle = '#fff'; rect(-190, -190, -42, -52); g.fillStyle = '#bbb'; rect(-75, 52.2, -39, 66); rect(-114, 58, -77, 72);
   g.fillStyle = '#000';
   g.lineWidth = 3.2 * k; g.strokeStyle = '#000'; g.beginPath(); g.moveTo(X(PATH0.x), Z(PATH0.z)); g.lineTo(X(SECRET.x), Z(SECRET.z)); g.stroke();
   rect(137 + IX, 21.5, 167 + IX, 26.5); rect(154.8 + IX, -6.2, 165.2 + IX, 2.2); circ(FIRE.x, FIRE.z, 1.1); rect(cab.x - 4, cab.z - 4, cab.x + 4, cab.z + 4);
-  rect(-54.8, 56.5, -45.2, 63.5); rect(-174, 60.5, -166, 67.5); rect(-186, 57.8, -182, 61.4); }
+  rect(-54.8, 56.5, -45.2, 63.5); rect(-98, 60.5, -90, 67.5); rect(-110, 57.8, -106, 61.4); }
 const maskTex = new THREE.CanvasTexture(maskC); maskTex.flipY = false;
 const GR = Q === 'high' ? 70 : 44, GN = Q === 'high' ? 52000 : 14000;
 const gU = { uCam: { value: new THREE.Vector2() }, uTime: { value: 0 }, uMask: { value: maskTex }, uR: { value: GR } };
@@ -1842,15 +1854,13 @@ const skylineMat = new THREE.MeshBasicMaterial({ map: skyTex, fog: false, transp
 const bulbMat = M(0xfff2d0, { x: { emissive: new THREE.Color(0xffc97a), emissiveIntensity: 0 } });
 function garland(ax, az, bx, bz, y, n){ for (let i = 0; i <= n; i++){ const u = i / n, sag = Math.sin(u * Math.PI) * 1.2; const b = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), bulbMat); b.position.set(ax + (bx - ax) * u, y - sag, az + (bz - az) * u); scene.add(b); }
   const pts = []; for (let i = 0; i <= 20; i++){ const u = i / 20; pts.push(new THREE.Vector3(ax + (bx - ax) * u, y - Math.sin(u * Math.PI) * 1.2 + .06, az + (bz - az) * u)); } scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x222222 }))); }
-garland(-80, 37, -84, 55, 7, 14); garland(-90, 37, -97, 55, 7, 14); garland(-103, 37, -108, 55, 7, 14); garland(-112, 37, -116, 55, 6.6, 12);
-garland(-160, 50.5, -160, 58, 4.2, 8); garland(-180, 50.5, -180, 58, 4.2, 8); garland(-152, 44, -190, 44, 5.2, 26);
+garland(-84, 50.5, -84, 58, 4.2, 8); garland(-104, 50.5, -104, 58, 4.2, 8); garland(-76, 44, -114, 44, 5.2, 26);
 const neonMats = [];
 function neon(txt, color, x, y, z, rotY, w = 3){ const tx = textTex([txt], { w: 1024, h: 256, bg: null, fg: color, size: 150 }); const mt = new THREE.MeshStandardMaterial({ map: tx, transparent: true, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .3, depthWrite: false });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), mt); m.position.set(x, y, z); m.rotation.y = rotY; scene.add(m); neonMats.push(mt); }
-neon(lang === 'ru' ? 'ХАЧАПУРИ' : 'KHACHAPURI', '#ff4a3d', -95, 2.6, 55.95, Math.PI, 3.4); neon(lang === 'ru' ? 'ЛАВАШ' : 'LAVASH', '#ffb23a', -120, 3.4, 36.6, 0, 2.6);
-neon('24 / 7', '#A4E22A', -22.35, 3.2, 22, Math.PI / 2, 2); neon('茶', '#ff5a2a', -170, 3.6, 61.3, Math.PI, 1.4);
+neon('24 / 7', '#A4E22A', -22.35, 3.2, 22, Math.PI / 2, 2); neon('茶', '#ff5a2a', -94, 3.6, 61.3, Math.PI, 1.4);
 // more street lamps: approach path, the district street, the pier
-[[-8, 26], [-26, 40], [-48, 41.5], [-60, 50.5], [-78, 41], [-92, 51], [-110, 41], [-124, 51], [-140, 41], [-158, 50.5], [-176, 41], [20, 12.5], [56, 12.5], [70, 10.9]].forEach(([x, z]) => lamp(x, z, false));
+[[-8, 26], [-26, 40], [-48, 41.5], [-60, 50.5], [-82, 50.5], [-100, 41], [20, 12.5], [56, 12.5], [70, 10.9]].forEach(([x, z]) => lamp(x, z, false));
 
 function updateAtmos(day, oc, wk, dt){
   const night = 1 - day, tt = performance.now() / 1000;
@@ -1918,7 +1928,7 @@ function closeChoice(){ choiceOpen = false; choiceEl.hidden = true; canvas.focus
 choiceEl.querySelectorAll('[data-route]').forEach(b => b.onclick = () => startRide(b.dataset.route));
 document.getElementById('chX').onclick = closeChoice;
 addI(new THREE.Vector3(81, 0, 9), 2.2, 'p_cross', openChoice);
-addI(new THREE.Vector3(128.5, 0, 9), 2.2, 'p_back', openChoice);
+addI(new THREE.Vector3(128.5 + IX, 0, 9), 2.2, 'p_back', openChoice);
 function startRide(route){
   if (ride) return; closeChoice(); hideCap(); if (sitting) standUp();
   const toI = player.position.x < MID, from = (toI ? PIER_END : ISL_DOCK).clone(), to = (toI ? ISL_DOCK : PIER_END).clone(), sg = toI ? 1 : -1;
@@ -2076,7 +2086,7 @@ function openPanel(id, arg){
   } else if (id === 'diary'){
     title = t('t_diary');
     const q = (key, name, sub) => `<div class="quest ${state.found[key] ? 'done' : ''}"><i></i><b>${name}</b><span>${state.found[key] ? sub : (CASES[key] && CASES[key].where ? CASES[key].where[lang] : t('not_found'))}</span>${state.found[key] && CASES[key] ? `<a href="${CASES[key].link}" target="_blank" rel="noopener">${t('open_case')}</a>` : ''}</div>`;
-    html = `<p>${t('diary_lead')}</p>${q('pragmatica', 'Pragmatica UI', CASES.pragmatica.sub[lang])}${q('bananadrama', 'Bananadrama', CASES.bananadrama.sub[lang])}${q('hh', 'HH.ru', CASES.hh.sub[lang])}${q('films', t('q_films'), t('q_films_s'))}${['klets', 'tbilisi', 'yerevan', 'china'].map(d => q('d_' + d, t('d_' + d), t('d_' + d + '_s'))).join('')}${q('island', t('q_island'), t('routes') + ': ' + (['boat', 'fish', 'whistle'].filter(r => (state.routes || {})[r]).map(r => t('c_' + r)).join(', ') || '—') + ` (${Object.keys(state.routes || {}).length}/3)`)}
+    html = `<p>${t('diary_lead')}</p>${q('pragmatica', 'Pragmatica UI', CASES.pragmatica.sub[lang])}${q('bananadrama', 'Bananadrama', CASES.bananadrama.sub[lang])}${q('hh', 'HH.ru', CASES.hh.sub[lang])}${q('films', t('q_films'), t('q_films_s'))}${DIST.map(([d]) => d).map(d => q('d_' + d, t('d_' + d), t('d_' + d + '_s'))).join('')}${q('island', t('q_island'), t('routes') + ': ' + (['boat', 'fish', 'whistle'].filter(r => (state.routes || {})[r]).map(r => t('c_' + r)).join(', ') || '—') + ` (${Object.keys(state.routes || {}).length}/3)`)}
       <div class="quest ${state.found.road ? 'done' : ''}"><i></i><b>${state.found.road ? t('q_road') : t('q_secret')}</b><span>${state.found.road ? t('q_road_s') : state.found.radar ? t('q_secret_found') : t('q_secret_s')}</span></div>`;
     track('diary_open');
   } else if (id === 'card'){
