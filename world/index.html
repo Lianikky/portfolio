@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Играбельное портфолио продуктового дизайнера Лии Никонович: открытый 3D-мир, где кейсы спрятаны в домах. RU / EN.">
+<meta property="og:title" content="Лия. Открытый мир">
+<meta property="og:description" content="Сыграй за меня: Осмоловка, «Корпус», Клецк, Тбилиси, Ереван, Китай. Кейсы внутри домов, самолёт в ангаре и тайная дорога.">
+<meta property="og:image" content="https://lianikky.github.io/portfolio/world/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lianikky.github.io/portfolio/world/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0A'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23A4E22A'/%3E%3C/svg%3E">
 <style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
 </head>
 <body>
@@ -116,6 +127,8 @@ html.incockpit #cap{top:max(80px,calc(env(safe-area-inset-top,0px) + 80px));bott
 .coarse #music .mt,.coarse #music .eq{display:none}
 #knock{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--display);font-weight:800;font-stretch:112.5%;font-size:44px;color:var(--acc);text-transform:uppercase;letter-spacing:-.03em;pointer-events:none;text-shadow:0 2px 20px rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
 #toast{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top,0px) + 70px));transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:rgba(10,10,10,.9);border:1.5px solid var(--acc);padding:10px 14px;max-width:min(520px,calc(100vw - 32px));opacity:0;transition:opacity .3s;pointer-events:none}
+html.coarse #obj{max-width:calc(100vw - 96px)}
+html.coarse #toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 200px);width:calc(100vw - 32px);max-width:440px}
 #toast b{color:var(--acc);font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
 
 /* intro */
@@ -130,6 +143,8 @@ html.incockpit #cap{top:max(80px,calc(env(safe-area-inset-top,0px) + 80px));bott
 .tile b{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:28px;line-height:1;text-transform:uppercase;letter-spacing:-.04em}
 .tile small{display:block;font-size:11px;opacity:.65;margin-top:3px}
 .tile svg{width:30px;height:30px;flex:none}
+.tile:disabled{opacity:.55;cursor:progress}
+.proto.err{color:var(--fg);font-size:14px}.proto.err a{color:var(--acc,#A4E22A)}
 .tile:hover{background:var(--acc)}
 .ghost{text-transform:uppercase;font-size:12px;letter-spacing:.06em;border-bottom:1.5px solid transparent;padding:6px 0}
 .ghost:hover{color:var(--acc);border-color:var(--acc)}
@@ -257,11 +272,11 @@ html.incockpit #cap{top:max(80px,calc(env(safe-area-inset-top,0px) + 80px));bott
 
 <div id="intro">
   <div class="intro-in">
-    <div class="tags"><span data-t="tag1"></span><span data-t="tag2"></span></div>
-    <h1 data-t="title"></h1>
-    <p data-t="intro"></p>
+    <div class="tags"><span data-t="tag1">Продуктовый дизайнер</span><span data-t="tag2">Играбельное портфолио</span></div>
+    <h1 data-t="title">Лия<br>Открытый мир</h1>
+    <p data-t="intro">Ты играешь за меня. Погуляй по Осмоловке, загляни в «Корпус» на какао, заходи в дома: внутри мои работы.</p>
     <div class="row">
-      <button class="tile" id="enter" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg><span><b data-t="enter"></b><small data-t="enterSub"></small></span></button>
+      <button class="tile" id="enter" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg><span><b data-t="enter">Войти</b><small data-t="enterSub">загружаю мир…</small></span></button>
       <button class="ghost" id="langBtn" type="button"></button>
     </div>
     <span class="proto" data-t="proto"></span>
@@ -284,9 +299,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const SITE = 'https://lianikky.github.io/portfolio/';
 const L = {
 ru:{
-  title:'Лия<br>Открытый мир', tag1:'Продуктовый дизайнер', tag2:'Прототип v0.1',
-  intro:'Ты играешь за меня. Погуляй по Осмоловке, загляни в «Корпус» на какао, постучи в двери: за ними мои работы. Время и погода здесь такие же, как у тебя сейчас.',
-  enter:'Войти', enterSub:'спрошу геолокацию для погоды', proto:'Прототип: серые формы и простой свет. Финальная графика будет позже.',
+  title:'Лия<br>Открытый мир', tag1:'Продуктовый дизайнер', tag2:'Играбельное портфолио',
+  intro:'Ты играешь за меня. Погуляй по Осмоловке, загляни в «Корпус» на какао, заходи в дома: внутри мои работы. Время и погода здесь такие же, как у тебя сейчас.',
+  enter:'Войти', enterSub:'спрошу геолокацию для погоды', proto:'Лучше в наушниках. На телефоне графика попроще.',
   lang:'English', inv:'Инвентарь', diary:'Дневник', card:'Карточка', phone:'Телефон', close:'Закрыть [Esc]',
   hint:'WASD — идти · Shift — быстрее · мышь — обзор · V — 1-е/3-е лицо · E — действие',
   loc_osm:'Осмоловка, Минск', loc_korpus:'«Корпус»', geo:'по геолокации', tz:'по часовому поясу', def:'Минск по умолчанию',
@@ -327,7 +342,7 @@ ru:{
   dbg:'⚙ тест мира', dbgTime:'Время', dbgReal:'реальное время', dbgWeather:'Погода',
   t_inv:'Инвентарь', t_diary:'Дневник', t_card:'Карточка', t_phone:'Телефон', t_films:'Кинолекция', t_workshop:'Мастерская', t_case:'Кейс',
   inv_lead:'С чем я работаю каждый день. Предметы добавляются, когда находишь их в мире.',
-  diary_lead:'Работы — это квесты. Постучи в двери, чтобы открыть записи.',
+  diary_lead:'Работы — это квесты. Заходи в дома, чтобы открыть записи.',
   q_secret:'???', q_secret_s:'Где-то есть место, которого нет на карте',
   q_films:'Кинолекция в «Корпусе»', q_films_s:'Любимые фильмы Лии',
   open_case:'Открыть кейс ↗', not_found:'Ещё не найдено',
@@ -343,9 +358,9 @@ ru:{
   bench:'Лавочка во дворе', bench_s:'Липы шумят. Можно просто посидеть.',
 },
 en:{
-  title:'Liya<br>Open world', tag1:'Product designer', tag2:'Prototype v0.1',
-  intro:'You play as me. Walk around Osmolovka, drop into Korpus for a cocoa, knock on doors: my work is behind them. Time and weather here match yours right now.',
-  enter:'Enter', enterSub:'asks for location to match the weather', proto:'Prototype: grey shapes and simple light. Final visuals come later.',
+  title:'Liya<br>Open world', tag1:'Product designer', tag2:'Playable portfolio',
+  intro:'You play as me. Walk around Osmolovka, drop into Korpus for a cocoa, walk into houses: my work is inside. Time and weather here match yours right now.',
+  enter:'Enter', enterSub:'asks for location to match the weather', proto:'Best with headphones. Phones get lighter visuals.',
   lang:'Русский', inv:'Inventory', diary:'Journal', card:'Profile', phone:'Phone', close:'Close [Esc]',
   hint:'WASD — walk · Shift — faster · mouse — look · V — 1st/3rd person · E — interact',
   loc_osm:'Osmolovka, Minsk', loc_korpus:'Korpus', geo:'from your location', tz:'from your time zone', def:'Minsk by default',
@@ -386,7 +401,7 @@ en:{
   dbg:'⚙ world test', dbgTime:'Time', dbgReal:'real time', dbgWeather:'Weather',
   t_inv:'Inventory', t_diary:'Journal', t_card:'Profile', t_phone:'Phone', t_films:'Film night', t_workshop:'Workshop', t_case:'Case',
   inv_lead:'What I work with every day. Items appear as you find them in the world.',
-  diary_lead:'Work is quests. Knock on doors to unlock entries.',
+  diary_lead:'Work is quests. Walk into houses to unlock entries.',
   q_secret:'???', q_secret_s:'Somewhere there is a place that is not on the map',
   q_films:'Film night at Korpus', q_films_s:"Liya's favourite films",
   open_case:'Open case ↗', not_found:'Not found yet',
@@ -414,7 +429,10 @@ function applyLang(){
 
 /* ================= analytics ================= */
 const events = []; window.__worldEvents = events;
-function track(name, props = {}){ events.push({ name, props, t: Date.now() }); if (window.plausible) window.plausible(name, { props }); }
+const ANALYTICS = { goatcounter: '' };   // e.g. 'liya-world' → https://liya-world.goatcounter.com
+if (ANALYTICS.goatcounter){ const sc = document.createElement('script'); sc.async = true; sc.src = 'https://gc.zgo.at/count.js'; sc.dataset.goatcounter = `https://${ANALYTICS.goatcounter}.goatcounter.com/count`; document.head.appendChild(sc); }
+function track(name, props = {}){ events.push({ name, props, t: Date.now() }); if (window.plausible) window.plausible(name, { props });
+  if (window.goatcounter && window.goatcounter.count && name !== 'heartbeat_30s') try { window.goatcounter.count({ path: 'world/' + name + (props.id ? '/' + props.id : ''), title: JSON.stringify(props).slice(0, 120), event: true }); } catch (e) {} }
 
 /* ================= renderer ================= */
 const coarse = matchMedia('(pointer:coarse)').matches;
@@ -953,6 +971,18 @@ function updateWire(R){ if (!R.wire) return; R.wire.visible = R.meshes[0].visibl
   R.mp3.getWorldPosition(wA); wA.y += .035; R.head.localToWorld(wB.set(.08, .02, -.02)); const mid = wA.clone().lerp(wB, .5); mid.y -= .12; R.root.localToWorld(vC.set(0, 0, .09)).sub(R.root.position); mid.add(vC);
   const cur = new THREE.QuadraticBezierCurve3(wA, mid, wB); const pa = R.wire.geometry.attributes.position; for (let i = 0; i < 14; i++){ cur.getPoint(i / 13, wireTmp[i]); pa.setXYZ(i, wireTmp[i].x, wireTmp[i].y, wireTmp[i].z); } pa.needsUpdate = true; }
 
+/* ---------- adaptive quality: if frames stay slow, lower resolution, then switch to light mode ---------- */
+const PERF = { ema: 16, t: 0, manual: false, done: false };
+function govern(raw){
+  if (!started || PERF.manual || PERF.done || raw > 1 || document.hidden) return;
+  PERF.ema += (Math.min(raw, .2) * 1000 - PERF.ema) * .04; PERF.t += raw; if (PERF.t < 5) return;
+  const slow = PERF.ema > 34 || (PERF.ema > 25 && PERF.t > 8); if (!slow){ if (PERF.t > 30) PERF.t = 5; return; }
+  PERF.t = 0; const pr = renderer.getPixelRatio();
+  if (Q === 'high' && pr > 1.05){ renderer.setPixelRatio(Math.max(1, pr - .3)); resize(); track('quality_auto', { Q, pr: renderer.getPixelRatio() }); }
+  else if (Q === 'high') setQuality('low', true);
+  else if (pr > .8){ renderer.setPixelRatio(Math.max(.75, pr - .15)); resize(); track('quality_auto', { Q, pr: renderer.getPixelRatio() }); }
+  else PERF.done = true;
+}
 /* ---------- controls ---------- */
 const keys = {}; let yaw = Math.PI, pitch = -.12, dist = 4.2, fp = false;
 const look = (dx, dy) => { yaw -= dx * .0035; pitch = Math.max(fp ? -1.2 : -.75, Math.min(fp ? 1.2 : .9, pitch - dy * .003)); };
@@ -2107,7 +2137,11 @@ const dbgTime = document.getElementById('dbgTime'), dbgAuto = document.getElemen
 dbgTime.oninput = () => { dbgAuto.checked = false; W.hourOverride = +dbgTime.value; };
 dbgAuto.onchange = () => { W.hourOverride = dbgAuto.checked ? null : +dbgTime.value; };
 document.getElementById('dbgQ').value = Q;
-document.getElementById('dbgQ').onchange = e => { Q = e.target.value; try { localStorage.setItem('world-q', Q); } catch (err) {} renderer.setPixelRatio(Math.min(devicePixelRatio, Q === 'high' ? 1.6 : 1.1)); resize(); track('quality', { Q }); };
+function setQuality(q, auto){ Q = q; if (!auto) try { localStorage.setItem('world-q', Q); } catch (err) {} renderer.setPixelRatio(Math.min(devicePixelRatio, Q === 'high' ? (coarse ? 1.25 : 1.6) : 1.1));
+  gU.uR.value = Q === 'high' ? 70 : 44; bladeGeo.instanceCount = Q === 'high' ? GN : Math.min(GN, 14000);
+  const ms = Q === 'high' ? 4096 : 1024; if (sun.shadow.mapSize.x !== ms){ sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  resize(); const sel = document.getElementById('dbgQ'); if (sel) sel.value = Q; track(auto ? 'quality_auto' : 'quality', { Q, pr: renderer.getPixelRatio() }); }
+document.getElementById('dbgQ').onchange = e => { PERF.manual = true; setQuality(e.target.value); };
 dbgW.onchange = () => { W.override = dbgW.value; track('debug_weather', { v: dbgW.value }); };
 
 
@@ -2200,7 +2234,7 @@ let stepPhase = 0;
 let started = false;
 const clock = new THREE.Clock(); const rc = new THREE.Raycaster(); const tmpV = new THREE.Vector3(); let curSpeed = 0, wasIn = false, hudT = 0;
 function frame(){
-  const dt = Math.min(clock.getDelta(), .05);
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, .05); govern(rawDt);
   // movement
   let mx = 0, mz = 0;
   if (started && panel.hidden && !ride && !choiceOpen && !cockpitOpen && !cine){
@@ -2284,9 +2318,18 @@ document.getElementById('enter').onclick = () => {
   Sound.start();
   setTimeout(() => { document.getElementById('toastT').textContent = lang === 'ru' ? 'Зайди в зелёную дверь справа. Пирс — дальше, за домами' : 'Go through the green door on the right. The pier is further, past the houses'; const el = document.getElementById('toast'); el.querySelector('b').textContent = lang === 'ru' ? 'Подсказка' : 'Hint'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; el.querySelector('b').textContent = t('ach'); }, 4200); }, 1200);
 };
-applyLang();
+applyLang(); document.getElementById('enter').disabled = false; window.__worldReady = true;
 window.__world = { rig: () => LIYA, setDist: d => dist = d, ckClickAt: (kind, i) => { const m = ckTargets.find(o => o.userData.ck.kind === kind && (i === undefined || o.userData.ck.i === i)); const v = new THREE.Vector3(); m.getWorldPosition(v); v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, solids, walkable, collide, player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
 setInterval(() => { if (started) track('heartbeat_30s'); }, 30000);
+</script>
+<script>
+// if the 3D can't start (no WebGL, blocked CDN, old browser), say so and offer the regular portfolio
+(function(){ function fail(){ if (window.__worldReady) return; var p = document.querySelector('#intro .proto'), b = document.getElementById('enter'); if (b) b.disabled = true;
+  var ru = (document.documentElement.lang || 'ru') === 'ru' && !/^en/.test(localStorage.getItem && (function(){ try { return localStorage.getItem('world-lang') || ''; } catch (e) { return ''; } })());
+  if (p){ p.className = 'proto err'; p.innerHTML = ru ? 'Не получилось запустить 3D на этом устройстве. <a href="https://lianikky.github.io/portfolio/">Открыть обычное портфолио ↗</a>' : 'Couldn\u2019t start 3D on this device. <a href="https://lianikky.github.io/portfolio/">Open the regular portfolio ↗</a>'; } }
+  window.addEventListener('error', function(e){ var tg = e.target; if (e.message || (tg && tg.tagName === 'SCRIPT')) setTimeout(fail, 400); }, true);
+  window.addEventListener('unhandledrejection', function(){ setTimeout(fail, 400); });
+  setTimeout(fail, 30000); })();
 </script>
 </body>
 </html>
