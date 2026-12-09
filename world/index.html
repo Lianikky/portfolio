@@ -292,6 +292,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Sky } from 'three/addons/objects/Sky.js';
@@ -468,6 +469,12 @@ function bakeEnv(key){ if (key === envKey) return; envKey = key; ['turbidity', '
 // cinematic post: bloom + grade (teal shadows, warm highlights, vignette, grain, slight aberration)
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
+// ambient occlusion (desktop high only): grass, leaf cards and transparent things stay out of the G-buffer
+const gtao = new GTAOPass(scene, camera, innerWidth, innerHeight); gtao.enabled = Q === 'high' && !coarse;
+gtao.updateGtaoMaterial({ radius: .9, distanceExponent: 1.6, thickness: 1.5, scale: 1.1, samples: 12 }); gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 }); gtao.blendIntensity = .85;
+gtao.overrideVisibility = function(){ const c = this._visibilityCache; this.scene.traverse(o => { c.set(o, o.visible); const m = o.material; if (o.isPoints || o.isLine || o.isSprite || o.userData.noAO || (m && !Array.isArray(m) && (m.transparent || m.alphaTest > 0 || m.isShaderMaterial))) o.visible = false; }); };
+{ const ss = gtao.setSize.bind(gtao); gtao.setSize = (w, h) => ss(Math.round(w * .6), Math.round(h * .6)); }
+composer.addPass(gtao);
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .42, .5, 1.05); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, time: { value: 0 }, grain: { value: .035 }, vig: { value: .42 }, sat: { value: .93 }, ca: { value: .0016 } },
@@ -549,14 +556,25 @@ function box(w, h, d, mat, x, y, z, { solid = true, block = true, parent = scene
 }
 
 // ground
-const groundMat = M(0x4a4c4b, { r: 0.9, x: withTex('asphalt', { ns: .9 }) });
+const groundMat = M(0x74756f, { r: 0.9, x: withTex('asphalt', { ns: .9 }) });
+const curbMat0 = M(0x8b8a84, { r: .9, x: withTex('concrete', { ns: .8 }) });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(262, 400), groundMat); ground.position.x = -69;
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+// square paving: old concrete slabs, 50 cm, uneven tones and dark joints
+const paveTX = texSet(512, (g, s, r) => { const n = 8, c = s / n; g.fillStyle = '#6a6964'; g.fillRect(0, 0, s, s);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){ const v = 192 + r() * 34 | 0; g.fillStyle = `rgb(${v},${v - 2},${v - 6})`; g.fillRect(x * c + 1.5, y * c + 1.5, c - 3, c - 3);
+    for (let k = 0; k < 140; k++){ const w = 120 + r() * 120 | 0; g.fillStyle = `rgba(${w},${w},${w},.25)`; g.fillRect(x * c + 2 + r() * (c - 6), y * c + 2 + r() * (c - 6), 1.5, 1.5); }
+    if (r() < .12){ g.strokeStyle = 'rgba(40,40,40,.6)'; g.lineWidth = 1; g.beginPath(); let px = x * c + 2 + r() * c * .3, py = y * c + 2 + r() * (c - 4); g.moveTo(px, py); for (let k = 0; k < 4; k++){ px += c * .2; py += (r() - .5) * 14; g.lineTo(px, py); } g.stroke(); }
+    if (r() < .1){ g.fillStyle = 'rgba(60,55,45,.08)'; g.beginPath(); g.ellipse(x * c + c / 2, y * c + c / 2, c * .35, c * .25, r() * 3, 0, 7); g.fill(); } } }, [1, 1], 1.8);
+const paveMat = M(0x9a9891, { r: .9, x: { map: paveTX.map, normalMap: paveTX.normal, normalScale: new THREE.Vector2(.9, .9) } });
+{ const W = 38, D = 30.5, pm = new THREE.Mesh(new THREE.PlaneGeometry(W, D), paveMat); paveTX.map.repeat.set(W / 4, D / 4); paveTX.normal.repeat.set(W / 4, D / 4);
+  pm.rotation.x = -Math.PI / 2; pm.position.set(0, .004, 1.75); pm.receiveShadow = true; scene.add(pm);
+  for (const [x, z, w, d] of [[0, 1.75 - D / 2, W + .3, .15], [0, 1.75 + D / 2, W + .3, .15], [-W / 2, 1.75, .15, D], [W / 2, 1.75, .15, D]]) box(w, .12, d, curbMat0, x, .06, z, { solid: false, block: false }); }
 const grassMat = M(0x3a5a2c, { r: 1, x: withTex('grass', { ns: .7 }) });
 [[-11, -6, 12, 10], [11, -6, 12, 10], [-11, 10, 12, 9], [11, 10, 12, 9]].forEach(([x, z, w, d]) => {
   const g = new THREE.Mesh(new THREE.PlaneGeometry(w, d), grassMat); g.rotation.x = -Math.PI / 2; g.position.set(x, 0.01, z); g.receiveShadow = true; scene.add(g);
 });
-const curbMat = M(0x8b8a84);
+const curbMat = curbMat0;
 [[-11, -6, 12, 10], [11, -6, 12, 10], [-11, 10, 12, 9], [11, 10, 12, 9]].forEach(([x, z, w, d]) => {
   box(w + .3, .15, .15, curbMat, x, .075, z - d / 2, { solid: false, block: false }); box(w + .3, .15, .15, curbMat, x, .075, z + d / 2, { solid: false, block: false });
   box(.15, .15, d, curbMat, x - w / 2, .075, z, { solid: false, block: false }); box(.15, .15, d, curbMat, x + w / 2, .075, z, { solid: false, block: false });
@@ -574,7 +592,7 @@ function winTex(seed, mode){ const c = document.createElement('canvas'); c.width
   if (r() < .25){ g.fillStyle = 'rgba(240,235,225,.75)'; for (let y = 0; y < 150; y += 7) g.fillRect(0, y, 128, 4); }
   else for (const [x0, w] of [[0, 22 + r() * 18], [128 - (22 + r() * 18), 40]]){ g.fillStyle = cur; g.fillRect(x0, 0, w, 192); g.fillStyle = 'rgba(0,0,0,.18)'; for (let x = x0 + 4; x < x0 + w; x += 7) g.fillRect(x, 0, 2, 192); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
-function mkWin(tex, base){ const m = new THREE.MeshStandardMaterial({ color: 0x1b222b, roughness: .07, metalness: .45, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0 }); WIN_LIT.push([m, base]); return m; }
+function mkWin(tex, base){ const m = new THREE.MeshStandardMaterial({ color: 0x3b4450, map: tex, roughness: .06, metalness: .55, envMapIntensity: 1.5, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0 }); WIN_LIT.push([m, base]); return m; }
 const winMat = mkWin(winTex(1, 'warm'), 1.5), winMat2 = mkWin(winTex(2, 'warm2'), 1.35), winMat3 = mkWin(winTex(3, 'warm'), 1.4), winMat4 = mkWin(winTex(4, 'warm2'), 1.3);
 const winCool = mkWin(winTex(5, 'cool'), 1.1), winDim = mkWin(winTex(6, 'dim'), 1.0);
 const winOff = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: .06, metalness: .5 });
@@ -1014,7 +1032,8 @@ function govern(raw){
   PERF.ema += (Math.min(raw, .2) * 1000 - PERF.ema) * .04; PERF.t += raw; if (PERF.t < 5) return;
   const slow = PERF.ema > 45 || (PERF.ema > 37 && PERF.t > 10); if (!slow){ if (PERF.t > 30) PERF.t = 5; return; }
   PERF.t = 0; const pr = renderer.getPixelRatio();
-  if (Q === 'high' && pr > 1.05){ renderer.setPixelRatio(Math.max(1, pr - .3)); resize(); track('quality_auto', { Q, pr: renderer.getPixelRatio() }); }
+  if (gtao.enabled){ gtao.enabled = false; track('quality_auto', { Q, ao: 0 }); }
+  else if (Q === 'high' && pr > 1.05){ renderer.setPixelRatio(Math.max(1, pr - .3)); resize(); track('quality_auto', { Q, pr: renderer.getPixelRatio() }); }
   else if (Q === 'high') setQuality('low', true);
   else if (sun.castShadow){ sun.castShadow = false; track('quality_auto', { Q, shadows: 0 }); }
   else if (pr > (coarse ? 1.05 : .8)){ renderer.setPixelRatio(Math.max(coarse ? 1 : .75, pr - .2)); resize(); track('quality_auto', { Q, pr: renderer.getPixelRatio() }); }
@@ -1881,7 +1900,7 @@ bladeMat.onBeforeCompile = sh => { Object.assign(sh.uniforms, gU);
       vColor.rgb *= mix(.78, 1.18, hsh) * mix(vec3(1.), vec3(1.16, 1.05, .7), step(.88, hsh) + pch * .35);
       vColor.rgb *= mix(.85, 1., smoothstep(.3, 1., m));
       #endif`); };
-const grass = new THREE.Mesh(bladeGeo, bladeMat); grass.frustumCulled = false; grass.receiveShadow = true; scene.add(grass);
+const grass = new THREE.Mesh(bladeGeo, bladeMat); grass.frustumCulled = false; grass.userData.noAO = true; grass.receiveShadow = true; scene.add(grass);
 
 // cloud layer: fbm sheet high above, coverage from the weather, lit by the time of day
 const cloudU = { uTime: { value: 0 }, uCover: { value: .3 }, uLit: { value: new THREE.Color(1, 1, 1) }, uShade: { value: new THREE.Color(.6, .62, .68) }, uAlpha: { value: .9 } };
@@ -2094,21 +2113,21 @@ function updateSky(dt){
   scene.fog.density = .0045 + (1 - day) * .0015 + chinaK(player.position) * (.02 + day * .01) + (wk === 'fog' ? .05 : 0) + (wk === 'rain' || wk === 'storm' ? .012 : 0) + (wk === 'snow' ? .02 : 0) + (1 - day) * .006;
   const sd = new THREE.Vector3(Math.cos(az), Math.max(elev, .12), Math.sin(az)).normalize();
   const trueSun = new THREE.Vector3(Math.cos(az), wn > 0 ? Math.max(elev, -.002 - .008 * (1 - wn)) : elev, Math.sin(az)).normalize(); skyU.sunPosition.value.copy(trueSun);
-  skyU.turbidity.value = 4 + oc * 16; skyU.rayleigh.value = 1.4 * (1 - oc * .75) + (1 - day) * .6 + wn * .5; skyU.mieCoefficient.value = .005 + oc * .02;
+  skyU.turbidity.value = 2.8 + oc * 17; bloom.threshold = 1.05 + day * 5 * (1 - wn); bloom.strength = .42 - day * .2; skyU.rayleigh.value = 1.4 * (1 - oc * .75) + (1 - day) * .6 + wn * .5; skyU.mieCoefficient.value = .005 + oc * .02;
   sea.material.uniforms.sunDirection.value.copy(trueSun);
   bakeEnv(Math.round(h * 4) + wk);
   sun.position.copy(player.position).addScaledVector(sd, 90); sun.target.position.copy(player.position);
   sun.intensity = (day > .02 ? (.25 + 2.7 * day) : .22) * (1 - oc * .78);
   sun.color.set(day > .02 ? (elev < .25 ? 0xffc597 : 0xfff6ea) : 0x9fb3ff); if (wn > 0){ sun.color.lerp(cWNsun, wn); sun.intensity = sun.intensity * (1 - wn) + .6 * wn * (1 - oc * .6); }
   hemi.color.copy(fogCol); hemi.intensity = ((.18 + .7 * day) * (1 - oc * .2)) * .55 + wn * .12 + flash;
-  renderer.toneMappingExposure = (Q === 'high' ? .64 - .26 * day : .75 + .2 * day) + wn * (Q === 'high' ? .27 : .15);
+  renderer.toneMappingExposure = (Q === 'high' ? .64 - .26 * day : .74 - .02 * day) + wn * (Q === 'high' ? .27 : .15);
   const night = 1 - day;
   WIN_LIT.forEach(([m, b]) => m.emissiveIntensity = night * b); lampHeadMat.emissiveIntensity = night * 3;
   lampLights.forEach(l => l.intensity = night * 22); workLight.intensity = 3 + night * 10;
   blindMat.emissiveIntensity = .15 + day * .9 * (1 - oc * .5);
   stars.material.opacity = night * (1 - oc) * .9 * (1 - wn * .88);
   if (wn > .9 && started && !state.wnSeen){ state.wnSeen = 1; save(); setTimeout(() => caption(t('wn_t'), t('wn_s')), 1500); track('white_night'); }
-  const wet = wk === 'rain' || wk === 'storm'; groundMat.roughness = wet ? .18 : .9; groundMat.color.set(wet ? 0x3a3c3c : 0x4a4c4b); groundMat.envMapIntensity = wet ? 1.6 : .6;
+  const wet = wk === 'rain' || wk === 'storm'; groundMat.roughness = wet ? .18 : .9; groundMat.color.set(wet ? 0x4c4e50 : 0x74756f); groundMat.envMapIntensity = wet ? 1.6 : .6; paveMat.roughness = wet ? .25 : .9; paveMat.envMapIntensity = wet ? 1.4 : .6;
   const indoor = inRoom(player.position); rain.visible = wet && !indoor; snow.visible = wk === 'snow' && !indoor;
   updateAtmos(day, oc, wk, dt);
   return { h, wk };
@@ -2214,7 +2233,7 @@ document.getElementById('dbgQ').value = Q;
 function setQuality(q, auto){ Q = q; if (!auto) try { localStorage.setItem('world-q', Q); } catch (err) {} renderer.setPixelRatio(prFor(Q));
   gU.uR.value = Q === 'high' ? 70 : 50; bladeGeo.instanceCount = Q === 'high' ? GN : Math.min(GN, GNL);
   const ms = Q === 'high' ? 4096 : 1024; if (sun.shadow.mapSize.x !== ms){ sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; } }
-  resize(); const sel = document.getElementById('dbgQ'); if (sel) sel.value = Q; track(auto ? 'quality_auto' : 'quality', { Q, pr: renderer.getPixelRatio() }); }
+  gtao.enabled = Q === 'high' && !coarse; resize(); const sel = document.getElementById('dbgQ'); if (sel) sel.value = Q; track(auto ? 'quality_auto' : 'quality', { Q, pr: renderer.getPixelRatio() }); }
 document.getElementById('dbgQ').onchange = e => { PERF.manual = true; setQuality(e.target.value); };
 dbgW.onchange = () => { W.override = dbgW.value; track('debug_weather', { v: dbgW.value }); };
 
@@ -2393,7 +2412,7 @@ document.getElementById('enter').onclick = () => {
   setTimeout(() => { document.getElementById('toastT').textContent = lang === 'ru' ? 'Зайди в зелёную дверь справа. Пирс — дальше, за домами' : 'Go through the green door on the right. The pier is further, past the houses'; const el = document.getElementById('toast'); el.querySelector('b').textContent = lang === 'ru' ? 'Подсказка' : 'Hint'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; el.querySelector('b').textContent = t('ach'); }, 4200); }, 1200);
 };
 applyLang(); document.getElementById('enter').disabled = false; window.__worldReady = true;
-window.__world = { rig: () => LIYA, setDist: d => dist = d, ckClickAt: (kind, i) => { const m = ckTargets.find(o => o.userData.ck.kind === kind && (i === undefined || o.userData.ck.i === i)); const v = new THREE.Vector3(); m.getWorldPosition(v); v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, solids, walkable, collide, player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
+window.__world = { gtao, renderer,  rig: () => LIYA, setDist: d => dist = d, ckClickAt: (kind, i) => { const m = ckTargets.find(o => o.userData.ck.kind === kind && (i === undefined || o.userData.ck.i === i)); const v = new THREE.Vector3(); m.getWorldPosition(v); v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, solids, walkable, collide, player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
 setInterval(() => { if (started) track('heartbeat_30s'); }, 30000);
 </script>
 <script>
