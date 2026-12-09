@@ -80,6 +80,16 @@ a{color:inherit}
 .shake{animation:shake .3s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (max-width:560px){.ck-sw{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.sweep,.blink{animation:none}}
+#lb{position:fixed;inset:0;z-index:23;pointer-events:none}
+#lb .lt,#lb .lbm{position:absolute;left:0;right:0;height:0;background:#000;transition:height .8s cubic-bezier(.6,0,.3,1)}
+#lb .lt{top:0}#lb .lbm{bottom:0}
+#lb.on .lt,#lb.on .lbm{height:11vh}
+#lb .sub{position:absolute;left:50%;bottom:calc(11vh + 22px);transform:translateX(-50%);width:min(760px,calc(100vw - 32px));display:grid;gap:6px;text-align:center;opacity:0;transition:opacity .6s .6s}
+#lb.on .sub{opacity:1}
+#lb .sub b{color:var(--acc);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+#lb .sub span{font-size:clamp(17px,2vw,22px);line-height:1.45;text-shadow:0 2px 14px rgba(0,0,0,.9);min-height:2.9em}
+#lb .sub small{color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+#hud{transition:opacity .6s}
 #cap{position:fixed;left:50%;bottom:calc(22% + 56px);transform:translateX(-50%);width:min(440px,calc(100vw - 32px));background:rgba(10,10,10,.86);border-left:2px solid var(--acc);padding:12px 14px;display:grid;gap:4px;pointer-events:none;opacity:0;transition:opacity .25s}
 #cap b{font-family:var(--display);font-weight:800;font-stretch:87.5%;font-size:18px;text-transform:uppercase;letter-spacing:-.02em}
 #cap span{color:#d6d6d0;line-height:1.45}
@@ -207,6 +217,7 @@ a{color:inherit}
     <button type="button" data-route="whistle"><kbd>3</kbd><b data-t="c_whistle"></b><small data-t="c_whistle_s"></small></button>
   </div><button type="button" class="ghost" id="chX" data-t="c_cancel"></button></div></div>
 <div id="cockpit" hidden role="dialog" aria-modal="true"><div class="ck-in"><div class="ck-top"><b id="ckT"></b><button type="button" class="ghost" id="ckX"></button></div><div class="ck-steps" id="ckSteps"></div><p id="ckLead"></p><div id="ckBody"></div></div></div>
+<div id="lb" hidden><i class="lt"></i><i class="lbm"></i><div class="sub"><b id="subN"></b><span id="subT"></span><small id="subH"></small></div></div>
 <div id="cap"><b id="capT"></b><span id="capS"></span><small id="capH"></small></div>
 <div id="toast"><b data-t="ach"></b><span id="toastT"></span></div>
 
@@ -261,6 +272,8 @@ ru:{
   loc_osm:'Осмоловка, Минск', loc_korpus:'«Корпус»', geo:'по геолокации', tz:'по часовому поясу', def:'Минск по умолчанию',
   clear:'ясно', cloudy:'облачно', rain:'дождь', storm:'гроза', snow:'снег', fog:'туман', auto:'как у тебя',
   ach:'Ачивка', a_knock:'Первая дверь открыта', a_korpus:'Какао на овсяном. Ты в «Корпусе»', a_lighter:'Руки помнят глину. Зажигалка в инвентаре', a_call:'Связь установлена',
+  p_talk:'поговорить', loc_forest:'Лес', npc:'Лия', sub_h:'E / пробел — дальше', a_road:'Та самая дорога', road_t:'Та самая дорога', road_s:'В инвентаре лётный жетон LH. Сюда можно вернуться в любой момент.',
+  q_road:'Та самая дорога', q_road_s:'Встреча на поляне в лесу', badge:'Лётный жетон LH', badge_s:'Подарок от той, что выбрала небо',
   p_cockpit:'сесть в кабину', p_secret:'подойти ближе', ck_title:'Кабина · LH-01', ck_s1:'Провода', ck_s2:'Радиус', ck_s3:'Чек-лист', ck_s4:'Радар',
   ck_wires:'Соедини провода по цветам: нажми на гнездо слева, потом справа.', ck_radius:'Выставь радиус обзора радара. Стрелка должна стоять в зелёной зоне.', ck_fix:'Зафиксировать', ck_zone:'Ещё не в зелёной зоне',
   ck_check:'Предполётный чек-лист. Включи всё и запускай.', sw1:'Аккумулятор', sw2:'Топливо', sw3:'Магнето', ck_start:'Запуск',
@@ -304,6 +317,8 @@ en:{
   loc_osm:'Osmolovka, Minsk', loc_korpus:'Korpus', geo:'from your location', tz:'from your time zone', def:'Minsk by default',
   clear:'clear', cloudy:'cloudy', rain:'rain', storm:'storm', snow:'snow', fog:'fog', auto:'like yours',
   ach:'Achievement', a_knock:'First door opened', a_korpus:'Oat-milk cocoa. You are in Korpus', a_lighter:'Hands remember clay. Lighter added', a_call:'Connection made',
+  p_talk:'talk', loc_forest:'Forest', npc:'Liya', sub_h:'E / space — next', a_road:'The right road', road_t:'The right road', road_s:'An LH flight badge is in your inventory. You can come back here any time.',
+  q_road:'The right road', q_road_s:'A meeting in the forest clearing', badge:'LH flight badge', badge_s:'A gift from the one who chose the sky',
   p_cockpit:'get in the cockpit', p_secret:'come closer', ck_title:'Cockpit · LH-01', ck_s1:'Wires', ck_s2:'Radius', ck_s3:'Checklist', ck_s4:'Radar',
   ck_wires:'Connect the wires by colour: tap a socket on the left, then on the right.', ck_radius:'Set the radar range. The needle must sit in the green zone.', ck_fix:'Lock in', ck_zone:'Not in the green zone yet',
   ck_check:'Pre-flight checklist. Switch everything on and start.', sw1:'Battery', sw2:'Fuel', sw3:'Magneto', ck_start:'Start',
@@ -660,6 +675,7 @@ const keys = {}; let yaw = Math.PI, pitch = -.12, dist = 4.2, fp = false;
 const look = (dx, dy) => { yaw -= dx * .0035; pitch = Math.max(fp ? -1.2 : -.75, Math.min(fp ? 1.2 : .9, pitch - dy * .003)); };
 addEventListener('keydown', e => {
   if (!started) return;
+  if (cine){ if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter'){ e.preventDefault(); advanceLine(); } return; }
   if (cockpitOpen){ if (e.code === 'Escape') closeCockpit(); return; }
   if (choiceOpen){ if (e.code === 'Digit1') startRide('boat'); if (e.code === 'Digit2') startRide('fish'); if (e.code === 'Digit3') startRide('whistle'); if (e.code === 'Escape') closeChoice(); return; }
   const k = e.key.toLowerCase(); keys[e.code] = true;
@@ -716,14 +732,14 @@ const inKorpus = p => p.x > kMinX && p.x < kMaxX && p.z > kMinZ && p.z < kMaxZ;
 const SEA_Y = -1.2;
 const sandMat = M(0xc8b48a, { r: 1 });
 box(12, 1.4, 400, sandMat, 62, -.69, 0, { solid: false, block: false });
-const waterGeo = new THREE.PlaneGeometry(220, 400, 110, 110); waterGeo.rotateX(-Math.PI / 2);
+const waterGeo = new THREE.PlaneGeometry(330, 400, 130, 110); waterGeo.rotateX(-Math.PI / 2);
 const waterMat = new THREE.MeshStandardMaterial({ color: 0x1f3f4a, roughness: .16, metalness: .25, transparent: true, opacity: .94 });
-const water = new THREE.Mesh(waterGeo, waterMat); water.position.set(170, SEA_Y, 0); water.receiveShadow = true; scene.add(water);
+const water = new THREE.Mesh(waterGeo, waterMat); water.position.set(225, SEA_Y, 0); water.receiveShadow = true; scene.add(water);
 const wBase = waterGeo.attributes.position.array.slice(); let wTick = 0; const waterBase = new THREE.Color(0x1d3d48);
 function updateWater(time){
   waterMat.color.copy(waterBase).lerp(scene.background, .3);
   if ((wTick++ & 1)) return; const a = waterGeo.attributes.position.array;
-  for (let i = 0; i < a.length; i += 3){ const x = wBase[i] + 170, z = wBase[i + 2]; a[i + 1] = Math.sin(x * .18 + time * 1.1) * .12 + Math.sin(z * .23 - time * .8) * .09 + Math.sin((x + z) * .5 + time * 1.7) * .04; }
+  for (let i = 0; i < a.length; i += 3){ const x = wBase[i] + 225, z = wBase[i + 2]; a[i + 1] = Math.sin(x * .18 + time * 1.1) * .12 + Math.sin(z * .23 - time * .8) * .09 + Math.sin((x + z) * .5 + time * 1.7) * .04; }
   waterGeo.attributes.position.needsUpdate = true; waterGeo.computeVertexNormals();
 }
 const plankM = M(0x6b4f36, { r: .8 }), postM = M(0x3d2e22, { r: .9 });
@@ -731,7 +747,7 @@ function deck(x0, x1, z){
   box(x1 - x0, .3, 3, plankM, (x0 + x1) / 2, -.15, z, { solid: false, block: false });
   for (let x = x0 + 1; x <= x1; x += 3) for (const dz of [-1.4, 1.4]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, 3.2, 8), postM); p.position.set(x, -1.5, z + dz); p.castShadow = true; scene.add(p); }
 }
-deck(60, 84, 9); deck(124, 134, 9);
+deck(60, 84, 9);
 lamp(83, 10.9, true); lamp(46, 12.5, false);
 // sign to the pier
 { const post = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.4, 8), ironMat); post.position.set(36, 1.2, 12.5); scene.add(post);
@@ -739,23 +755,24 @@ lamp(83, 10.9, true); lamp(46, 12.5, false);
   const sm = new THREE.MeshStandardMaterial({ map: sg.ru }); const sp = new THREE.Mesh(new THREE.PlaneGeometry(1.6, .5), sm); sp.position.set(36, 2.2, 12.5); sp.rotation.y = -Math.PI / 2; scene.add(sp);
   const sp2 = sp.clone(); sp2.rotation.y = Math.PI / 2; scene.add(sp2); setInterval(() => { sm.map = sg[lang]; }, 500); }
 // island
-const IS = { x: 150, z: 9, r: 24 };
+const IS = { x: 235, z: 9, r: 24 }; const IX = IS.x - 150, MID = (84 + 124 + IX) / 2;
+deck(124 + IX, 134 + IX, 9);
 const isl = new THREE.Mesh(new THREE.CylinderGeometry(IS.r, IS.r + 5, 3, 48), sandMat); isl.position.set(IS.x, -1.5, IS.z); isl.receiveShadow = true; scene.add(isl);
 const islG = new THREE.Mesh(new THREE.CircleGeometry(18, 48), grassMat); islG.rotation.x = -Math.PI / 2; islG.position.set(IS.x, .02, IS.z); islG.receiveShadow = true; scene.add(islG);
-[[140, -3], [143, 19], [162, 14], [150, -9], [167, 5], [137, 8]].forEach(([x, z], i) => tree(x, z, .8 + (i % 3) * .1));
-const runway = new THREE.Mesh(new THREE.PlaneGeometry(30, 5), M(0x2b2b2b, { r: .9 })); runway.rotation.x = -Math.PI / 2; runway.position.set(152, .04, 24); runway.receiveShadow = true; scene.add(runway);
-for (let x = 140; x < 165; x += 4){ const m = new THREE.Mesh(new THREE.PlaneGeometry(2, .25), M(0xe9e4d8)); m.rotation.x = -Math.PI / 2; m.position.set(x, .05, 24); scene.add(m); }
+[[140, -3], [143, 19], [162, 14], [150, -9], [167, 5], [137, 8]].forEach(([x, z], i) => tree(x + IX, z, .8 + (i % 3) * .1));
+const runway = new THREE.Mesh(new THREE.PlaneGeometry(30, 5), M(0x2b2b2b, { r: .9 })); runway.rotation.x = -Math.PI / 2; runway.position.set(152 + IX, .04, 24); runway.receiveShadow = true; scene.add(runway);
+for (let x = 140 + IX; x < 165 + IX; x += 4){ const m = new THREE.Mesh(new THREE.PlaneGeometry(2, .25), M(0xe9e4d8)); m.rotation.x = -Math.PI / 2; m.position.set(x, .05, 24); scene.add(m); }
 const hangarM = M(0x9aa0a3, { r: .55, m: .4, x: { side: THREE.DoubleSide } });
-box(.3, 5, 8, hangarM, 165, 2.5, -2); box(10, 5, .3, hangarM, 160, 2.5, -6); box(10, 5, .3, hangarM, 160, 2.5, 2);
-box(10.4, .3, 8.4, hangarM, 160, 5.1, -2, { solid: false }); box(.3, 1, 8, hangarM, 155, 4.5, -2, { solid: false });
-{ const hf = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), M(0x5d5f60, { r: .7 })); hf.rotation.x = -Math.PI / 2; hf.position.set(160, .03, -2); hf.receiveShadow = true; scene.add(hf);
-  const hl = new THREE.PointLight(0xfff0dd, 10, 14, 1.6); hl.position.set(160, 4.3, -2); scene.add(hl); }
+box(.3, 5, 8, hangarM, 165 + IX, 2.5, -2); box(10, 5, .3, hangarM, 160 + IX, 2.5, -6); box(10, 5, .3, hangarM, 160 + IX, 2.5, 2);
+box(10.4, .3, 8.4, hangarM, 160 + IX, 5.1, -2, { solid: false }); box(.3, 1, 8, hangarM, 155 + IX, 4.5, -2, { solid: false });
+{ const hf = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), M(0x5d5f60, { r: .7 })); hf.rotation.x = -Math.PI / 2; hf.position.set(160 + IX, .03, -2); hf.receiveShadow = true; scene.add(hf);
+  const hl = new THREE.PointLight(0xfff0dd, 10, 14, 1.6); hl.position.set(160 + IX, 4.3, -2); scene.add(hl); }
 {
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 4), ironMat); pole.position.set(168, 2, 24); scene.add(pole);
-  const sock = new THREE.Mesh(new THREE.ConeGeometry(.3, 1.4, 12, 1, true), M(0xf26a1b, { x: { side: THREE.DoubleSide } })); sock.rotation.z = Math.PI / 2; sock.position.set(168.7, 3.8, 24); scene.add(sock); }
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 4), ironMat); pole.position.set(168 + IX, 2, 24); scene.add(pole);
+  const sock = new THREE.Mesh(new THREE.ConeGeometry(.3, 1.4, 12, 1, true), M(0xf26a1b, { x: { side: THREE.DoubleSide } })); sock.rotation.z = Math.PI / 2; sock.position.set(168.7 + IX, 3.8, 24); scene.add(sock); }
 
 /* ---------- the plane: a small high-wing, nose out of the hangar ---------- */
-const plane = new THREE.Group(); plane.position.set(160, 0, -2); scene.add(plane);
+const plane = new THREE.Group(); plane.position.set(160 + IX, 0, -2); scene.add(plane);
 const pWhite = M(0xf1f1ee, { r: .35, m: .1 }), pDark = M(0x15191b, { r: .1, m: .6 }), pAcc = M(0xa4e22a, { r: .4 });
 { const fus = new THREE.Mesh(new THREE.CapsuleGeometry(.55, 3.8, 8, 16), pWhite); fus.rotation.z = Math.PI / 2; fus.scale.set(1, 1, .9); fus.position.y = 1.1; plane.add(fus);
   const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.2, .1, 1.02), pAcc); stripe.position.set(.2, .95, 0); plane.add(stripe);
@@ -773,7 +790,7 @@ const prop = new THREE.Group(); prop.position.set(-2.72, 1.1, 0); plane.add(prop
 { const hub = new THREE.Mesh(new THREE.ConeGeometry(.2, .4, 16), pAcc); hub.rotation.z = Math.PI / 2; prop.add(hub);
   for (const sy of [-1, 1]){ const bl = new THREE.Mesh(new THREE.BoxGeometry(.05, .9, .12), pDark); bl.position.y = sy * .5; prop.add(bl); } }
 let planeRunning = false, cockpitOpen = false;
-addI(new THREE.Vector3(159, 0, -.4), 2, 'p_cockpit', openCockpit);
+addI(new THREE.Vector3(159 + IX, 0, -.4), 2, 'p_cockpit', openCockpit);
 
 /* ---------- cockpit puzzle: wires -> radar range -> checklist -> radar ---------- */
 const ck = { step: 0, links: {}, sel: null, r: 20, sw: [false, false, false] };
@@ -819,7 +836,7 @@ function renderCk(){
     document.getElementById('ckGo').onclick = () => { Sound.fx('engine'); planeRunning = true; track('plane_started'); setTimeout(() => { ck.step = 3; renderCk(); Sound.fx('ping'); }, 1600); };
   } else {
     lead.textContent = t('ck_radar');
-    const S = 120 / 250, px = x => 150 + (x - IS.x) * S, pz = z => 150 + (z - IS.z) * S, sx = px(SECRET.x), sz = pz(SECRET.z);
+    const S = 125 / Math.hypot(SECRET.x - IS.x, SECRET.z - IS.z), px = x => 150 + (x - IS.x) * S, pz = z => 150 + (z - IS.z) * S, sx = px(SECRET.x), sz = pz(SECRET.z);
     body.innerHTML = `<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="#08110a" stroke="#2f5a2a"/>${[35, 70, 105].map(r => `<circle cx="150" cy="150" r="${r}" fill="none" stroke="#1f3a1c"/>`).join('')}
       <line x1="10" y1="150" x2="290" y2="150" stroke="#1f3a1c"/><line x1="150" y1="10" x2="150" y2="290" stroke="#1f3a1c"/>
       <g class="sweep"><path d="M150 150 L150 10 A140 140 0 0 1 220 28 Z" fill="rgba(164,226,42,.18)"/></g>
@@ -832,11 +849,135 @@ function renderCk(){
 }
 
 /* ---------- the hidden point: a forest clearing north-west of Osmolovka ---------- */
-const SECRET = { x: -72, z: -72 };
-for (let i = 0; i < 26; i++){ const a = i * 2.39, r = 10 + (i % 5) * 1.6; tree(SECRET.x + Math.cos(a) * r, SECRET.z + Math.sin(a) * r, .9 + (i % 3) * .12); }
+const SECRET = { x: -150, z: -140 };
+const PATH0 = new THREE.Vector3(-30, 0, -25);
+function forestK(p){ return 1 - ss(30, 110, Math.hypot(p.x - SECRET.x, p.z - SECRET.z)); }
+// meadow under the forest + a dirt path from the courtyard
+{ const meadow = new THREE.Mesh(new THREE.PlaneGeometry(152, 142), M(0x34502a, { r: 1 })); meadow.rotation.x = -Math.PI / 2; meadow.position.set(-116, .01, -121); meadow.receiveShadow = true; scene.add(meadow);
+  const dx = SECRET.x - PATH0.x, dz = SECRET.z - PATH0.z, L = Math.hypot(dx, dz);
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(2.6, L), M(0x6b5a45, { r: 1 })); path.rotation.x = -Math.PI / 2; path.rotation.z = Math.atan2(dx, dz); path.position.set(PATH0.x + dx / 2, .02, PATH0.z + dz / 2); path.receiveShadow = true; scene.add(path);
+  const clr = new THREE.Mesh(new THREE.CircleGeometry(12, 40), M(0x4d6b34, { r: 1 })); clr.rotation.x = -Math.PI / 2; clr.position.set(SECRET.x, .025, SECRET.z); clr.receiveShadow = true; scene.add(clr); }
+// instanced forest: lindens and birches, a ring around the clearing with a gap toward the path
+{ let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const ax = PATH0.x, az = PATH0.z, bx = SECRET.x, bz = SECRET.z, gap = Math.atan2(az - bz, ax - bx);
+  const distSeg = (x, z) => { const vx = bx - ax, vz = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))); return Math.hypot(x - (ax + vx * u), z - (az + vz * u)); };
+  const pts = [];
+  for (let i = 0; i < 46; i++){ const a = i / 46 * Math.PI * 2; let d = Math.atan2(Math.sin(a - gap), Math.cos(a - gap)); if (Math.abs(d) < .3) continue; const r = 13 + rnd() * 6; pts.push([bx + Math.cos(a) * r, bz + Math.sin(a) * r]); }
+  for (let tries = 0; pts.length < 220 && tries < 3000; tries++){ const x = -188 + rnd() * 148, z = -188 + rnd() * 136; if (distSeg(x, z) < 4 || Math.hypot(x - bx, z - bz) < 20 || (x > -45 && z > -60)) continue; pts.push([x, z]); }
+  const n = pts.length, trunkG = new THREE.CylinderGeometry(.16, .26, 4, 7);
+  const lt = new THREE.InstancedMesh(trunkG, trunkMat, n), bt = new THREE.InstancedMesh(trunkG, M(0xe8e4da, { r: .8 }), n);
+  const lf = new THREE.InstancedMesh(leafGeo, leafMats[0], n * 3), bf = new THREE.InstancedMesh(leafGeo, M(0x6f9a3e, { x: { flatShading: true } }), n * 3);
+  const o = new THREE.Object3D(); let li = 0, bi = 0, lfi = 0, bfi = 0;
+  pts.forEach(([x, z], i) => { const birch = i % 3 === 0, s = .8 + rnd() * .5;
+    o.position.set(x, 2 * s, z); o.rotation.set(0, rnd() * 6, 0); o.scale.set(birch ? .7 : 1, s, birch ? .7 : 1); o.updateMatrix(); (birch ? bt : lt).setMatrixAt(birch ? bi++ : li++, o.matrix);
+    for (let k = 0; k < 3; k++){ const a = k * 2.1 + i; o.position.set(x + Math.cos(a) * s, (birch ? 4.6 : 4.2 + k * .6) * s, z + Math.sin(a) * s); o.scale.setScalar((birch ? 1.1 : 1.8) * s * (.8 + rnd() * .4)); o.updateMatrix(); (birch ? bf : lf).setMatrixAt(birch ? bfi++ : lfi++, o.matrix); }
+    solids.push({ minX: x - .3, maxX: x + .3, minZ: z - .3, maxZ: z + .3, bottom: 0 }); });
+  lt.count = li; bt.count = bi; lf.count = lfi; bf.count = bfi;
+  [lt, bt, lf, bf].forEach(m => { m.castShadow = true; m.receiveShadow = true; m.instanceMatrix.needsUpdate = true; scene.add(m); }); }
 const beam = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, 80, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xa4e22a, transparent: true, opacity: .18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-beam.position.set(SECRET.x, 40, SECRET.z); beam.visible = !!state.found.radar; scene.add(beam);
-addI(new THREE.Vector3(SECRET.x, 0, SECRET.z), 3.5, 'p_secret', () => { caption(t('secret_t'), t('secret_s')); track('secret_reached'); });
+beam.position.set(SECRET.x, 40, SECRET.z); beam.visible = !!state.found.radar && !state.found.road; scene.add(beam);
+
+/* ---------- the clearing: cabin, fire, garden, her plane, and her ---------- */
+const C = (dx, dz) => new THREE.Vector3(SECRET.x + dx, 0, SECRET.z + dz);
+const logM = M(0x8a6440, { r: .9 }), logEnd = M(0xc9a27a, { r: .9 });
+const cab = C(7, -7);
+{ const g = new THREE.Group(); g.position.copy(cab); g.rotation.y = -.7; scene.add(g);
+  for (let i = 0; i < 10; i++){ const y = .16 + i * .3;
+    for (const sz of [-3, 3]){ const l = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 6.6, 10), logM); l.rotation.z = Math.PI / 2; l.position.set(0, y, sz); g.add(l); }
+    for (const sx of [-3, 3]){ const l = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 6.6, 10), logM); l.rotation.x = Math.PI / 2; l.position.set(sx, y + .15, 0); g.add(l); } }
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), M(0x4a3a2e, { r: .8 })); roof.rotation.y = Math.PI / 4; roof.scale.set(7.4 / Math.SQRT2, 2.2, 7.4 / Math.SQRT2); roof.position.y = 4.2; g.add(roof);
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2), M(0x3a2a1c)); door.position.set(-.8, 1, 3.18); g.add(door);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(.9, .7), M(0x2b2b2b, { x: { emissive: new THREE.Color(0xffb36a), emissiveIntensity: 1.2 } })); win.position.set(1.4, 1.7, 3.18); g.add(win);
+  const ch = new THREE.Mesh(new THREE.BoxGeometry(.6, 1.6, .6), M(0x5b4a40)); ch.position.set(1.6, 4.6, -1); g.add(ch);
+  g.traverse(o => { if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+  solids.push({ minX: cab.x - 3.8, maxX: cab.x + 3.8, minZ: cab.z - 3.8, maxZ: cab.z + 3.8, bottom: 0 });
+  g.updateMatrixWorld(true); cab.chimney = new THREE.Vector3(1.6, 5.4, -1).applyMatrix4(g.matrixWorld); }
+const puffs = []; { const pm = new THREE.MeshStandardMaterial({ color: 0xd4d4d0, transparent: true, opacity: .4, depthWrite: false, roughness: 1 });
+  for (let i = 0; i < 10; i++){ const m = new THREE.Mesh(new THREE.SphereGeometry(.35, 10, 8), pm.clone()); scene.add(m); puffs.push({ m, ph: i / 10 }); } }
+// woodpile + stump with an axe, garden beds
+for (let i = 0; i < 14; i++){ const l = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .9, 8), i % 4 ? logM : logEnd); l.rotation.x = Math.PI / 2; l.position.set(cab.x - 4.6 + (i % 5) * .27, .14 + Math.floor(i / 5) * .24, cab.z + 3.4); l.castShadow = true; scene.add(l); }
+{ const st = C(2, -2.5); const stump = new THREE.Mesh(new THREE.CylinderGeometry(.35, .4, .5, 12), logM); stump.position.set(st.x, .25, st.z); stump.castShadow = true; scene.add(stump);
+  const hand = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .8), M(0x8a6a48)); hand.position.set(st.x + .1, .75, st.z); hand.rotation.z = -.5; scene.add(hand);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(.22, .12, .04), M(0x9a9ea2, { m: .8, r: .3 })); head.position.set(st.x - .08, .55, st.z); head.rotation.z = -.5; scene.add(head);
+  solids.push({ minX: st.x - .4, maxX: st.x + .4, minZ: st.z - .4, maxZ: st.z + .4, bottom: 0 }); }
+for (const [dx, dz] of [[-2, -9], [1, -10]]){ const bc = C(dx, dz); const bed = new THREE.Mesh(new THREE.BoxGeometry(2.4, .35, 1.1), logM); bed.position.set(bc.x, .17, bc.z); bed.castShadow = true; scene.add(bed);
+  for (let i = 0; i < 6; i++){ const sp = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6), leafMats[2]); sp.position.set(bc.x - .9 + i * .36, .42, bc.z); scene.add(sp); } solids.push({ minX: bc.x - 1.2, maxX: bc.x + 1.2, minZ: bc.z - .55, maxZ: bc.z + .55, bottom: 0 }); }
+// campfire
+const FIRE = C(3.2, 2.2); const flames = [];
+{ for (let i = 0; i < 9; i++){ const a = i / 9 * Math.PI * 2; const st = new THREE.Mesh(new THREE.DodecahedronGeometry(.16), M(0x77736c)); st.position.set(FIRE.x + Math.cos(a) * .55, .1, FIRE.z + Math.sin(a) * .55); scene.add(st); }
+  for (const r of [0, 1.1]){ const l = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .9, 8), logM); l.rotation.set(Math.PI / 2, r, 0); l.position.set(FIRE.x, .12, FIRE.z); scene.add(l); }
+  for (const [c, s, h] of [[0xff7a1a, .28, .8], [0xffb23a, .18, .6], [0xfff0a0, .1, .4]]){ const f = new THREE.Mesh(new THREE.ConeGeometry(s, h, 10), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .85 })); f.position.set(FIRE.x, h / 2 + .1, FIRE.z); scene.add(f); flames.push(f); }
+  solids.push({ minX: FIRE.x - .7, maxX: FIRE.x + .7, minZ: FIRE.z - .7, maxZ: FIRE.z + .7, bottom: 0 }); }
+const fireLight = new THREE.PointLight(0xff8a3a, 8, 12, 1.6); fireLight.position.set(FIRE.x, 1, FIRE.z); scene.add(fireLight);
+// her plane on a mowed strip
+const plane2 = plane.clone(true); plane2.position.copy(C(-7, -5)); plane2.rotation.y = 2.3; scene.add(plane2);
+const prop2 = plane2.children[plane.children.indexOf(prop)];
+{ const strip = new THREE.Mesh(new THREE.PlaneGeometry(9, 4), M(0x5d7e3c, { r: 1 })); strip.rotation.x = -Math.PI / 2; strip.rotation.z = 2.3 - Math.PI / 2; strip.position.set(plane2.position.x, .03, plane2.position.z); strip.receiveShadow = true; scene.add(strip);
+  const pp = plane2.position; solids.push({ minX: pp.x - 1.4, maxX: pp.x + 1.4, minZ: pp.z - 1.4, maxZ: pp.z + 1.4, bottom: 0 }); }
+// the other Liya: same person, flight jacket, olive trousers, aviator cap and scarf
+cupInHand.name = 'cup'; lighterInHand.name = 'lighter';
+const npc = player.clone(true); npc.position.set(SECRET.x, 0, SECRET.z); scene.add(npc);
+{ const jacket = M(0x5a3b26, { r: .55 }), olive = M(0x3a4630, { r: .85 });
+  npc.traverse(o => { if (['cup', 'lighter', 'rod'].includes(o.name)) o.visible = false; if (o.isMesh){ o.visible = o.visible && true; if (o.material === blackM) o.material = jacket; else if (o.material === jeans) o.material = olive; } });
+  npc.traverse(o => { if (o.isMesh && !['cup', 'lighter', 'rod'].includes(o.parent && o.parent.name) && o.name !== 'cup') o.visible = o.visible; });
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(.085, .04, 8, 16), M(0xf1efe8, { r: .8 })); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.56; npc.add(scarf);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.135, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), jacket); cap.position.y = 1.74; npc.add(cap);
+  for (const sx of [-1, 1]){ const gg = new THREE.Mesh(new THREE.TorusGeometry(.035, .012, 6, 14), M(0x2a2a2a, { m: .6, r: .3 })); gg.position.set(sx * .045, 1.82, .1); npc.add(gg); }
+  solids.push({ minX: SECRET.x - .35, maxX: SECRET.x + .35, minZ: SECRET.z - .35, maxZ: SECRET.z + .35, bottom: 0 }); }
+const npcArmR = npc.children[player.children.indexOf(armR)];
+let npcWave = 0, prop2Spin = !!state.found.road;
+function updateClearing(dt){
+  const now = performance.now() / 1000;
+  puffs.forEach(pf => { const k = (pf.ph + now * .08) % 1; pf.m.position.set(cab.chimney.x + k * 1.5, cab.chimney.y + k * 5, cab.chimney.z + Math.sin(now + pf.ph * 9) * .3 * k); pf.m.scale.setScalar(.6 + k * 2.4); pf.m.material.opacity = .45 * (1 - k); });
+  flames.forEach((f, i) => { f.scale.set(1 + Math.sin(now * 13 + i) * .12, 1 + Math.sin(now * 9 + i * 2) * .2, 1); });
+  fireLight.intensity = 7 + Math.sin(now * 17) * 1.2 + Math.sin(now * 7.3) * 1;
+  if (prop2Spin) prop2.rotation.x += dt * 45;
+  npc.children.forEach(c => { if (c === npcArmR) c.rotation.x = npcWave > 0 ? -2.7 + Math.sin(now * 9) * .25 : 0; });
+  npcWave = Math.max(0, npcWave - dt);
+  npc.position.y = Math.sin(now * 1.6) * .006;
+  if (!cine){ const d = Math.hypot(player.position.x - npc.position.x, player.position.z - npc.position.z);
+    if (d < 9){ const target = Math.atan2(player.position.x - npc.position.x, player.position.z - npc.position.z); let a = target - npc.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); npc.rotation.y += a * Math.min(1, dt * 3); } }
+}
+
+/* ---------- the scene: letterbox, two camera setups, her lines ---------- */
+const LINES = {
+  ru: ['Привет. Да, это я.', 'Та, что не отпустила детскую мечту: я летаю и живу здесь, всё строю сама.', 'Ты, наверное, думаешь, кто из нас правильная. Никто. И обе.', 'Какую дорогу ни выберешь, она станет твоей — той самой.', 'Важно только идти по ней по-настоящему.', 'Мне нравится, кем стала ты. Иди. А я присмотрю за небом.'],
+  en: ["Hi. Yes, it's me.", 'The one who held on to the childhood dream: I fly, and I live here, building everything myself.', "You're probably wondering which of us got it right. Neither. And both.", 'Whatever road you choose, it becomes yours — the right one.', 'All that matters is walking it for real.', "I like who you became. Go. I'll keep an eye on the sky."]
+};
+let cine = null; const lbEl = document.getElementById('lb');
+function startScene(){
+  if (cine) return; hideCap(); closePanel(); if (document.pointerLockElement) document.exitPointerLock(); if (fp) toggleView(); if (sitting) standUp();
+  const dir = new THREE.Vector3(PATH0.x - SECRET.x, 0, PATH0.z - SECRET.z).normalize();
+  player.position.set(SECRET.x + dir.x * 2.3, 0, SECRET.z + dir.z * 2.3); player.rotation.y = Math.atan2(-dir.x, -dir.z); npc.rotation.y = Math.atan2(dir.x, dir.z);
+  cine = { i: -1, t: 0, shot: 0, typing: null }; beam.visible = false;
+  lbEl.hidden = false; requestAnimationFrame(() => lbEl.classList.add('on')); document.getElementById('hud').style.opacity = 0;
+  document.getElementById('subN').textContent = t('npc'); document.getElementById('subT').textContent = ''; document.getElementById('subH').textContent = t('sub_h');
+  track('secret_scene_start'); cine.timer = setTimeout(advanceLine, 1600);
+}
+function advanceLine(){
+  if (!cine) return; const el = document.getElementById('subT');
+  if (cine.typing){ clearInterval(cine.typing); cine.typing = null; el.textContent = LINES[lang][cine.i]; clearTimeout(cine.timer); cine.timer = setTimeout(advanceLine, 2600); return; }
+  clearTimeout(cine.timer); cine.i++;
+  if (cine.i >= LINES[lang].length) return endScene();
+  const line = LINES[lang][cine.i]; let k = 0; cine.shot = cine.i % 2; cine.t = 0; el.textContent = ''; Sound.fx('ui');
+  cine.typing = setInterval(() => { k++; el.textContent = line.slice(0, k); if (k >= line.length){ clearInterval(cine.typing); cine.typing = null; cine.timer = setTimeout(advanceLine, 1800 + line.length * 28); } }, 32);
+}
+function endScene(){
+  lbEl.classList.remove('on'); setTimeout(() => lbEl.hidden = true, 900); document.getElementById('hud').style.opacity = 1;
+  const first = !state.found.road; state.found.road = 1; state.items.badge = 1; save(); cine = null; npcWave = 3; prop2Spin = true; Sound.fx('engine');
+  if (first){ achieve('a_road'); track('secret_scene_done'); } setTimeout(() => caption(t('road_t'), t('road_s')), 900);
+}
+lbEl.addEventListener('click', advanceLine); lbEl.style.pointerEvents = 'none';
+document.addEventListener('pointerdown', e => { if (cine && !e.target.closest('#panel')) advanceLine(); });
+function cineCam(dt){
+  cine.t += dt; const P = player.position, N = npc.position;
+  const d = N.clone().sub(P).setY(0).normalize(), right = new THREE.Vector3(-d.z, 0, d.x), mid = P.clone().add(N).multiplyScalar(.5);
+  if (cine.shot === 0){ camera.position.copy(mid).addScaledVector(right, 3.6 + cine.t * .05).addScaledVector(d, -.4); camera.position.y = 1.45; camera.lookAt(mid.x, 1.4, mid.z); }
+  else { camera.position.copy(P).addScaledVector(d, -1.7 - cine.t * .03).addScaledVector(right, .95); camera.position.y = 1.78; camera.lookAt(N.x, 1.62, N.z); }
+}
+addI(new THREE.Vector3(SECRET.x, 0, SECRET.z), 3.6, () => state.found.road ? 'p_talk' : 'p_secret', () => {
+  if (!state.found.road) startScene(); else { npcWave = 2; caption(t('npc'), LINES[lang][LINES[lang].length - 1]); }
+});
 
 
 /* ================= interiors: each case lives in its own room ================= */
@@ -934,15 +1075,15 @@ function enterRoom(id){ const R = ROOMS[id]; transition(() => { player.position.
 function exitRoom(id){ const R = ROOMS[id], h = R.house; transition(() => { const out = h.front.clone(); player.position.copy(out); const d = out.clone().sub(h.g.position).setY(0).normalize(); yaw = Math.atan2(d.x, d.z); pitch = -.12; tween(h.hinge.rotation, 'y', 0, .6); opened[id] = 0; }); }
 function walkable(p){
   if (inRoom(p)) return true;
-  if (p.x > -95 && p.x < 62 && Math.abs(p.z) < 95) return true;
+  if (p.x > -192 && p.x < 62 && p.z > -192 && p.z < 95) return true;
   if (p.x >= 60 && p.x <= 84 && Math.abs(p.z - 9) < 1.35) return true;
-  if (p.x >= 124 && p.x <= 134 && Math.abs(p.z - 9) < 1.35) return true;
+  if (p.x >= 124 + IX && p.x <= 134 + IX && Math.abs(p.z - 9) < 1.35) return true;
   return Math.hypot(p.x - IS.x, p.z - IS.z) < IS.r - 1.5;
 }
-function locLabel(inside, room){ if (room) return ROOMS[room].title(); if (ride) return t('loc_sea'); const x = player.position.x; if (x > 100) return t('loc_island'); if (x > 58) return t('loc_pier'); return inside ? t('loc_korpus') : t('loc_osm'); }
+function locLabel(inside, room){ if (room) return ROOMS[room].title(); if (ride) return t('loc_sea'); const x = player.position.x; if (x > MID) return t('loc_island'); if (forestK(player.position) > .55) return t('loc_forest'); if (x > 58) return t('loc_pier'); return inside ? t('loc_korpus') : t('loc_osm'); }
 
 /* ================= crossing: boat, mermaid, monkeys in a balloon ================= */
-const PIER_END = new THREE.Vector3(82, 0, 9), ISL_DOCK = new THREE.Vector3(127, 0, 9);
+const PIER_END = new THREE.Vector3(82, 0, 9), ISL_DOCK = new THREE.Vector3(127 + IX, 0, 9);
 const boat = new THREE.Group(); boat.visible = false; scene.add(boat);
 { const wood = M(0x7a5636, { r: .75 });
   const hull = new THREE.Mesh(new THREE.BoxGeometry(1.3, .5, 3.2), wood); boat.add(hull);
@@ -988,7 +1129,7 @@ const setRope = (a, b) => { ropeGeo.attributes.position.setXYZ(0, a.x, a.y, a.z)
 let ride = null, choiceOpen = false, prevDist = 4.2;
 const easeIO = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 const choiceEl = document.getElementById('choice');
-function openChoice(){ if (ride) return; choiceOpen = true; choiceEl.hidden = false; const toI = player.position.x < 100;
+function openChoice(){ if (ride) return; choiceOpen = true; choiceEl.hidden = false; const toI = player.position.x < MID;
   document.getElementById('chK').textContent = toI ? t('loc_pier') : t('loc_island'); document.getElementById('chT').textContent = toI ? t('c_to') : t('c_backT');
   if (document.pointerLockElement) document.exitPointerLock(); hideCap(); track('crossing_choice_open'); setTimeout(() => choiceEl.querySelector('button').focus(), 30); }
 function closeChoice(){ choiceOpen = false; choiceEl.hidden = true; canvas.focus(); }
@@ -998,8 +1139,8 @@ addI(new THREE.Vector3(81, 0, 9), 2.2, 'p_cross', openChoice);
 addI(new THREE.Vector3(128.5, 0, 9), 2.2, 'p_back', openChoice);
 function startRide(route){
   if (ride) return; closeChoice(); hideCap(); if (sitting) standUp();
-  const toI = player.position.x < 100, from = (toI ? PIER_END : ISL_DOCK).clone(), to = (toI ? ISL_DOCK : PIER_END).clone(), sg = toI ? 1 : -1;
-  ride = { route, t: 0, from, to, sg, toI, seated: false, dur: route === 'boat' ? 9 : 11, said: {} };
+  const toI = player.position.x < MID, from = (toI ? PIER_END : ISL_DOCK).clone(), to = (toI ? ISL_DOCK : PIER_END).clone(), sg = toI ? 1 : -1;
+  ride = { route, t: 0, from, to, sg, toI, seated: false, dur: route === 'boat' ? 18 : 20, said: {} };
   player.position.copy(from); player.rotation.y = sg > 0 ? Math.PI / 2 : -Math.PI / 2; yaw = player.rotation.y - .9; pitch = -.15; prevDist = dist; dist = 7;
   if (route === 'whistle') Sound.fx('whistle');
   if (fp) toggleView(); track('crossing_start', { route, dir: toI ? 'to' : 'back' });
@@ -1034,7 +1175,7 @@ function updateRide(dt){
     monkeys.forEach((m, i) => m.arm.rotation.z = -1.6 + Math.sin(now * 8 + i) * .6);
     if (T > 1.2 && !r.said.m){ r.said.m = 1; Sound.fx('monkeys'); } if (T > D && !r.said.b){ r.said.b = 1; Sound.fx('burner'); }
     if (T < D){ const k = easeIO(T / D); balloon.position.set(side.x, 40 * (1 - k) - .05, side.z); P.copy(r.from); player.rotation.y = r.sg > 0 ? Math.PI / 2 : -Math.PI / 2; armR.rotation.x = -2.6; }
-    else { const u = easeIO(Math.min(1, (T - D) / (r.dur - D))), pos = side.clone().lerp(r.to, u); balloon.position.set(pos.x, Math.sin(Math.PI * u) * 16 - .05, pos.z); P.set(pos.x, balloon.position.y + .1, pos.z); }
+    else { const u = easeIO(Math.min(1, (T - D) / (r.dur - D))), pos = side.clone().lerp(r.to, u); balloon.position.set(pos.x, Math.sin(Math.PI * u) * 22 - .05, pos.z); P.set(pos.x, balloon.position.y + .1, pos.z); }
     balloon.rotation.y += dt * .15;
   }
   if (T >= r.dur) finishRide();
@@ -1142,14 +1283,14 @@ function openPanel(id, arg){
       [lang === 'ru' ? 'Психология' : 'Psychology', { ru: 'Интервью и исследования с пониманием людей', en: 'Interviews and research with real understanding of people' }],
       [lang === 'ru' ? 'Карандаш' : 'Pencil', { ru: '100+ иллюстраций в продуктах', en: '100+ illustrations in products' }],
     ];
-    html = `<p>${t('inv_lead')}</p><div class="inv">${items.map(([n, d]) => `<div class="item"><b>${n}</b><span>${d[lang]}</span></div>`).join('')}${state.items.liya ? `<div class="item new"><b>LIYA</b><span>${lang === 'ru' ? 'Кейс для зажигалки из мастерской' : 'Lighter case from the workshop'}</span></div>` : ''}</div>
+    html = `<p>${t('inv_lead')}</p><div class="inv">${items.map(([n, d]) => `<div class="item"><b>${n}</b><span>${d[lang]}</span></div>`).join('')}${state.items.badge ? `<div class="item new"><b>${t('badge')}</b><span>${t('badge_s')}</span></div>` : ''}${state.items.liya ? `<div class="item new"><b>LIYA</b><span>${lang === 'ru' ? 'Кейс для зажигалки из мастерской' : 'Lighter case from the workshop'}</span></div>` : ''}</div>
       <p class="draft">${lang === 'ru' ? 'Черновик набора: Лия поправит список инструментов.' : 'Draft set: Liya will adjust the tool list.'}</p>`;
     track('inventory_open');
   } else if (id === 'diary'){
     title = t('t_diary');
     const q = (key, name, sub) => `<div class="quest ${state.found[key] ? 'done' : ''}"><i></i><b>${name}</b><span>${state.found[key] ? sub : (CASES[key] && CASES[key].where ? CASES[key].where[lang] : t('not_found'))}</span>${state.found[key] && CASES[key] ? `<a href="${CASES[key].link}" target="_blank" rel="noopener">${t('open_case')}</a>` : ''}</div>`;
     html = `<p>${t('diary_lead')}</p>${q('pragmatica', 'Pragmatica UI', CASES.pragmatica.sub[lang])}${q('bananadrama', 'Bananadrama', CASES.bananadrama.sub[lang])}${q('hh', 'HH.ru', CASES.hh.sub[lang])}${q('films', t('q_films'), t('q_films_s'))}${q('island', t('q_island'), t('routes') + ': ' + (['boat', 'fish', 'whistle'].filter(r => (state.routes || {})[r]).map(r => t('c_' + r)).join(', ') || '—') + ` (${Object.keys(state.routes || {}).length}/3)`)}
-      <div class="quest"><i></i><b>${t('q_secret')}</b><span>${state.found.radar ? t('q_secret_found') : t('q_secret_s')}</span></div>`;
+      <div class="quest ${state.found.road ? 'done' : ''}"><i></i><b>${state.found.road ? t('q_road') : t('q_secret')}</b><span>${state.found.road ? t('q_road_s') : state.found.radar ? t('q_secret_found') : t('q_secret_s')}</span></div>`;
     track('diary_open');
   } else if (id === 'card'){
     title = t('t_card');
@@ -1227,17 +1368,19 @@ const Sound = {
     this.ambLP = c.createBiquadFilter(); this.ambLP.type = 'lowpass'; this.ambLP.frequency.value = 18000; this.ambLP.connect(this.master);
     const loop = (buf, type, f, q = .7) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = Math.random(); const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(this.ambLP); s.start(); return g; };
     this.g.waves = loop(brown, 'lowpass', 520); this.g.foam = loop(white, 'bandpass', 2400, .5);
-    this.g.wind = loop(white, 'bandpass', 650, .4); this.g.rain = loop(white, 'highpass', 1800); this.g.city = loop(brown, 'lowpass', 220);
+    this.g.wind = loop(white, 'bandpass', 650, .4); this.g.rain = loop(white, 'highpass', 1800); this.g.city = loop(brown, 'lowpass', 220); this.g.leaves = loop(white, 'bandpass', 3400, .5); this.g.fire = loop(brown, 'bandpass', 900, .6);
   },
   set(name, v){ this.g[name] && this.g[name].gain.setTargetAtTime(v, this.ctx.currentTime, .4); },
-  update(dt, { seaK, wet, storm, indoor, day }){
+  update(dt, { seaK, wet, storm, indoor, day, fk = 0, fire = 0 }){
     if (!this.ctx) return; const t = this.ctx.currentTime;
     const swell = .55 + .45 * Math.sin(t * .7) * Math.sin(t * .23 + 1);
     this.set('waves', seaK * .9 * swell); this.set('foam', seaK * .07 * Math.max(0, swell - .4));
     this.set('wind', (.025 + seaK * .12 + (storm ? .14 : 0)) * (.7 + .3 * Math.sin(t * .37)));
-    this.set('rain', wet ? (storm ? .5 : .32) : 0); this.set('city', (1 - seaK) * .12);
+    this.set('rain', wet ? (storm ? .5 : .32) : 0); this.set('city', (1 - seaK) * (1 - fk) * .12);
+    this.set('leaves', fk * .05 * (.6 + .4 * Math.sin(t * .5))); this.set('fire', fire * .1);
+    if (fire > .2 && Math.random() < dt * 9 * fire) this.noise(.03, { type: 'highpass', f: 2000 + Math.random() * 2000, vol: .03 * fire });
     this.ambLP.frequency.setTargetAtTime(indoor ? 650 : 18000, t, .3);
-    if (!indoor && day > .4 && Math.random() < dt * (seaK > .6 ? .6 : .35)) seaK > .6 ? this.gull() : this.chirp();
+    if (!indoor && day > .4 && Math.random() < dt * (seaK > .6 ? .6 : .35 + fk * .9)) seaK > .6 ? this.gull() : this.chirp();
   },
   tone(f, dur, { type = 'sine', vol = .1, to = null, at = 0, attack = .005 } = {}){
     if (!this.ctx || !this.on) return; const c = this.ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
@@ -1285,8 +1428,8 @@ const Sound = {
 };
 document.getElementById('mPlay').onclick = () => Sound.toggle();
 Sound.ui();
-function surface(){ const p = player.position; if (inRoom(p) || (p.x >= 60 && p.x <= 84) || (p.x >= 124 && p.x <= 134)) return 'wood'; if (p.x > 56) return 'sand';
-  if (p.x > 100){ return Math.hypot(p.x - IS.x, p.z - IS.z) < 18 ? 'grass' : 'sand'; } if (inKorpus(p)) return 'stone';
+function surface(){ const p = player.position; if (inRoom(p) || (p.x >= 60 && p.x <= 84) || (p.x >= 124 + IX && p.x <= 134 + IX)) return 'wood'; if (p.x > 56) return 'sand';
+  if (p.x > MID){ return Math.hypot(p.x - IS.x, p.z - IS.z) < 18 ? 'grass' : 'sand'; } if (inKorpus(p)) return 'stone';
   const g = [[-11, -6, 12, 10], [11, -6, 12, 10], [-11, 10, 12, 9], [11, 10, 12, 9]].some(([x, z, w, d]) => Math.abs(p.x - x) < w / 2 && Math.abs(p.z - z) < d / 2); return g ? 'grass' : 'stone'; }
 let stepPhase = 0;
 
@@ -1297,7 +1440,7 @@ function frame(){
   const dt = Math.min(clock.getDelta(), .05);
   // movement
   let mx = 0, mz = 0;
-  if (started && panel.hidden && !ride && !choiceOpen && !cockpitOpen){
+  if (started && panel.hidden && !ride && !choiceOpen && !cockpitOpen && !cine){
     if (keys.KeyW || keys.ArrowUp) mz += 1; if (keys.KeyS || keys.ArrowDown) mz -= 1; if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
     mx += jv.x; mz -= jv.y;
   }
@@ -1324,7 +1467,7 @@ function frame(){
   if (sitting) armL.rotation.x = armR.rotation.x = -.3;
   if (ride) updateRide(dt);
   if (balloonAway){ balloon.position.y += dt * 7; balloon.rotation.y += dt * .3; if (balloon.position.y > 80){ balloon.visible = false; balloonAway = false; } }
-  updateWater(performance.now() / 1000); spinShelf(dt); if (planeRunning) prop.rotation.x += dt * 45;
+  updateWater(performance.now() / 1000); spinShelf(dt); updateClearing(dt); if (planeRunning) prop.rotation.x += dt * 45;
   // camera
   const inside = inKorpus(player.position);
   const head = tmpV.set(player.position.x, player.position.y + 1.62, player.position.z);
@@ -1338,14 +1481,15 @@ function frame(){
     camera.position.copy(target).addScaledVector(dir, -d); camera.position.y = Math.max(ride || player.position.y < -.5 ? -.7 : .25, camera.position.y);
     camera.lookAt(target.clone().addScaledVector(dir, 2));
   }
+  if (cine) cineCam(dt);
   // sky, weather
   const { h, wk } = updateSky(dt); updateParticles(dt);
-  { const x = player.position.x, el = Math.sin((h - 6) / 12 * Math.PI); const seaK = ride || x > 100 ? 1 : ss(25, 64, x);
-    Sound.update(dt, { seaK, wet: wk === 'rain' || wk === 'storm', storm: wk === 'storm', indoor: !!inRoom(player.position) || inKorpus(player.position), day: ss(-.08, .3, el) }); }
+  { const x = player.position.x, el = Math.sin((h - 6) / 12 * Math.PI); const seaK = ride || x > MID ? 1 : ss(25, 64, x);
+    Sound.update(dt, { seaK, wet: wk === 'rain' || wk === 'storm', storm: wk === 'storm', indoor: !!inRoom(player.position) || inKorpus(player.position), day: ss(-.08, .3, el), fk: forestK(player.position), fire: 1 - ss(3, 14, Math.hypot(player.position.x - FIRE.x, player.position.z - FIRE.z)) }); }
   if (inside !== wasIn){ wasIn = inside; if (inside){ achieve('a_korpus'); track('enter_korpus'); } }
   // interact
   nearest = null; let best = 1e9;
-  if (started && panel.hidden && !ride && !choiceOpen && !cockpitOpen) for (const it of interactables){ const dd = Math.hypot(it.pos.x - player.position.x, it.pos.z - player.position.z); if (dd < it.r && dd < best){ best = dd; nearest = it; } }
+  if (started && panel.hidden && !ride && !choiceOpen && !cockpitOpen && !cine) for (const it of interactables){ const dd = Math.hypot(it.pos.x - player.position.x, it.pos.z - player.position.z); if (dd < it.r && dd < best){ best = dd; nearest = it; } }
   const pr = document.getElementById('prompt'); pr.hidden = !nearest; if (nearest) document.getElementById('promptT').textContent = t(typeof nearest.key === 'function' ? nearest.key() : nearest.key);
   if (capAt && capAt.distanceTo(player.position) > 5) hideCap();
   stepTweens(dt);
