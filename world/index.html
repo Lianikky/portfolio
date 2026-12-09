@@ -798,46 +798,160 @@ addI(new THREE.Vector3(-11, 0, -.2), 1.8, () => sitting ? 'p_stand' : 'p_sit', (
 let sitStand = null;
 function standUp(){ sitting = false; if (sitStand){ player.position.copy(sitStand); sitStand = null; } else player.position.set(-11, 0, -.3); swingOn = false; endBreath(); }
 
-/* ---------- player ---------- */
-const player = new THREE.Group(); scene.add(player); player.position.set(0, 0, 8);
-const skin = M(0xe2b49b, { r: .6 }), hairM = M(0x3b2a20, { r: .7 }), hairL = M(0x8a6a48, { r: .7 }), blackM = M(0x0f0f10, { r: .55 }), jeans = M(0x18181b, { r: .85 }), satin = M(0xe8e1cf, { r: .35, m: .05 }), shoe = M(0xcfcac0, { r: .8 });
-function part(geo, mat, x, y, z, parent = player){ const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; }
-const hipL = new THREE.Group(); hipL.position.set(-.11, .95, 0); player.add(hipL);
-const hipR = new THREE.Group(); hipR.position.set(.11, .95, 0); player.add(hipR);
-part(new THREE.CylinderGeometry(.11, .18, .92, 12), jeans, 0, -.47, 0, hipL); part(new THREE.CylinderGeometry(.11, .18, .92, 12), jeans, 0, -.47, 0, hipR);
-part(new THREE.BoxGeometry(.13, .1, .28), shoe, 0, -.93, .05, hipL); part(new THREE.BoxGeometry(.13, .1, .28), shoe, 0, -.93, .05, hipR);
-part(new THREE.CylinderGeometry(.2, .2, .22, 14), jeans, 0, 1.0, 0);
-part(new THREE.CylinderGeometry(.16, .19, .32, 14), blackM, 0, 1.2, 0);                                  // tank top
-part(new THREE.BoxGeometry(.025, .16, .02), blackM, -.08, 1.5, .07); part(new THREE.BoxGeometry(.025, .16, .02), blackM, .08, 1.5, .07);   // straps
-part(new THREE.BoxGeometry(.025, .16, .02), blackM, -.08, 1.5, -.08); part(new THREE.BoxGeometry(.025, .16, .02), blackM, .08, 1.5, -.08);
-const charm = new THREE.Group(); charm.position.set(.2, .92, .05); player.add(charm);   // Hirono charm on the jeans
-part(new THREE.CylinderGeometry(.004, .004, .08), M(0xc9c9c9, { r: .3, m: .9 }), 0, .02, 0, charm); part(new THREE.SphereGeometry(.03, 12, 10), M(0xf2e6d8), 0, -.05, 0, charm); part(new THREE.BoxGeometry(.04, .04, .03), M(0x6aa7d8), 0, -.095, 0, charm);
-part(new THREE.SphereGeometry(.2, 16, 12), blackM, 0, 1.38, .02).scale.set(1, .75, .85);                // bust
-part(new THREE.CylinderGeometry(.15, .17, .12, 14), skin, 0, 1.5, 0);                                    // shoulders
-part(new THREE.CylinderGeometry(.045, .045, .12, 10), skin, 0, 1.58, 0);                                 // neck
-const head = part(new THREE.SphereGeometry(.115, 20, 16), skin, 0, 1.71, .01); head.scale.set(.92, 1.08, 1);
-part(new THREE.SphereGeometry(.128, 20, 16), hairM, 0, 1.75, -.02).scale.set(1, 1, 1.05);
-const hairBack = part(new THREE.CylinderGeometry(.13, .19, .5, 16, 1, true), hairM, 0, 1.5, -.05); hairBack.material = new THREE.MeshStandardMaterial({ color: 0x5a4330, roughness: .7, side: THREE.DoubleSide });
-part(new THREE.BoxGeometry(.05, .4, .06), hairL, -.12, 1.52, .04); part(new THREE.BoxGeometry(.05, .4, .06), hairL, .12, 1.52, .04);
-const phones = part(new THREE.TorusGeometry(.135, .018, 8, 24, Math.PI), M(0x1a1a1a, { r: .4, m: .5 }), 0, 1.74, 0); phones.rotation.z = 0;
-part(new THREE.CylinderGeometry(.045, .045, .03, 14), M(0x1a1a1a, { r: .4, m: .5 }), -.13, 1.71, 0).rotation.z = Math.PI / 2;
-part(new THREE.CylinderGeometry(.045, .045, .03, 14), M(0x1a1a1a, { r: .4, m: .5 }), .13, 1.71, 0).rotation.z = Math.PI / 2;
-const armL = new THREE.Group(); armL.position.set(-.21, 1.5, 0); player.add(armL);
-const armR = new THREE.Group(); armR.position.set(.21, 1.5, 0); player.add(armR);
-part(new THREE.CylinderGeometry(.045, .04, .62, 10), skin, 0, -.31, 0, armL); part(new THREE.CylinderGeometry(.045, .04, .62, 10), skin, 0, -.31, 0, armR);
-part(new THREE.BoxGeometry(.06, .1, .03), M(0x2d2d2d, { r: .3, m: .6 }), 0, -.62, .04, armR);            // the old mp3 player
-const cupInHand = part(new THREE.CylinderGeometry(.045, .035, .1, 14), M(0xf1efe8), .02, -.66, .07, armL); cupInHand.visible = false;
-const lighterInHand = new THREE.Group(); lighterInHand.position.set(.03, -.7, .06); armL.add(lighterInHand); lighterInHand.visible = !!state.items.liya;
-// scarab tattoo on the left forearm
+/* ---------- player: a jointed Liya with a procedural animator ---------- */
+const skin = M(0xc39079, { r: .72 }), hairM = M(0x3b2a20, { r: .62 }), hairL = M(0x8a6a48, { r: .65 }), blackM = M(0x111113, { r: .6 }), jeans = M(0x1a1a1d, { r: .88 }), satin = M(0xe8e1cf, { r: .35, m: .05 }), shoe = M(0xb6b0a3, { r: .85 });
+const soleM = M(0xc2beb4, { r: .8 }), eyeM = M(0x24180f, { r: .2 }), lipM = M(0xb9756a, { r: .45 }), phoneM = M(0x1a1a1a, { r: .35, m: .5 });
+const lathe = (pts, seg = 22) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+const cap = (r, l, seg = 10) => new THREE.CapsuleGeometry(r, l, 4, seg);
+function jnt(parent, x, y, z, name){ const g = new THREE.Group(); g.position.set(x, y, z); if (name) g.name = name; parent.add(g); return g; }
+function part(geo, mat, x, y, z, parent){ const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
 const scC = document.createElement('canvas'); scC.width = 128; scC.height = 176; { const g = scC.getContext('2d'); g.strokeStyle = g.fillStyle = '#1c2626'; g.lineWidth = 4; g.lineCap = 'round';
   g.beginPath(); g.ellipse(64, 70, 18, 26, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(64, 44); g.lineTo(64, 96); g.stroke(); g.beginPath(); g.arc(64, 38, 9, 0, 7); g.fill();
   for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(64 + sx * 16, 58); g.lineTo(64 + sx * 34, 48); g.lineTo(64 + sx * 40, 36); g.stroke(); g.beginPath(); g.moveTo(64 + sx * 18, 72); g.lineTo(64 + sx * 38, 74); g.stroke(); g.beginPath(); g.moveTo(64 + sx * 16, 86); g.lineTo(64 + sx * 32, 100); g.lineTo(64 + sx * 34, 114); g.stroke();
-    g.beginPath(); g.moveTo(64 + sx * 6, 31); g.quadraticCurveTo(64 + sx * 16, 14, 64 + sx * 26, 18); g.stroke(); } }
-{ const g = scC.getContext('2d'); g.fillStyle = '#1c2626'; g.font = 'italic 600 17px Georgia, serif'; g.textAlign = 'center'; g.fillText('every detail', 64, 144); g.fillText('counts', 64, 164); }
+    g.beginPath(); g.moveTo(64 + sx * 6, 31); g.quadraticCurveTo(64 + sx * 16, 14, 64 + sx * 26, 18); g.stroke(); }
+  g.font = 'italic 600 17px Georgia, serif'; g.textAlign = 'center'; g.fillText('every detail', 64, 144); g.fillText('counts', 64, 164); }
 const scTex = new THREE.CanvasTexture(scC); scTex.colorSpace = THREE.SRGBColorSpace;
-const tattoo = new THREE.Mesh(new THREE.PlaneGeometry(.075, .103), new THREE.MeshStandardMaterial({ map: scTex, transparent: true, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2 }));
-tattoo.position.set(-.047, -.15, .0); tattoo.rotation.y = -Math.PI / 2; armL.add(tattoo);
-const playerMeshes = []; player.traverse(o => o.isMesh && playerMeshes.push(o));
+function buildLiya(o = {}){
+  const top = o.top || blackM, pants = o.pants || jeans, sleeve = o.sleeve || skin, shoeM = o.shoe || shoe;
+  const root = new THREE.Group(); scene.add(root); const R = { root };
+  R.pelvis = jnt(root, 0, .95, 0, 'pelvis');
+  part(lathe([[.0, -.11], [.15, -.1], [.168, -.04], [.162, .05], [.152, .12], [.0, .12]]), pants, 0, 0, 0, R.pelvis).scale.z = .74;
+  { const belt = part(new THREE.TorusGeometry(.154, .012, 6, 28), M(0x2a2622, { r: .5 }), 0, .1, 0, R.pelvis); belt.rotation.x = Math.PI / 2; belt.scale.set(1, .74, 1); }
+  for (const s of [-1, 1]){ const L = s < 0 ? 'L' : 'R';
+    const hip = R['hip' + L] = jnt(R.pelvis, s * .088, -.02, 0, 'hip' + L);
+    part(new THREE.SphereGeometry(.088, 14, 10), pants, 0, 0, 0, hip);
+    part(new THREE.CylinderGeometry(.088, .07, .43, 14), pants, 0, -.215, 0, hip);
+    const knee = R['knee' + L] = jnt(hip, 0, -.43, 0); part(new THREE.SphereGeometry(.07, 12, 8), pants, 0, 0, 0, knee);
+    part(new THREE.CylinderGeometry(.07, .108, .45, 16), pants, 0, -.225, -.005, knee);
+    const ank = R['ank' + L] = jnt(knee, 0, -.41, 0);
+    const sh = part(cap(.05, .15, 12), shoeM, 0, -.05, .05, ank); sh.rotation.x = Math.PI / 2; sh.scale.set(1, 1, .78);
+    part(new THREE.BoxGeometry(.105, .028, .27), soleM, 0, -.086, .05, ank); }
+  R.spine = jnt(R.pelvis, 0, .1, 0, 'spine');
+  part(lathe([[.0, -.04], [.155, -.04], [.142, .04], [.132, .11], [.138, .18], [.146, .24], [0, .24]]), top, 0, 0, 0, R.spine).scale.z = .72;
+  R.chest = jnt(R.spine, 0, .2, 0, 'chest');
+  part(lathe([[.0, -.02], [.146, -.02], [.16, .05], [.166, .1], [.158, .15], [.15, .175], [0, .175]]), top, 0, 0, 0, R.chest).scale.z = .74;
+  part(lathe([[.0, .1], [.15, .1], [.153, .16], [.148, .2], [.13, .235], [.085, .262], [.05, .275], [0, .275]]), o.collar || skin, 0, 0, 0, R.chest).scale.z = .7;
+  if (!o.sleeve) for (const s of [-1, 1]) for (const zz of [.085, -.085]){ const st = part(new THREE.BoxGeometry(.026, .1, .014), top, s * .08, .215, zz, R.chest); st.rotation.x = zz > 0 ? -.35 : .35; }
+  R.neck = jnt(R.chest, 0, .265, 0, 'neck'); part(new THREE.CylinderGeometry(.043, .047, .12, 12), skin, 0, .04, 0, R.neck);
+  R.head = jnt(R.neck, 0, .085, .005, 'head'); const H = R.head;
+  const hd = part(new THREE.SphereGeometry(.108, 24, 18), skin, 0, .095, .008, H); hd.scale.set(.9, 1.07, .98);
+  part(new THREE.SphereGeometry(.07, 14, 10), skin, 0, .04, .03, H).scale.set(.95, .8, 1);                        // jaw
+  part(new THREE.SphereGeometry(.014, 8, 6), skin, 0, .082, .112, H).scale.set(.8, 1.3, 1);                        // nose
+  R.eyes = [-1, 1].map(s => { const e = part(new THREE.SphereGeometry(.015, 10, 8), eyeM, s * .036, .1, .094, H); e.scale.set(1.2, .85, .5); return e; });
+  for (const s of [-1, 1]){ const l = part(new THREE.BoxGeometry(.034, .005, .006), eyeM, s * .037, .112, .1, H); l.rotation.z = -s * .15; }
+  for (const s of [-1, 1]){ const b = part(new THREE.BoxGeometry(.034, .006, .008), hairM, s * .037, .126, .1, H); b.rotation.z = -s * .12; }
+  part(new THREE.SphereGeometry(.018, 10, 6), lipM, 0, .045, .1, H).scale.set(1.25, .42, .5);
+  const hc = part(new THREE.SphereGeometry(.121, 26, 16, 0, Math.PI * 2, 0, 1.78), hairM, 0, .1, -.008, H); hc.rotation.x = -.62;
+  part(new THREE.SphereGeometry(.06, 12, 8), hairM, -.05, .19, .045, H).scale.set(1.2, .5, 1);                    // side part volume
+  for (const s of [-1, 1]){ const f = part(cap(.024, .2, 8), hairL, s * .097, -.01, .035, H); f.scale.set(1, 1, .55); f.rotation.z = s * .08; }
+  R.hair = []; let hp = jnt(H, 0, .06, -.07);
+  [[.2, .17], [.19, .17], [.15, .15]].forEach(([w, l], i) => { const j = jnt(hp, 0, i ? -[.17, .17, .15][i - 1] : 0, 0); const m = part(cap(.035, l, 8), hairM, 0, -l / 2, -.02, j); m.scale.set(w / .07, 1, .65); R.hair.push({ j, a: .12, v: 0, z: 0, vz: 0 }); hp = j; });
+  const phones = part(new THREE.TorusGeometry(.128, .016, 8, 26, Math.PI), phoneM, 0, .1, -.005, H); R.phones = phones;
+  for (const s of [-1, 1]){ const c = part(new THREE.CylinderGeometry(.044, .044, .034, 16), phoneM, s * .118, .085, .0, H); c.rotation.z = Math.PI / 2; part(new THREE.CylinderGeometry(.03, .03, .036, 12), M(0x3a3a3a, { r: .9 }), s * .114, .085, .0, H).rotation.z = Math.PI / 2; }
+  for (const s of [-1, 1]){ const L = s < 0 ? 'L' : 'R';
+    const sh = R['arm' + L] = jnt(R.chest, s * .168, .225, 0, 'arm' + L); part(new THREE.SphereGeometry(.047, 12, 10), sleeve, 0, -.012, 0, sh).scale.set(.9, 1, 1);
+    part(cap(.038, .2, 10), sleeve, 0, -.135, 0, sh);
+    const el = R['elbow' + L] = jnt(sh, 0, -.27, 0); part(new THREE.SphereGeometry(.035, 10, 8), sleeve, 0, 0, 0, el); part(cap(.032, .19, 10), o.cuff || sleeve, 0, -.12, 0, el);
+    const hn = R['hand' + L] = jnt(el, 0, -.25, 0); part(new THREE.SphereGeometry(.033, 10, 8), skin, 0, -.055, .006, hn).scale.set(.75, 1.45, .55);
+    const th = part(cap(.011, .035, 6), skin, -s * .018, -.035, .022, hn); th.rotation.z = -s * .5;
+    R['grip' + L] = jnt(hn, 0, .52, 0); }
+  if (!o.pilot){
+    const tat = new THREE.Mesh(new THREE.CylinderGeometry(.0395, .0395, .1, 12, 1, true, -Math.PI / 2 - .48, .96), new THREE.MeshStandardMaterial({ map: scTex, transparent: true, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2 }));
+    tat.position.y = -.1; R.armL.add(tat); R.tattoo = tat;
+    R.mp3 = part(new THREE.BoxGeometry(.045, .075, .014), M(0x2d2d2d, { r: .3, m: .6 }), .0, -.62, .035, R.gripR); part(new THREE.CircleGeometry(.012, 14), M(0xbfbfbf, { m: .7, r: .3 }), 0, -.635, .043, R.gripR);
+    const charm = jnt(R.pelvis, .15, .07, .085); part(new THREE.CylinderGeometry(.004, .004, .07), M(0xc9c9c9, { r: .3, m: .9 }), 0, -.02, 0, charm); part(new THREE.SphereGeometry(.028, 12, 10), M(0xc9bcae, { r: .7 }), 0, -.08, 0, charm); part(new THREE.BoxGeometry(.04, .045, .03), M(0x4f86b5, { r: .7 }), 0, -.125, 0, charm); R.charm = charm;
+    const wg = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 14 }, () => new THREE.Vector3())); R.wire = new THREE.Line(wg, new THREE.LineBasicMaterial({ color: 0xe8e8e8 })); R.wire.frustumCulled = false; scene.add(R.wire);
+  }
+  R.meshes = []; root.traverse(m => m.isMesh && R.meshes.push(m));
+  R.A = { ph: 0, spd: 0, idle: 0, var: null, varT: 0, nextVar: 6, blink: 3, bl: 0, lookY: 0, lookX: 0, lean: 0, leanF: 0, prevRot: 0, prevSpd: 0, gest: null, t: Math.random() * 10 };
+  return R;
+}
+const LIYA = buildLiya(); const player = LIYA.root; player.position.set(0, 0, 8);
+const { hipL, hipR, armL, armR, gripL, gripR } = LIYA;
+const cupInHand = part(new THREE.CylinderGeometry(.045, .035, .1, 14), M(0xf1efe8), .02, -.66, .07, gripL); cupInHand.visible = false;
+const lighterInHand = new THREE.Group(); lighterInHand.position.set(.03, -.7, .06); gripL.add(lighterInHand); lighterInHand.visible = !!state.items.liya;
+const playerMeshes = LIYA.meshes;
+
+/* procedural animation: every joint is posed from scratch each frame, then actions may override the shoulders */
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const POSE_KEYS = 'py px pw pz sx sy sz cx cy cz nx ny hx hy hz lhx lhy lhz lk la rhx rhy rhz rk ra lsx lsy lsz le lw rsx rsy rsz re rw'.split(' ');
+const newPose = () => { const p = {}; POSE_KEYS.forEach(k => p[k] = 0); return p; };
+const blendInto = (p, q, w) => { if (w <= 0) return; for (const k in q) p[k] += (q[k] - p[k]) * w; };
+const tmpQ = new THREE.Quaternion(), tmpM4 = new THREE.Matrix4(), vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
+// aim a two-bone leg: thigh along d, shin along s (both in pelvis space); the knee bends towards -z of the thigh frame
+function aimLeg(hip, knee, d, s){ d = vA.copy(d).normalize(); s = vB.copy(s).normalize(); const y = d.clone().negate(); const z = s.clone().addScaledVector(d, -s.dot(d)).normalize().negate(); const x = new THREE.Vector3().crossVectors(y, z);
+  hip.quaternion.setFromRotationMatrix(tmpM4.makeBasis(x, y, z)); knee.rotation.set(Math.acos(Math.max(-1, Math.min(1, d.dot(s)))), 0, 0); }
+function poseLiya(R, dt, I){
+  const A = R.A; A.t += dt; const t = A.t;
+  // locomotion state
+  const spd = I.speed || 0; A.spd += (spd - A.spd) * Math.min(1, dt * 8); const v = A.spd;
+  const acc = (v - A.prevSpd) / Math.max(dt, 1e-3); A.prevSpd = v; A.leanF += (Math.max(-.25, Math.min(.25, acc * .03)) - A.leanF) * Math.min(1, dt * 5);
+  let dr = R.root.rotation.y - A.prevRot; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); A.prevRot = R.root.rotation.y; const turn = dr / Math.max(dt, 1e-3);
+  A.lean += (Math.max(-.22, Math.min(.22, -turn * v * .012)) - A.lean) * Math.min(1, dt * 6);
+  const cad = 1.6 + v * .19; if (v > .2) A.ph += dt * Math.PI * cad; const mv = sm(.15, 1.6, v), run = sm(3.2, 8.5, v);
+  const P = newPose(), s = Math.sin(A.ph), c = Math.cos(A.ph);
+  // idle base: breathing + weight shift
+  const br = Math.sin(t * 1.6), ws = Math.sin(t * .37);
+  P.cx = -.025 * br; P.nx = .02 * br; P.pz = .035 * ws * (1 - mv); P.sz = -.03 * ws * (1 - mv); P.lk = .05 + .05 * Math.max(0, ws); P.rk = .05 + .05 * Math.max(0, -ws); P.la = -P.lk * .9; P.ra = -P.rk * .9; P.py = -.006 * Math.abs(ws);
+  P.lhx = -.02; P.rhx = -.02; P.lhz = -.03 - .02 * ws; P.rhz = .03 - .02 * ws;
+  P.lsz = -.1 - .015 * br; P.rsz = .1 + .015 * br; P.le = -.18; P.re = -.22; P.lsx = .03; P.rsx = .03;
+  // locomotion
+  if (mv > 0){ const L = newPose(); const F = .42 + .5 * run, B = .32 + .25 * run;
+    const th = x => -x * (x > 0 ? F : B), kn = (ph) => { const cc = Math.cos(ph + .5); return .08 + (.85 + 1.15 * run) * Math.pow(Math.max(0, cc), 1.3) + .14 * Math.max(0, -Math.cos(ph)); };
+    L.lhx = th(s); L.rhx = th(-s); L.lk = kn(A.ph); L.rk = kn(A.ph + Math.PI);
+    L.la = -(L.lhx + L.lk) * .8 + .25 * Math.max(0, Math.cos(A.ph)); L.ra = -(L.rhx + L.rk) * .8 + .25 * Math.max(0, -Math.cos(A.ph));
+    L.lhz = -.03; L.rhz = .03;
+    L.py = (1 - run) * .028 * (Math.abs(c) - 1) + run * (.045 * (Math.abs(s) - 1) - .03);
+    L.pw = .12 * s * (1 - run * .4); L.pz = .035 * s; L.cy = -.17 * s; L.sx = .05 + .16 * run + A.leanF; L.sz = A.lean * .6; L.pz += A.lean * .5;
+    L.hx = -(L.sx) * .7; L.hy = .14 * s; L.cx = .02 * run;
+    const aA = .38 + .3 * run; L.lsx = aA * s; L.rsx = -aA * s; L.lsz = -.12; L.rsz = .12;
+    L.le = -(.3 + 1.05 * run) - .35 * Math.max(0, -L.lsx); L.re = -(.3 + 1.05 * run) - .35 * Math.max(0, -L.rsx);
+    blendInto(P, L, mv); }
+  // head look-at (an interactable, the other Liya, the camera in a cutscene)
+  let ly = 0, lx = 0; if (I.look){ R.root.updateMatrixWorld(); const lp = R.root.worldToLocal(vC.copy(I.look)); ly = Math.atan2(lp.x, lp.z); lx = -Math.atan2(lp.y - 1.6, Math.hypot(lp.x, lp.z)); if (Math.abs(ly) > 1.6) ly = 0; ly = Math.max(-1.05, Math.min(1.05, ly)); lx = Math.max(-.35, Math.min(.4, lx)); }
+  A.lookY += (ly - A.lookY) * Math.min(1, dt * 3.5); A.lookX += (lx - A.lookX) * Math.min(1, dt * 3.5);
+  P.cy += A.lookY * .2; P.ny += A.lookY * .35; P.hy += A.lookY * .45; P.hx += A.lookX * .7; P.nx += A.lookX * .3;
+  // idle variations: check the mp3, fix the headphones, stretch, look around, groove
+  if (v < .3 && !I.sit && !I.busy){ A.idle += dt; if (!A.var && A.idle > A.nextVar && R.mp3){ A.var = ['mp3', 'phones', 'stretch', 'look', 'groove'][Math.floor(Math.random() * 5)]; A.varT = 0; } }
+  else { A.idle = 0; if (A.var) A.varT = Math.max(A.varT, 99); }
+  if (A.var){ const D = { mp3: 3.4, phones: 2.4, stretch: 2.8, look: 4.2, groove: 4.5 }[A.var]; A.varT += dt; const T = A.varT; const w = Math.min(sm(0, .45, T), 1 - sm(D - .5, D, T));
+    const Q = {};
+    if (A.var === 'mp3'){ Q.rsx = -.55; Q.rsz = .05; Q.re = -1.75; Q.rw = .2; Q.hx = .38; Q.nx = .15; Q.hy = -.12; }
+    else if (A.var === 'phones'){ Q.lsx = -.35; Q.lsz = -1.25; Q.le = -2.35; Q.hz = .12; Q.hx = .05; }
+    else if (A.var === 'stretch'){ Q.lsx = -2.85; Q.rsx = -2.85; Q.lsz = .15; Q.rsz = -.15; Q.le = -.25; Q.re = -.25; Q.cx = -.12; Q.hx = -.2; Q.py = .02; Q.la = .25; Q.ra = .25; }
+    else if (A.var === 'look'){ const k = Math.sin(T / D * Math.PI * 2); Q.hy = k * .8; Q.ny = k * .3; Q.cy = k * .12; }
+    else { const b = Math.sin(t * 7.2); Q.hx = .1 * b; Q.nx = .04 * b; Q.py = -.012 * Math.abs(b); Q.lk = .12 * Math.abs(b) + .06; Q.rk = Q.lk; Q.pz = .04 * Math.sin(t * 3.6); Q.cz = -.05 * Math.sin(t * 3.6); }
+    blendInto(P, Q, Math.max(0, w)); if (T >= D){ A.var = null; A.idle = 0; A.nextVar = 6 + Math.random() * 8; } }
+  // seated poses
+  if (I.sit === 'bench' || I.sit === 'swing' || I.sit === 'boat'){ const Q = { lhx: -1.5, rhx: -1.5, lk: 1.5, rk: 1.5, la: 0, ra: 0, lhz: -.06, rhz: .06, sx: .05, lsx: -.12, rsx: -.12, le: -.95, re: -.95, lsz: .08, rsz: -.08, lw: .3, rw: .3, py: 0 };
+    if (I.sit === 'swing'){ const k = Math.sin(t * 1.8); Q.lk = Q.rk = 1.3 - k * .75; Q.sx = -.12 * k; Q.lsx = Q.rsx = -.25; Q.lsz = -.35; Q.rsz = .35; Q.le = Q.re = -1.95; }
+    blendInto(P, Q, 1); }
+  if (I.sit === 'lotus'){ blendInto(P, { lsx: -.42, rsx: -.42, lsz: -.25, rsz: .25, le: -.75, re: -.75, sx: -.02, cx: -.04 * br - .02, hx: .12, py: 0 }, 1); }
+  // gestures: reach for a door handle, wave, talk
+  if (A.gest){ A.gest.t += dt; const g = A.gest, T = g.t; if (g.k === 'reach'){ const w = Math.min(sm(0, .22, T), 1 - sm(.55, .85, T)); blendInto(P, { rsx: -1.25, rsz: .05, re: -.35, cy: .12, hx: .15 }, w); if (T > .85) A.gest = null; } }
+  if (I.wave){ blendInto(P, { rsx: -2.55, rsz: .35, re: -.55 + Math.sin(t * 9) * .32, hz: -.06 }, 1); }
+  if (I.talk){ const k = Math.sin(t * 2.6); blendInto(P, { rsx: -.55 + .1 * k, rsz: .2, re: -1.35 + .25 * Math.sin(t * 3.3), lsx: -.25, le: -.6, hx: P.hx + .07 * Math.sin(t * 5.1), hz: .05 * Math.sin(t * 1.7) }, I.talk); }
+  if (I.nod){ P.hx += .08 * Math.max(0, Math.sin(t * 3)); }
+  if (I.busy){ P.le = Math.max(P.le, -.3); P.re = Math.max(P.re, -.3); }
+  // blink
+  A.blink -= dt; if (A.blink < 0){ A.bl = .14; A.blink = 2 + Math.random() * 4; } A.bl = Math.max(0, A.bl - dt); const eo = A.bl > 0 ? .12 : 1; R.eyes.forEach(e => e.scale.y = .8 * eo);
+  // apply
+  R.pelvis.position.y = .95 + P.py; R.pelvis.rotation.set(P.px, P.pw, P.pz);
+  R.spine.rotation.set(P.sx, P.sy - P.pw * .5, P.sz); R.chest.rotation.set(P.cx, P.cy - P.pw * .4, P.cz - P.pz * .7); R.neck.rotation.set(P.nx, P.ny, 0); R.head.rotation.set(P.hx, P.hy, P.hz - P.pz * .3);
+  if (I.sit === 'lotus'){ aimLeg(R.hipL, R.kneeL, vC.set(-.55, -.02, .8), new THREE.Vector3(.95, -.05, -.25)); aimLeg(R.hipR, R.kneeR, new THREE.Vector3(.55, .02, .8), new THREE.Vector3(-.95, -.0, -.3)); R.ankL.rotation.set(0, .9, 0); R.ankR.rotation.set(0, -.9, 0); }
+  else { R.hipL.rotation.set(P.lhx, P.lhy, P.lhz); R.kneeL.rotation.set(P.lk, 0, 0); R.ankL.rotation.set(P.la, 0, 0); R.hipR.rotation.set(P.rhx, P.rhy, P.rhz); R.kneeR.rotation.set(P.rk, 0, 0); R.ankR.rotation.set(P.ra, 0, 0); }
+  R.armL.rotation.set(P.lsx, P.lsy, P.lsz); R.elbowL.rotation.set(P.le, 0, 0); R.handL.rotation.set(P.lw, 0, 0);
+  R.armR.rotation.set(P.rsx, P.rsy, P.rsz); R.elbowR.rotation.set(P.re, 0, 0); R.handR.rotation.set(P.rw, 0, 0);
+  // hair: damped springs that hang with gravity, trail when running and swing with turns
+  const pitch = P.px + P.sx + P.cx + P.nx + P.hx; let acc2 = 0;
+  R.hair.forEach((h, i) => { const tgt = (i ? .02 : .14 - pitch) + run * .25 * (i + 1) / 2 + A.leanF * .6 + Math.abs(s) * .05 * mv; const tz = -A.lean * 1.2 * (i + 1) * .5 - acc2;
+    h.v += ((tgt - h.a) * 60 - h.v * 9) * dt; h.a += h.v * dt; h.a = Math.max(i ? -.15 : -.05 - pitch * 0, h.a); h.vz += ((tz - h.z) * 50 - h.vz * 8) * dt; h.z += h.vz * dt;
+    h.j.rotation.set(h.a, 0, h.z); acc2 += h.z * .3; });
+}
+const wireTmp = Array.from({ length: 14 }, () => new THREE.Vector3()), wA = new THREE.Vector3(), wB = new THREE.Vector3();
+function updateWire(R){ if (!R.wire) return; R.wire.visible = R.meshes[0].visible; if (!R.wire.visible) return; R.root.updateMatrixWorld(true);
+  R.mp3.getWorldPosition(wA); wA.y += .035; R.head.localToWorld(wB.set(.08, .02, -.02)); const mid = wA.clone().lerp(wB, .5); mid.y -= .12; R.root.localToWorld(vC.set(0, 0, .09)).sub(R.root.position); mid.add(vC);
+  const cur = new THREE.QuadraticBezierCurve3(wA, mid, wB); const pa = R.wire.geometry.attributes.position; for (let i = 0; i < 14; i++){ cur.getPoint(i / 13, wireTmp[i]); pa.setXYZ(i, wireTmp[i].x, wireTmp[i].y, wireTmp[i].z); } pa.needsUpdate = true; }
 
 /* ---------- controls ---------- */
 const keys = {}; let yaw = Math.PI, pitch = -.12, dist = 4.2, fp = false;
@@ -1157,15 +1271,14 @@ const prop2 = plane2.children[plane.children.indexOf(prop)];
   const pp = plane2.position; solids.push({ minX: pp.x - 1.4, maxX: pp.x + 1.4, minZ: pp.z - 1.4, maxZ: pp.z + 1.4, bottom: 0 }); }
 // the other Liya: same person, flight jacket, olive trousers, aviator cap and scarf
 cupInHand.name = 'cup'; lighterInHand.name = 'lighter';
-const npc = player.clone(true); npc.position.set(SECRET.x, 0, SECRET.z); scene.add(npc);
-{ const jacket = M(0x5a3b26, { r: .55 }), olive = M(0x3a4630, { r: .85 });
-  npc.traverse(o => { if (['cup', 'lighter', 'rod'].includes(o.name)) o.visible = false; if (o.isMesh){ o.visible = o.visible && true; if (o.material === blackM) o.material = jacket; else if (o.material === jeans) o.material = olive; } });
-  npc.traverse(o => { if (o.isMesh && !['cup', 'lighter', 'rod'].includes(o.parent && o.parent.name) && o.name !== 'cup') o.visible = o.visible; });
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(.085, .04, 8, 16), M(0xf1efe8, { r: .8 })); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.56; npc.add(scarf);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(.135, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), jacket); cap.position.y = 1.74; npc.add(cap);
-  for (const sx of [-1, 1]){ const gg = new THREE.Mesh(new THREE.TorusGeometry(.035, .012, 6, 14), M(0x2a2a2a, { m: .6, r: .3 })); gg.position.set(sx * .045, 1.82, .1); npc.add(gg); }
+const npcJacket = M(0x5a3b26, { r: .55 }), npcOlive = M(0x3a4630, { r: .85 });
+const NPC = buildLiya({ top: npcJacket, sleeve: npcJacket, pants: npcOlive, shoe: M(0x3b2a1e, { r: .7 }), collar: npcJacket, pilot: true }); const npc = NPC.root; npc.position.set(SECRET.x, 0, SECRET.z);
+{ const scarf = new THREE.Mesh(new THREE.TorusGeometry(.06, .035, 8, 16), M(0xf1efe8, { r: .8 })); scarf.rotation.x = Math.PI / 2; scarf.position.y = .02; NPC.neck.add(scarf);
+  const tail = new THREE.Mesh(cap(.025, .16, 6), M(0xf1efe8, { r: .8 })); tail.position.set(.05, -.08, .07); tail.rotation.z = .3; NPC.neck.add(tail);
+  NPC.phones.visible = false; NPC.head.children.forEach(c => { if (c.isMesh && (c.material === phoneM || (c.geometry.type === 'CylinderGeometry' && Math.abs(c.position.x) > .1))) c.visible = false; });
+  const cp = new THREE.Mesh(new THREE.SphereGeometry(.128, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), npcJacket); cp.position.set(0, .1, -.008); cp.rotation.x = -.2; NPC.head.add(cp);
+  for (const sx of [-1, 1]){ const gg = new THREE.Mesh(new THREE.TorusGeometry(.03, .01, 6, 14), M(0x2a2a2a, { m: .6, r: .3 })); gg.position.set(sx * .038, .19, .095); gg.rotation.x = -.5; NPC.head.add(gg); }
   solids.push({ minX: SECRET.x - .35, maxX: SECRET.x + .35, minZ: SECRET.z - .35, maxZ: SECRET.z + .35, bottom: 0 }); }
-const npcArmR = npc.children[player.children.indexOf(armR)];
 let npcWave = 0, prop2Spin = !!state.found.road;
 function updateClearing(dt){
   const now = performance.now() / 1000;
@@ -1173,9 +1286,8 @@ function updateClearing(dt){
   flames.forEach((f, i) => { f.scale.set(1 + Math.sin(now * 13 + i) * .12, 1 + Math.sin(now * 9 + i * 2) * .2, 1); });
   fireLight.intensity = 7 + Math.sin(now * 17) * 1.2 + Math.sin(now * 7.3) * 1;
   if (prop2Spin) prop2.rotation.x += dt * 45;
-  npc.children.forEach(c => { if (c === npcArmR) c.rotation.x = npcWave > 0 ? -2.7 + Math.sin(now * 9) * .25 : 0; });
   npcWave = Math.max(0, npcWave - dt);
-  npc.position.y = Math.sin(now * 1.6) * .006;
+  if (Math.hypot(player.position.x - npc.position.x, player.position.z - npc.position.z) < 45) poseLiya(NPC, dt, { wave: npcWave > 0, talk: cine && cine.typing ? 1 : 0, look: vB.set(player.position.x, player.position.y + 1.6, player.position.z).clone() });
   if (!cine){ const d = Math.hypot(player.position.x - npc.position.x, player.position.z - npc.position.z);
     if (d < 9){ const target = Math.atan2(player.position.x - npc.position.x, player.position.z - npc.position.z); let a = target - npc.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); npc.rotation.y += a * Math.min(1, dt * 3); } }
 }
@@ -1222,10 +1334,10 @@ addI(new THREE.Vector3(SECRET.x, 0, SECRET.z), 3.6, () => state.found.road ? 'p_
 
 /* ---------- after the meeting: chop wood, water the garden, eat what grew ---------- */
 const STUMP = C(2, -2.5), BEDS = C(-.5, -8.2);
-const axeHand = new THREE.Group(); axeHand.visible = false; armR.add(axeHand); axeHand.position.set(0, -.62, .05);
+const axeHand = new THREE.Group(); axeHand.visible = false; gripR.add(axeHand); axeHand.position.set(0, -.62, .05);
 { const h = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .55), M(0x8a6a48)); h.position.y = -.2; h.rotation.x = Math.PI / 2; axeHand.add(h);
   const b = new THREE.Mesh(new THREE.BoxGeometry(.04, .12, .16), M(0x9a9ea2, { m: .8, r: .3 })); b.position.set(0, -.2, .27); axeHand.add(b); }
-const canHand = new THREE.Group(); canHand.visible = false; armR.add(canHand); canHand.position.set(0, -.66, .08);
+const canHand = new THREE.Group(); canHand.visible = false; gripR.add(canHand); canHand.position.set(0, -.66, .08);
 { const body = new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, .16, 14), M(0x4f7d5a, { r: .5, m: .3 })); canHand.add(body);
   const sp = new THREE.Mesh(new THREE.CylinderGeometry(.012, .018, .22, 8), M(0x4f7d5a, { r: .5, m: .3 })); sp.rotation.x = 1.1; sp.position.set(0, .05, .14); canHand.add(sp); }
 const drops = []; for (let i = 0; i < 14; i++){ const d = new THREE.Mesh(new THREE.SphereGeometry(.02, 6, 4), new THREE.MeshBasicMaterial({ color: 0x9fd3ff })); d.visible = false; scene.add(d); drops.push(d); }
@@ -1760,8 +1872,8 @@ const monkeys = [];
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .35), fur); arm.position.set(.16, .32, 0); m.add(arm); m.arm = arm;
     const tail = new THREE.Mesh(new THREE.TorusGeometry(.12, .025, 6, 14, Math.PI * 1.4), fur); tail.position.set(0, .05, -.18); m.add(tail);
     m.lookAt(0, .95, 0); m.rotateY(Math.PI); balloon.add(m); monkeys.push(m); }); }
-const rod = new THREE.Mesh(new THREE.CylinderGeometry(.008, .014, 1.6), M(0x2a2a2a)); rod.position.set(0, -1.4, 0); rod.visible = false; armR.add(rod);
-const rodTip = new THREE.Object3D(); rodTip.position.set(0, -2.2, 0); armR.add(rodTip);
+const rod = new THREE.Mesh(new THREE.CylinderGeometry(.008, .014, 1.6), M(0x2a2a2a)); rod.position.set(0, -1.4, 0); rod.visible = false; gripR.add(rod);
+const rodTip = new THREE.Object3D(); rodTip.position.set(0, -2.2, 0); gripR.add(rodTip);
 const ropeGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
 const rope = new THREE.Line(ropeGeo, new THREE.LineBasicMaterial({ color: 0xe8e8e8 })); rope.frustumCulled = false; rope.visible = false; scene.add(rope);
 const setRope = (a, b) => { ropeGeo.attributes.position.setXYZ(0, a.x, a.y, a.z); ropeGeo.attributes.position.setXYZ(1, b.x, b.y, b.z); ropeGeo.attributes.position.needsUpdate = true; };
@@ -1988,7 +2100,7 @@ function achieve(key){ if (state.ach[key]) return; state.ach[key] = 1; save(); S
   document.getElementById('toastT').textContent = t(key); const el = document.getElementById('toast'); el.querySelector('b').textContent = t('ach'); el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 3600); }
 
 let nearest = null;
-function act(){ if (nearest) nearest.act(); }
+function act(){ if (nearest){ if (!sitting && !ride) LIYA.A.gest = { k: 'reach', t: 0 }; nearest.act(); } }
 
 // debug panel
 const dbgTime = document.getElementById('dbgTime'), dbgAuto = document.getElementById('dbgAuto'), dbgW = document.getElementById('dbgW');
@@ -2086,7 +2198,7 @@ let stepPhase = 0;
 
 /* ================= loop ================= */
 let started = false;
-const clock = new THREE.Clock(); const rc = new THREE.Raycaster(); const tmpV = new THREE.Vector3(); let walkT = 0, wasIn = false, hudT = 0;
+const clock = new THREE.Clock(); const rc = new THREE.Raycaster(); const tmpV = new THREE.Vector3(); let curSpeed = 0, wasIn = false, hudT = 0;
 function frame(){
   const dt = Math.min(clock.getDelta(), .05);
   // movement
@@ -2107,15 +2219,14 @@ function frame(){
     player.position.z += vz * speed * dt; if (!walkable(player.position)) player.position.z = oz;
     collide(player.position); if (!walkable(player.position)) { player.position.x = ox; player.position.z = oz; }
     const target = fp ? yaw : Math.atan2(vx, vz); let d = target - player.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); player.rotation.y += d * Math.min(1, dt * 10);
-    walkT += dt * speed * 2.2;
-    const ph = Math.floor(walkT / Math.PI); if (ph !== stepPhase){ stepPhase = ph; Sound.fx('step-' + surface()); }
-  } else walkT *= .9;
+    curSpeed = speed;
+  } else curSpeed = 0;
   if (fp) player.rotation.y = yaw;
-  const sw = Math.sin(walkT) * Math.min(1, len) * .55;
-  hipL.rotation.x = sw; hipR.rotation.x = -sw; armL.rotation.x = -sw * .8; armR.rotation.x = sw * .8;
-  if (!ride) player.position.y = sitting ? -.45 : Math.abs(Math.sin(walkT)) * .035 * Math.min(1, len);
-  if (sitting || (ride && ride.seated)) hipL.rotation.x = hipR.rotation.x = -1.45;
-  if (sitting) armL.rotation.x = armR.rotation.x = -.3;
+  { let lk = null; if (cine) lk = vC.set(npc.position.x, 1.6, npc.position.z).clone(); else if (Math.hypot(player.position.x - npc.position.x, player.position.z - npc.position.z) < 8) lk = new THREE.Vector3(npc.position.x, 1.6, npc.position.z); else if (nearest && !sitting) lk = new THREE.Vector3(nearest.pos.x, 1.1, nearest.pos.z);
+    const seat = ride && ride.seated ? 'boat' : swingOn ? 'swing' : breathing ? 'lotus' : sitting ? 'bench' : null;
+    poseLiya(LIYA, dt, { speed: seat ? 0 : curSpeed, sit: seat, look: lk, busy: !!act_ || !!ride, nod: cine && !cine.typing });
+    const ph = Math.floor(LIYA.A.ph / Math.PI); if (ph !== stepPhase){ stepPhase = ph; if (curSpeed > .3) Sound.fx('step-' + surface()); } }
+  if (!ride && !swingOn) player.position.y = sitting ? (breathing ? -.63 : -.45) : 0;
   if (ride) updateRide(dt);
   if (balloonAway){ balloon.position.y += dt * 7; balloon.rotation.y += dt * .3; if (balloon.position.y > 80){ balloon.visible = false; balloonAway = false; } }
   updateWater(performance.now() / 1000); spinShelf(dt); updateClearing(dt); updateActivities(dt); updateDistricts(dt); if (planeRunning) prop.rotation.x += dt * 45;
@@ -2132,6 +2243,7 @@ function frame(){
     camera.position.copy(target).addScaledVector(dir, -d); camera.position.y = Math.max(ride || player.position.y < -.5 ? -.7 : .25, camera.position.y);
     camera.lookAt(target.clone().addScaledVector(dir, 2));
   }
+  updateWire(LIYA);
   if (cine) cineCam(dt);
   if (cockpitOpen) cockpitCam(dt);
   objArrow();
@@ -2173,7 +2285,7 @@ document.getElementById('enter').onclick = () => {
   setTimeout(() => { document.getElementById('toastT').textContent = lang === 'ru' ? 'Зайди в зелёную дверь справа. Пирс — дальше, за домами' : 'Go through the green door on the right. The pier is further, past the houses'; const el = document.getElementById('toast'); el.querySelector('b').textContent = lang === 'ru' ? 'Подсказка' : 'Hint'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; el.querySelector('b').textContent = t('ach'); }, 4200); }, 1200);
 };
 applyLang();
-window.__world = { ckClickAt: (kind, i) => { const m = ckTargets.find(o => o.userData.ck.kind === kind && (i === undefined || o.userData.ck.i === i)); const v = new THREE.Vector3(); m.getWorldPosition(v); v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, solids, walkable, collide, player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
+window.__world = { rig: () => LIYA, setDist: d => dist = d, ckClickAt: (kind, i) => { const m = ckTargets.find(o => o.userData.ck.kind === kind && (i === undefined || o.userData.ck.i === i)); const v = new THREE.Vector3(); m.getWorldPosition(v); v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, solids, walkable, collide, player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
 setInterval(() => { if (started) track('heartbeat_30s'); }, 30000);
 </script>
 </body>
