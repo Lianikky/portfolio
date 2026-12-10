@@ -1912,6 +1912,14 @@ function updateDistricts(dt){
 }
 
 
+// wind for laundry: hanging cloth swings more the lower it hangs below the line
+let buildCar = null; const LIFEU = { uTime: { value: 0 }, uWind: { value: .5 } };
+function windCloth(m){ m.onBeforeCompile = sh => { Object.assign(sh.uniforms, LIFEU);
+  sh.vertexShader = 'uniform float uTime, uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    float hang = clamp((2.22 - position.y) / .9, 0., 1.); hang *= hang;
+    transformed += objectNormal * hang * uWind * (sin(uTime * 2.1 + position.x * 2.3 + position.z * 1.7) * .16 + sin(uTime * 5.3 + position.x * 7. + position.y * 5.) * .04);
+    transformed.y += hang * uWind * .02 * sin(uTime * 3.1 + position.x);`); };
+  m.customProgramCacheKey = () => 'windcloth'; return m; }
 /* ================= yards and the street: road to the pier, cars, poles and wires, sheds, laundry, sandbox ================= */
 const YARD_LAWNS = [[-46, -12, -35, 30], [-23, -59, -6, -50], [3, -59, 25, -50]], YARD_CUT = [[-45.2, -10.2, -36.8, 2.2], [6.2, -56.8, 9.8, -53.2]];
 { const YG = new THREE.Group(); scene.add(YG); const S = (x0, z0, x1, z1) => solids.push({ minX: Math.min(x0, x1), maxX: Math.max(x0, x1), minZ: Math.min(z0, z1), maxZ: Math.max(z0, z1), bottom: 0 });
@@ -1920,7 +1928,7 @@ const YARD_LAWNS = [[-46, -12, -35, 30], [-23, -59, -6, -50], [3, -59, 25, -50]]
   const plank = (col) => M(col, { r: .9, x: withTex('wood', { ns: 1.3 }) }), metalRoof = M(0x5b6064, { r: .6, m: .5 }), soilM = M(0x3b2b1f, { r: 1 });
   const uvScaled = (geo, w, d, tex) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 4 / tex.repeat.x, uv.getY(i) * d / 4 / tex.repeat.y); return geo; };
   // road along the shore: asphalt, markings, curbs, sidewalks, zebra to the pier
-  const RX0 = 41, RX1 = 47, RZ0 = -95, RZ1 = 94, rl = RZ1 - RZ0, rc = (RZ0 + RZ1) / 2;
+  const RX0 = 41, RX1 = 47, RZ0 = -190, RZ1 = 190, rl = RZ1 - RZ0, rc = (RZ0 + RZ1) / 2;
   const roadM = M(0x3d3f3e, { r: .85, x: withTex('asphalt', { ns: 1 }) });
   { const r = new THREE.Mesh(PL(RX1 - RX0, rl), roadM); r.rotation.x = -Math.PI / 2; r.position.set((RX0 + RX1) / 2, .014, rc); r.receiveShadow = true; scene.add(r); }
   for (let z = RZ0 + 2; z < RZ1 - 2; z += 6) if (Math.abs(z - 9) > 3) P(YG, BX(.13, .005, 3), paintW, 44, .018, z);
@@ -1929,7 +1937,7 @@ const YARD_LAWNS = [[-46, -12, -35, 30], [-23, -59, -6, -50], [3, -59, 25, -50]]
   for (const [cx, w] of [[39.8, 2.4], [48.2, 2.4]]){ const g = uvScaled(PL(w, rl), w, rl, paveTX.map); const sw = new THREE.Mesh(g, paveMat); sw.rotation.x = -Math.PI / 2; sw.position.set(cx, .03, rc); sw.receiveShadow = true; scene.add(sw); }
   for (const cx of [RX0, RX1]) P(YG, BX(.18, .14, rl), curbMat0, cx, .07, rc);
   // parked cars: a boxy generic sedan of the era, no brand
-  function car(x, z, ry, col){ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; YG.add(g); const bm = M(col, { r: .35, m: .35, x: { envMapIntensity: 1.3 } });
+  function carBody(col){ const g = new THREE.Group(); const bm = M(col, { r: .35, m: .35, x: { envMapIntensity: 1.3 } });
     P(g, BX(1.66, .5, 4.3), bm, 0, .62, 0); P(g, BX(1.58, .1, 1.3), bm, 0, .9, 1.45); P(g, BX(1.58, .1, 1.0), bm, 0, .9, -1.6);
     P(g, BX(1.5, .5, 2.0), glassC, 0, 1.18, -.15); P(g, BX(1.56, .07, 1.9), bm, 0, 1.46, -.15);
     for (const sx of [-.74, .74]) for (const sz of [.84, -1.12]) P(g, BX(.07, .5, .09), bm, sx, 1.18, sz); for (const sx of [-.74, .74]) P(g, BX(.07, .5, .09), bm, sx, 1.18, -.15);
@@ -1937,27 +1945,29 @@ const YARD_LAWNS = [[-46, -12, -35, 30], [-23, -59, -6, -50], [3, -59, 25, -50]]
     for (const sx of [-.55, .55]){ P(g, new THREE.CylinderGeometry(.1, .1, .05, 14), headM, sx, .72, 2.16, Math.PI / 2, 0, 0); P(g, BX(.3, .12, .04), tailM, sx, .74, -2.16); }
     P(g, BX(.5, .12, .02), paintW, 0, .5, 2.24); P(g, BX(.5, .12, .02), paintW, 0, .5, -2.24);
     for (const sx of [-.78, .78]) for (const sz of [1.35, -1.35]){ P(g, new THREE.CylinderGeometry(.31, .31, .2, 16), rubber, sx, .31, sz, 0, 0, Math.PI / 2); P(g, new THREE.CylinderGeometry(.17, .17, .21, 12), chrome, sx, .31, sz, 0, 0, Math.PI / 2); }
-    mergeGroup(g); const q = Math.abs(Math.sin(ry)) > .5; S(x - (q ? 2.2 : .9), z - (q ? .9 : 2.2), x + (q ? 2.2 : .9), z + (q ? .9 : 2.2)); }
-  car(42.2, -40, 0, 0xd8c8a2); car(42.2, -27.5, Math.PI, 0x8fb2c4); car(42.2, 24, 0, 0x7a2430); car(45.8, -8, Math.PI, 0xe8e6de); car(42.2, 36, Math.PI, 0x3d5a46);
+    mergeGroup(g); return g; }
+  buildCar = carBody;
+  function car(x, z, ry, col){ const g = carBody(col); g.position.set(x, 0, z); g.rotation.y = ry; YG.add(g); const q = Math.abs(Math.sin(ry)) > .5; S(x - (q ? 2.2 : .9), z - (q ? .9 : 2.2), x + (q ? 2.2 : .9), z + (q ? .9 : 2.2)); }
+  car(41.95, -40, 0, 0xd8c8a2); car(41.95, -27.5, Math.PI, 0x8fb2c4); car(41.95, 24, 0, 0x7a2430); car(41.95, -9, Math.PI, 0xe8e6de); car(41.95, 36, Math.PI, 0x3d5a46);
   car(-41.5, 21, 0, 0xb8a27a); car(29.5, -56, Math.PI / 2, 0x5d6f8a);
   // utility poles with sagging wires, drop wires to the houses
   const poleM = M(0x9c9a93, { r: .9, x: withTex('concrete', { ns: 1 }) }), wireM = M(0x202020, { r: .6 }), insM = M(0x5a7a8a, { r: .3, m: .2 });
   const wire = (a, b, sag) => { const mid = a.clone().add(b).multiplyScalar(.5); mid.y -= sag; P(YG, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 14, .013, 4), wireM, 0, 0, 0); };
-  const poles = []; for (let z = -82; z <= 62; z += 16){ const x = 49.6; P(YG, new THREE.CylinderGeometry(.11, .16, 8.6, 8), poleM, x, 4.3, z); P(YG, BX(.1, .1, 1.7), poleM, x, 8.1, z); for (const o of [-.7, 0, .7]) P(YG, new THREE.CylinderGeometry(.04, .05, .14, 8), insM, x, 8.22, z + o); poles.push(z); S(x - .2, z - .2, x + .2, z + .2); }
+  const poles = []; for (let z = -178; z <= 190; z += 16){ const x = 49.6; P(YG, new THREE.CylinderGeometry(.11, .16, 8.6, 8), poleM, x, 4.3, z); P(YG, BX(.1, .1, 1.7), poleM, x, 8.1, z); for (const o of [-.7, 0, .7]) P(YG, new THREE.CylinderGeometry(.04, .05, .14, 8), insM, x, 8.22, z + o); poles.push(z); S(x - .2, z - .2, x + .2, z + .2); }
   for (let i = 0; i < poles.length - 1; i++) for (const o of [-.7, 0, .7]) wire(new THREE.Vector3(49.6, 8.29, poles[i] + o), new THREE.Vector3(49.6, 8.29, poles[i + 1] + o), .55);
   for (const [hz, pz] of [[-4, -2], [22, 30], [-42, -34]]){ const hx = hz === -42 ? 24.3 : 32.8, hy = 6.7; wire(new THREE.Vector3(49.6, 8.29, pz), new THREE.Vector3(hx, hy, hz + (hz === -42 ? 0 : 1)), .9); }
   [[39.3, -52], [39.3, -18], [39.3, 30]].forEach(([x, z]) => lamp(x, z, false));
   // bus stop
-  { const bx = 38.6, bz = -32; P(YG, BX(.08, 2.3, 3.2), glassC, bx - .8, 1.25, bz); P(YG, BX(1.9, .08, 3.5), metalRoof, bx - .1, 2.45, bz); for (const z of [-1.6, 1.6]){ P(YG, BX(.08, 2.4, .08), ironMat, bx - .8, 1.2, bz + z); P(YG, BX(.08, 2.4, .08), ironMat, bx + .7, 1.2, bz + z); }
+  { const bx = 38.6, bz = -32; P(YG, BX(.08, 2.3, 3.2), glassC, bx - .8, 1.25, bz); P(YG, BX(1.9, .08, 3.5), metalRoof, bx - .1, 2.45, bz); P(YG, BX(.5, .05, .12), lampHeadMat, bx - .3, 2.39, bz); lightPool(bx - .2, bz, 2.6); for (const z of [-1.6, 1.6]){ P(YG, BX(.08, 2.4, .08), ironMat, bx - .8, 1.2, bz + z); P(YG, BX(.08, 2.4, .08), ironMat, bx + .7, 1.2, bz + z); }
     P(YG, BX(.4, .06, 2.6), plank(0x7a5634), bx - .5, .48, bz); P(YG, BX(.06, .45, 2.4), ironMat, bx - .5, .24, bz); P(YG, new THREE.CylinderGeometry(.04, .04, 2.6, 8), ironMat, bx + .5, 1.3, bz + 2.3); P(YG, new THREE.CylinderGeometry(.3, .3, .04, 20), M(0xf2c230, { r: .5 }), bx + .5, 2.5, bz + 2.3, Math.PI / 2, 0, Math.PI / 2);
     S(bx - .9, bz - 1.7, bx - .7, bz + 1.7); }
   // sheds
   function shed(x, z, ry, col){ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; YG.add(g); const wm = plank(col);
     P(g, BX(3.2, 2.2, 2.6), wm, 0, 1.1, 0); P(g, BX(3.5, .08, 3.0), metalRoof, 0, 2.38, 0, -.12, 0, 0); P(g, BX(1, 1.9, .06), plank(0x4f3b2a), -.6, .98, 1.32); P(g, BX(.12, .16, .05), M(0x2a2a2a, { m: .7, r: .4 }), -.18, 1.05, 1.37);
-    P(g, BX(.5, .35, .04), glassC, .8, 1.5, 1.31); P(g, BX(3.3, .12, .1), wm, 0, 2.2, 1.34); mergeGroup(g); const q = Math.abs(Math.sin(ry)) > .5; S(x - (q ? 1.4 : 1.7), z - (q ? 1.7 : 1.4), x + (q ? 1.4 : 1.7), z + (q ? 1.7 : 1.4)); }
+    P(g, BX(.5, .35, .04), glassC, .8, 1.5, 1.31); P(g, BX(3.3, .12, .1), wm, 0, 2.2, 1.34); P(g, new THREE.SphereGeometry(.07, 10, 8), lampHeadMat, -.6, 2.06, 1.45); P(g, BX(.05, .05, .14), darkM, -.6, 2.12, 1.4); mergeGroup(g); const q = Math.abs(Math.sin(ry)) > .5; S(x - (q ? 1.4 : 1.7), z - (q ? 1.7 : 1.4), x + (q ? 1.4 : 1.7), z + (q ? 1.7 : 1.4)); }
   [0x6b4a30, 0x5f6e4f, 0x5e6f80, 0x7a5a3c, 0x6b4a30].forEach((c, i) => shed(-19 + i * 3.6, -62, 0, c)); shed(-44.5, 23, Math.PI / 2, 0x5f6e4f); shed(-44.5, 27, Math.PI / 2, 0x7a5a3c);
   // laundry lines
-  const clothM = [0xf2efe6, 0xd96a5a, 0x7fa6c9, 0xe8d38a, 0xb3c99a, 0xffffff, 0xc98ab0].map(c => M(c, { r: .9, x: { side: THREE.DoubleSide } }));
+  const clothM = [0xf2efe6, 0xd96a5a, 0x7fa6c9, 0xe8d38a, 0xb3c99a, 0xffffff, 0xc98ab0].map(c => windCloth(M(c, { r: .9, x: { side: THREE.DoubleSide } })));
   function laundry(ax, az, bx, bz){ const pm = M(0x4f7a5a, { r: .6, m: .3 }), L = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bx - ax, bz - az);
     for (const [x, z] of [[ax, az], [bx, bz]]){ P(YG, new THREE.CylinderGeometry(.04, .05, 2.3, 8), pm, x, 1.15, z); P(YG, BX(1.3, .06, .06), pm, x, 2.25, z, 0, ang, 0); S(x - .1, z - .1, x + .1, z + .1); }
     for (const o of [-.5, 0, .5]){ const dx = Math.cos(ang) * o, dz = -Math.sin(ang) * o; wire(new THREE.Vector3(ax + dx, 2.25, az + dz), new THREE.Vector3(bx + dx, 2.25, bz + dz), .12);
@@ -1995,6 +2005,123 @@ const YARD_LAWNS = [[-46, -12, -35, 30], [-23, -59, -6, -50], [3, -59, 25, -50]]
   YARD_LAWNS.forEach(([x0, z0, x1, z1]) => { const g = new THREE.Mesh(PL(x1 - x0, z1 - z0), grassMat); g.rotation.x = -Math.PI / 2; g.position.set((x0 + x1) / 2, .011, (z0 + z1) / 2); g.receiveShadow = true; scene.add(g); });
   bench(-14, -51, 0); bench(16, -51, 0); bench(-34.3, 8, -Math.PI / 2);
   mergeGroup(YG); }
+
+/* ================= life in the yards: traffic, pigeons, cats, neighbours ================= */
+Object.assign(L.ru, { p_pet: 'погладить', p_talk: 'поговорить', cat_t: 'Кот', cat_s: ['Мурчит и щурится.', 'Смотрит так, будто это его двор. В общем, так и есть.', 'Подставил ухо. Потом второе.'],
+  granny_t: 'Баба Валя', granny_s: ['Ты чья будешь? А, Лия! Кейсы свои показываешь? Молодец.', 'Бельё не трогай — сохнет.', 'В «Корпус» ходила? Там какао на овсяном, внучка говорит.', 'Сирень в этом году какая, а?', 'Опять без шапки. Ладно, лето.'],
+  dom_t: 'Дядя Коля и дядя Миша', dom_s: ['Рыба!', 'Тише, считаю.', 'Садись четвёртой… А, у тебя кейсы. Ну иди, иди.', 'Миша, ты опять дубль прячешь.'] });
+Object.assign(L.en, { p_pet: 'pet', p_talk: 'talk', cat_t: 'Cat', cat_s: ['Purrs and squints.', 'Looks at you like it owns the yard. It does.', 'Offers one ear. Then the other.'],
+  granny_t: 'Granny Valya', granny_s: ['Whose are you? Ah, Liya! Showing your cases? Good girl.', "Don't touch the laundry, it's drying.", 'Been to Korpus? Oat cocoa, my granddaughter says.', 'Look at the lilac this year, eh?', 'No hat again. Fine, it is summer.'],
+  dom_t: 'Uncle Kolya and Uncle Misha', dom_s: ['Domino!', 'Quiet, I am counting.', 'Sit in as fourth… ah, you have cases to show. Off you go.', 'Misha, you are hiding a double again.'] });
+const LIFE = { cars: [], birds: [], flocks: [], cats: [], nb: [], gi: 0, di: 0, ci: 0, talkT: 0, slam: 0, slamWho: 0, slamNext: 3, cooT: 5 };
+// traffic on the shore road: two lanes, brakes for Liya and for the car ahead, lights at night
+const beamTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 128, 4, 32, 110, 120); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(26, 128); g.lineTo(38, 128); g.lineTo(64, 0); g.lineTo(0, 0); g.fill(); return new THREE.CanvasTexture(c); })();
+const beamMat = new THREE.MeshBasicMaterial({ map: beamTex, color: 0xfff0c8, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 });
+const headGlow = M(0xfff4d6, { x: { emissive: new THREE.Color(0xfff0c0), emissiveIntensity: 0 } }), tailGlow = M(0x9a1010, { x: { emissive: new THREE.Color(0xff2010), emissiveIntensity: .2 } });
+[[45.6, 1, -70, 0xc9b48a], [45.6, 1, 95, 0x4a6a8a], [43.65, -1, 20, 0xe6e2d6], [43.65, -1, -150, 0x6a2a2a]].forEach(([x, dir, z, col]) => { const g = buildCar(col); scene.add(g); g.rotation.y = dir > 0 ? 0 : Math.PI;
+  for (const sx of [-.55, .55]){ const h = new THREE.Mesh(new THREE.SphereGeometry(.085, 10, 8), headGlow); h.position.set(sx, .72, 2.19); g.add(h); const tl = new THREE.Mesh(BX(.3, .12, .03), tailGlow); tl.position.set(sx, .74, -2.19); g.add(tl); }
+  const beam = new THREE.Mesh(PL(3.4, 10), beamMat); beam.rotation.x = -Math.PI / 2; beam.position.set(0, .035, 7.2); g.add(beam);
+  LIFE.cars.push({ g, x, dir, z, v: 9, passed: false }); });
+// pigeons: instanced bodies and wings, peck on the ground, take off when Liya comes close
+const birdG = (() => { const b = new THREE.SphereGeometry(.085, 10, 8); b.scale(1, .85, 1.55); const h = new THREE.SphereGeometry(.048, 8, 6); h.translate(0, .075, .12); const t = new THREE.BoxGeometry(.07, .014, .11); t.translate(0, .01, -.15);
+  const bk = new THREE.ConeGeometry(.012, .035, 5); bk.rotateX(Math.PI / 2); bk.translate(0, .07, .175); return mergeGeometries([b, h, t, bk].map(g => g.index ? g.toNonIndexed() : g)); })();
+const wingG = new THREE.PlaneGeometry(.17, .1); wingG.translate(.085, 0, -.01); wingG.rotateX(-Math.PI / 2);
+const NB = 30, birdIM = new THREE.InstancedMesh(birdG, M(0x8d929c, { r: .85 }), NB), wingIM = new THREE.InstancedMesh(wingG, M(0x777c86, { r: .85, x: { side: THREE.DoubleSide } }), NB * 2);
+birdIM.castShadow = true; birdIM.frustumCulled = wingIM.frustumCulled = false; scene.add(birdIM, wingIM);
+{ const homes = [[-2.5, 6, 2.6], [3.5, -51.5, 2.6], [-39, 16, 2.2]]; homes.forEach(([x, z, r], fi) => LIFE.flocks.push({ x, z, r, st: 'g', t: 0 }));
+  for (let i = 0; i < NB; i++){ const f = i % 3, F = LIFE.flocks[f], a = Math.random() * 6.28, rr = Math.random() * F.r;
+    const body = new THREE.Object3D(), wl = new THREE.Object3D(), wr = new THREE.Object3D(); wl.position.set(-.05, .03, 0); wr.position.set(.05, .03, 0); wl.scale.x = -1; body.add(wl, wr);
+    LIFE.birds.push({ f, x: F.x + Math.cos(a) * rr, z: F.z + Math.sin(a) * rr, y: 0, h: Math.random() * 6.28, tx: 0, tz: 0, wait: Math.random() * 3, peck: Math.random() * 6, vx: 0, vy: 0, vz: 0, ft: 0, body, wl, wr }); } }
+// cats: one on a shed roof, one on a bench (you can pet it), one walking the west yard
+function buildCat(col){ const g = new THREE.Group(), m = M(col, { r: .85 }), pink = M(0xd99a9a, { r: .8 }); scene.add(g);
+  const body = new THREE.Group(); g.add(body); const tor = new THREE.Mesh(cap(.075, .26, 8), m); tor.rotation.x = Math.PI / 2; body.add(tor); body.position.y = .2;
+  const head = new THREE.Group(); head.position.set(0, .08, .2); body.add(head); head.add(new THREE.Mesh(new THREE.SphereGeometry(.075, 12, 10), m));
+  for (const sx of [-1, 1]){ const e = new THREE.Mesh(new THREE.ConeGeometry(.03, .06, 4), m); e.position.set(sx * .042, .07, 0); e.rotation.z = -sx * .25; head.add(e); const ey = new THREE.Mesh(new THREE.SphereGeometry(.012, 6, 5), catEye); ey.position.set(sx * .028, .015, .066); head.add(ey); }
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(.01, 6, 5), pink); nose.position.set(0, -.008, .075); head.add(nose);
+  const legs = []; for (const [x, z] of [[-.045, .13], [.045, .13], [-.045, -.13], [.045, -.13]]){ const j = new THREE.Group(); j.position.set(x, 0, z); body.add(j); const l = new THREE.Mesh(new THREE.CylinderGeometry(.018, .016, .2, 6), m); l.position.y = -.1; j.add(l); legs.push(j); }
+  const tail = []; let tp = new THREE.Group(); tp.position.set(0, .02, -.19); body.add(tp); for (let i = 0; i < 4; i++){ const s = new THREE.Mesh(cap(.016, .07, 6), m); s.position.y = .045; tp.add(s); tail.push(tp); const n = new THREE.Group(); n.position.y = .09; tp.add(n); tp = n; }
+  tail[0].rotation.x = -.9; g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return { g, body, head, legs, tail }; }
+const catEye = M(0xc9b23a, { r: .3, x: { emissive: new THREE.Color(0x8a7a10), emissiveIntensity: .2 } });
+function catPose(C, mode, t, k = 1){ const { body, head, legs, tail } = C; const sw = Math.sin(t * 9 * k);
+  if (mode === 'walk' || mode === 'run'){ body.position.y = .2 + Math.abs(sw) * .012; body.rotation.x = 0; legs.forEach((l, i) => l.rotation.x = (i === 0 || i === 3 ? sw : -sw) * (mode === 'run' ? .9 : .5)); tail[0].rotation.x = mode === 'run' ? -.3 : -.9; }
+  else if (mode === 'sit'){ body.position.y = .17; body.rotation.x = -.75; legs[0].rotation.x = legs[1].rotation.x = .75; legs[2].rotation.x = legs[3].rotation.x = -.8; tail[0].rotation.x = -2.2; head.rotation.x = .7; }
+  else { body.position.y = .08; body.rotation.x = 0; legs.forEach((l, i) => l.rotation.x = i < 2 ? -1.4 : 1.4); tail[0].rotation.x = -1.5; head.rotation.x = 0; }
+  if (mode !== 'sit') head.rotation.x = Math.sin(t * .7) * .1; head.rotation.y = Math.sin(t * .4) * .5;
+  for (let i = 1; i < tail.length; i++){ tail[i].rotation.x = mode === 'sit' ? .1 : .25; tail[i].rotation.z = Math.sin(t * (C.happy > 0 ? 6 : 1.6) + i * .8) * (mode === 'sit' ? .25 : .35); } }
+{ const a = buildCat(0xc9772f); a.g.position.set(-15.4, 2.46, -61.7); a.g.rotation.set(-.12, 2.6, 0); LIFE.cats.push({ C: a, mode: 'lie', fixed: true });
+  const b = buildCat(0x2a2a2c); b.g.position.set(16.75, .47, -51.05); b.g.rotation.y = .4; LIFE.cats.push({ C: b, mode: 'sit', fixed: true, pet: true });
+  const c = buildCat(0x8a8580); c.g.position.set(-37, 0, 5); LIFE.cats.push({ C: c, mode: 'walk', wp: [[-37, 5], [-43, 8.5], [-38.5, 18], [-36.5, 26], [-42.5, 30], [-44, 15]], wi: 1, wait: 0, run: 0 });
+  a.happy = b.happy = c.happy = 0;
+  addI(new THREE.Vector3(16.75, 0, -50.3), 1.6, 'p_pet', () => { const ls = t('cat_s'); caption(t('cat_t'), ls[LIFE.ci++ % ls.length]); b.happy = 3; Sound.fx('purr'); track('cat'); }); }
+// neighbours: Granny Valya on the bench, two men at the domino table
+function neighbour(o){ const R = buildLiya({ pilot: true, top: o.top, sleeve: o.sleeve || o.top, pants: o.pants, shoe: o.shoe, collar: o.top });
+  R.root.traverse(m => { if (m.isMesh && (m.material === hairM || m.material === hairL || m.material === phoneM)) m.visible = false; });
+  R.head.children.forEach(c => { if (c.isMesh && c.geometry.type === 'CylinderGeometry' && Math.abs(c.position.x) > .1) c.visible = false; }); R.phones.visible = false;
+  o.hat(R.head); R.root.position.set(o.x, -.45, o.z); R.root.rotation.y = o.ry; LIFE.nb.push({ R, o }); return R; }
+{ const scarfTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#a8322e'; g.fillRect(0, 0, 64, 64); for (let i = 0; i < 40; i++){ g.fillStyle = ['#f2d36b', '#f4efe2', '#2e5a3a'][i % 3]; g.beginPath(); g.arc(Math.random() * 64, Math.random() * 64, 2 + Math.random() * 2, 0, 7); g.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); return t; })();
+  const scarfM = M(0xffffff, { r: .85, x: { map: scarfTex } }), grey = M(0xa9a7a2, { r: .7 });
+  neighbour({ x: -14, z: -50.9, ry: 0, top: M(0x6e4458, { r: .9 }), pants: M(0x2f2b30, { r: .9 }), shoe: M(0x3a2c22, { r: .7 }), who: 'granny',
+    hat: H => { const s = new THREE.Mesh(new THREE.SphereGeometry(.132, 18, 12, 0, Math.PI * 2, 0, Math.PI * .62), scarfM); s.position.set(0, .085, -.012); s.rotation.x = -.35; H.add(s);
+      const k = new THREE.Mesh(new THREE.ConeGeometry(.05, .1, 6), scarfM); k.position.set(0, -.06, -.12); k.rotation.x = 2.6; H.add(k); } });
+  neighbour({ x: -1.15, z: -55.33, ry: 0, top: M(0x5d6066, { r: .85 }), pants: M(0x2a2d33, { r: .9 }), shoe: M(0x1f1f1f, { r: .7 }), who: 'kolya', domino: true,
+    hat: H => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.128, .132, .06, 18), M(0x4a4540, { r: .9 })); c.position.set(0, .205, -.005); c.scale.set(1, 1.15, 1.08); H.add(c); const v = new THREE.Mesh(BX(.2, .02, .1), M(0x3f3a35, { r: .9 })); v.position.set(0, .18, .135); v.rotation.x = .12; H.add(v); } });
+  neighbour({ x: -.85, z: -53.67, ry: Math.PI, top: M(0xe9e6e0, { r: .85 }), sleeve: skin, pants: M(0x2f3b52, { r: .9 }), shoe: M(0x2a2a2a, { r: .7 }), who: 'misha', domino: true,
+    hat: H => { const f = new THREE.Mesh(new THREE.TorusGeometry(.108, .028, 8, 20), grey); f.position.set(0, .03, -.01); f.rotation.x = Math.PI / 2 + .25; f.scale.set(1, 1.1, 1); H.add(f); } });
+  addI(new THREE.Vector3(-14, 0, -50), 1.8, 'p_talk', () => { const ls = t('granny_s'); caption(t('granny_t'), ls[LIFE.gi++ % ls.length]); LIFE.talkT = 2.6; LIFE.talker = 0; Sound.fx('ui'); track('neighbour', { who: 'granny' }); });
+  addI(new THREE.Vector3(-2.4, 0, -54.5), 2.2, 'p_talk', () => { const ls = t('dom_s'); caption(t('dom_t'), ls[LIFE.di++ % ls.length]); LIFE.talkT = 2.2; LIFE.talker = 1 + (LIFE.di % 2); Sound.fx('domino'); track('neighbour', { who: 'domino' }); }); }
+const _lv = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
+function updateLife(dt){
+  const now = performance.now() / 1000, pp = player.position, night = 1 - WINU.uDay.value, wk = weatherNow();
+  LIFEU.uTime.value = now; LIFEU.uWind.value += ((wk === 'storm' ? 1.5 : wk === 'rain' ? 1 : wk === 'snow' ? .7 : .45) - LIFEU.uWind.value) * Math.min(1, dt * .5);
+  headGlow.emissiveIntensity = night * 2.6; tailGlow.emissiveIntensity = .2 + night * 1.6; beamMat.opacity = night * .5; catEye.emissiveIntensity = .15 + night * 1.2;
+  // traffic
+  for (const c of LIFE.cars){ let tv = 9; const ahead = (pp.z - c.z) * c.dir;
+    if (Math.abs(pp.x - c.x) < 1.8 && ahead > 0 && ahead < 9 && !ride) tv = 0;
+    for (const o of LIFE.cars) if (o !== c && o.x === c.x){ const a = (o.z - c.z) * c.dir; if (a > 0 && a < 11) tv = Math.min(tv, o.v * .85); }
+    c.v += (tv - c.v) * Math.min(1, dt * (tv < c.v ? 3.5 : .8)); c.z += c.v * c.dir * dt; if (c.z > 186) c.z = -186; if (c.z < -186) c.z = 186; c.g.position.set(c.x, 0, c.z);
+    const dx = pp.x - c.x, dz = pp.z - c.z; if (!ride && Math.abs(dx) < 1.05 && Math.abs(dz) < 2.4) pp.x = c.x + (dx < 0 ? -1.05 : 1.05);
+    const near = Math.abs(dz) < 3 && Math.abs(dx) < 6; if (near && !c.passed && c.v > 4){ c.passed = true; Sound.fx('carby'); } if (!near) c.passed = false; }
+  // pigeons
+  const nearTown = pp.x > -60 && pp.x < 60 && pp.z > -80 && pp.z < 50; birdIM.visible = wingIM.visible = nearTown;
+  if (nearTown){ LIFE.cooT -= dt;
+    LIFE.flocks.forEach((F, fi) => { F.t += dt; const pd = Math.hypot(pp.x - F.x, pp.z - F.z);
+      if (F.st === 'g' && LIFE.birds.some(b => b.f === fi && Math.hypot(b.x - pp.x, b.z - pp.z) < (curSpeed > 4 ? 5 : 3.2))){ F.st = 'f'; F.t = 0; if (pd < 25) Sound.fx('flap');
+        LIFE.birds.forEach(b => { if (b.f !== fi) return; const a = Math.atan2(b.x - pp.x, b.z - pp.z) + (Math.random() - .5) * 1.2; b.vx = Math.sin(a) * (3 + Math.random() * 2); b.vz = Math.cos(a) * (3 + Math.random() * 2); b.vy = 3 + Math.random() * 1.5; b.ft = 0; }); }
+      if (F.st === 'f' && F.t > 7 && pd > 7) F.st = 'l';
+      if (F.st === 'l' && LIFE.birds.every(b => b.f !== fi || b.y <= 0)) F.st = 'g';
+      if (F.st === 'g' && pd < 12 && LIFE.cooT < 0){ LIFE.cooT = 6 + Math.random() * 8; Sound.fx('coo'); } });
+    LIFE.birds.forEach((b, i) => { const F = LIFE.flocks[b.f];
+      if (F.st === 'g' || (F.st === 'l' && b.y <= 0)){ b.y = 0; b.wait -= dt; if (b.wait < 0){ const a = Math.random() * 6.28, r = Math.random() * F.r; b.tx = F.x + Math.cos(a) * r; b.tz = F.z + Math.sin(a) * r; b.wait = 2 + Math.random() * 4; }
+        const dx = b.tx - b.x, dz = b.tz - b.z, d = Math.hypot(dx, dz); if (d > .05){ b.h = Math.atan2(dx, dz); const sp = Math.min(d, .35 * dt); b.x += dx / d * sp; b.z += dz / d * sp; }
+        b.peck += dt * (d > .05 ? 9 : 4); const pk = d > .05 ? Math.sin(b.peck) * .12 : Math.max(0, Math.sin(b.peck)) * .7;
+        b.body.position.set(b.x, .075, b.z); b.body.rotation.set(pk, b.h, 0); b.wl.rotation.z = b.wr.rotation.z = -.25; }
+      else { b.ft += dt;
+        if (F.st === 'f'){ b.vy += (b.ft < 1.2 ? 2 : -1.2) * dt; b.vy = Math.min(4, Math.max(-.5, b.vy)); if (b.ft > 2){ const cx = F.x + Math.sin(now * .5 + b.f) * 14 - b.x, cz = F.z + Math.cos(now * .5 + b.f) * 14 - b.z; b.vx += cx * dt * .25; b.vz += cz * dt * .25; } }
+        else { const a = (i * 2.4) % 6.28, hx = F.x + Math.cos(a) * F.r * .7 - b.x, hz = F.z + Math.sin(a) * F.r * .7 - b.z, hd = Math.hypot(hx, hz); b.vx += (hx / Math.max(hd, .1) * 4 - b.vx) * dt * 1.5; b.vz += (hz / Math.max(hd, .1) * 4 - b.vz) * dt * 1.5; b.vy = hd < 3 ? -1.6 : (6 - b.y) * .8; }
+        const sp = Math.hypot(b.vx, b.vz); if (sp > 5.5){ b.vx *= 5.5 / sp; b.vz *= 5.5 / sp; }
+        b.x += b.vx * dt; b.y = Math.max(0, b.y + b.vy * dt); b.z += b.vz * dt; b.h = Math.atan2(b.vx, b.vz);
+        const fl = Math.sin(now * 26 + i) * .9; b.body.position.set(b.x, .075 + b.y, b.z); b.body.rotation.set(-b.vy * .06, b.h, 0); b.wl.rotation.z = b.wr.rotation.z = fl; }
+      b.body.updateMatrixWorld(true); birdIM.setMatrixAt(i, b.body.matrixWorld); wingIM.setMatrixAt(i * 2, b.wl.matrixWorld); wingIM.setMatrixAt(i * 2 + 1, b.wr.matrixWorld); });
+    birdIM.instanceMatrix.needsUpdate = wingIM.instanceMatrix.needsUpdate = true; }
+  // cats
+  LIFE.cats.forEach(K => { const C = K.C; C.happy = Math.max(0, (C.happy || 0) - dt);
+    if (K.fixed){ catPose(C, K.mode, now, 1); if (K.pet){ const a = Math.atan2(pp.x - C.g.position.x, pp.z - C.g.position.z) - C.g.rotation.y; if (Math.hypot(pp.x - C.g.position.x, pp.z - C.g.position.z) < 5) C.head.rotation.y = Math.max(-.9, Math.min(.9, Math.atan2(Math.sin(a), Math.cos(a)))); } return; }
+    const g = C.g, pd = Math.hypot(pp.x - g.position.x, pp.z - g.position.z);
+    if (pd < 2.8 && K.run <= 0){ let best = 0, bd = -1; K.wp.forEach((w, j) => { const d = Math.hypot(w[0] - pp.x, w[1] - pp.z); if (d > bd){ bd = d; best = j; } }); K.wi = best; K.run = 3; K.wait = 0; if (pd < 2) Sound.fx('meow'); }
+    K.run -= dt; const w = K.wp[K.wi], dx = w[0] - g.position.x, dz = w[1] - g.position.z, d = Math.hypot(dx, dz);
+    if (K.wait > 0){ K.wait -= dt; catPose(C, 'sit', now); if (K.wait <= 0) K.wi = (K.wi + 1) % K.wp.length; return; }
+    if (d < .3){ K.wait = K.run > 0 ? 1 : 2.5 + Math.random() * 4; return; }
+    const sp = K.run > 0 ? 4.2 : .75, h = Math.atan2(dx, dz); let a = h - g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); g.rotation.y += a * Math.min(1, dt * 6);
+    g.position.x += Math.sin(g.rotation.y) * sp * dt; g.position.z += Math.cos(g.rotation.y) * sp * dt; catPose(C, K.run > 0 ? 'run' : 'walk', now, K.run > 0 ? 2.2 : 1); });
+  // neighbours
+  LIFE.talkT = Math.max(0, LIFE.talkT - dt); LIFE.slamNext -= dt; if (LIFE.slamNext < 0){ LIFE.slamNext = 3.5 + Math.random() * 4; LIFE.slam = .5; LIFE.slamWho = Math.random() < .5 ? 1 : 2; LIFE.slamHit = false; }
+  LIFE.slam = Math.max(0, LIFE.slam - dt);
+  LIFE.nb.forEach((N, j) => { const R = N.R, d = Math.hypot(pp.x - R.root.position.x, pp.z - R.root.position.z); R.root.visible = d < 70; if (d > 45) return;
+    poseLiya(R, dt, { sit: 'bench', talk: LIFE.talkT > 0 && LIFE.talker === j ? 1 : 0, look: d < 8 ? _lv.set(pp.x, pp.y + 1.55, pp.z) : null });
+    if (N.o.domino){ R.armL.rotation.x -= .55; R.armR.rotation.x -= .55; R.elbowL.rotation.x -= .5; R.elbowR.rotation.x -= .5;
+      if (LIFE.slamWho === j && LIFE.slam > 0){ const k = LIFE.slam > .25 ? (0.5 - LIFE.slam) / .25 : LIFE.slam / .25; R.armR.rotation.x -= k * .9; R.elbowR.rotation.x += k * .3;
+        if (LIFE.slam < .25 && !LIFE.slamHit){ LIFE.slamHit = true; if (d < 16) Sound.fx('domino'); } } } });
+}
 
 /* ================= atmosphere: grass, clouds, night city ================= */
 // grass mask: where blades are allowed to grow (world x,z in [-200, 400])
@@ -2427,6 +2554,12 @@ const Sound = {
   fx(name){
     switch (name){
       case 'step-stone': return this.noise(.06, { f: 900, vol: .05 });
+      case 'carby': return this.noise(1.1, { type: 'bandpass', f: 380, to: 140, vol: .07, attack: .35 });
+      case 'flap': for (let i = 0; i < 7; i++) this.noise(.05, { type: 'bandpass', f: 1100 + Math.random() * 600, vol: .045, at: i * .06 }); return;
+      case 'coo': this.tone(430, .22, { type: 'sine', to: 360, vol: .03, attack: .05 }); return this.tone(390, .32, { type: 'sine', to: 330, vol: .03, at: .28, attack: .06 });
+      case 'purr': for (let i = 0; i < 7; i++) this.noise(.11, { f: 160, vol: .05, at: i * .13 }); return;
+      case 'meow': return this.tone(560, .45, { type: 'triangle', to: 760, vol: .03, attack: .08 });
+      case 'domino': this.noise(.025, { type: 'highpass', f: 2800, vol: .12 }); return this.tone(1250, .05, { vol: .04 });
       case 'step-wood': this.noise(.07, { f: 420, vol: .08 }); return this.tone(110, .07, { vol: .05 });
       case 'step-grass': return this.noise(.07, { type: 'highpass', f: 2600, vol: .025 });
       case 'step-sand': return this.noise(.09, { type: 'bandpass', f: 1800, vol: .035 });
@@ -2497,7 +2630,7 @@ function frame(){
   if (!ride && !swingOn) player.position.y = sitting ? (breathing ? -.63 : -.45) : 0;
   if (ride) updateRide(dt);
   if (balloonAway){ balloon.position.y += dt * 7; balloon.rotation.y += dt * .3; if (balloon.position.y > 80){ balloon.visible = false; balloonAway = false; } }
-  updateWater(performance.now() / 1000); spinShelf(dt); updateClearing(dt); updateActivities(dt); updateDistricts(dt); if (planeRunning) prop.rotation.x += dt * 45;
+  updateWater(performance.now() / 1000); spinShelf(dt); updateClearing(dt); updateLife(dt); updateActivities(dt); updateDistricts(dt); if (planeRunning) prop.rotation.x += dt * 45;
   // camera
   const inside = inKorpus(player.position);
   const head = tmpV.set(player.position.x, player.position.y + 1.62, player.position.z);
@@ -2553,7 +2686,7 @@ document.getElementById('enter').onclick = () => {
   setTimeout(() => { document.getElementById('toastT').textContent = lang === 'ru' ? 'Зайди в зелёную дверь справа. Пирс — дальше, за домами' : 'Go through the green door on the right. The pier is further, past the houses'; const el = document.getElementById('toast'); el.querySelector('b').textContent = lang === 'ru' ? 'Подсказка' : 'Hint'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; el.querySelector('b').textContent = t('ach'); }, 4200); }, 1200);
 };
 applyLang(); document.getElementById('enter').disabled = false; window.__worldReady = true;
-window.__world = { gtao, renderer, scene, camera,  rig: () => LIYA, setDist: d => dist = d, ckClickAt: (kind, i) => { const m = ckTargets.find(o => o.userData.ck.kind === kind && (i === undefined || o.userData.ck.i === i)); const v = new THREE.Vector3(); m.getWorldPosition(v); v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, solids, walkable, collide, player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
+window.__world = { LIFE, gtao, renderer, scene, camera,  rig: () => LIYA, setDist: d => dist = d, ckClickAt: (kind, i) => { const m = ckTargets.find(o => o.userData.ck.kind === kind && (i === undefined || o.userData.ck.i === i)); const v = new THREE.Vector3(); m.getWorldPosition(v); v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, solids, walkable, collide, player, openPanel, setLook: (y, p) => { yaw = y; pitch = p; }, startRide, enterRoom, openChoice, get ride(){ return ride; } };
 setInterval(() => { if (started) track('heartbeat_30s'); }, 30000);
 </script>
 <script>
